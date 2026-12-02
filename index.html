@@ -862,6 +862,9 @@
   th.pin-hdr{cursor:pointer;user-select:none}
   th.sortable{cursor:pointer;user-select:none}
   th.sort-on{background:#f8b4c8!important;color:#0c0e14}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3a4152;margin-right:6px;flex:none;vertical-align:middle}
+  .live-dot.on{background:#ef5350;box-shadow:0 0 0 2px rgba(239,83,80,.18)}
+  .live-dot.off{background:#6b7385}
   .us-badge{margin-left:10px;font-size:11.5px;font-weight:600;color:#aeb4c4;text-transform:none}
   .val-tbl .usx-h{font-size:10.5px;font-weight:700;margin-top:2px;white-space:nowrap}
   .val-tbl td .usx{font-size:11px;color:#c5cad8;margin-top:2px;white-space:nowrap}
@@ -3943,7 +3946,7 @@ function mkSkeleton(){
     } else {
       g.innerHTML=MK[gid].map(it=>
         `<div class="qc" id="qc-${cssId(it.sym+'-'+it.nm)}" onclick="openMiniChart('${it.sym}','${esc(it.nm)}')">
-           <div class="qcl"><span class="qcname mk-name-go" title="챠트 › 지수에서 보기" onclick="event.stopPropagation();mkOpenChart('${it.sym}','${esc(it.nm)}')">${it.nm}</span><span class="qcprice-inline mk-go" onclick="event.stopPropagation();mkOpenChart('${it.sym}','${esc(it.nm)}')">${SRV_URL?'…':'—'}</span></div>
+           <div class="qcl"><span class="qcname mk-name-go" title="챠트 › 지수에서 보기" onclick="event.stopPropagation();mkOpenChart('${it.sym}','${esc(it.nm)}')"><i class="live-dot" data-ls="${it.sym}" title="확인 중"></i>${it.nm}</span><span class="qcprice-inline mk-go" onclick="event.stopPropagation();mkOpenChart('${it.sym}','${esc(it.nm)}')">${SRV_URL?'…':'—'}</span></div>
            <div class="qcr"><span class="qcld">${SRV_URL?'불러오는 중…':'서버 미설정'}</span></div>
          </div>`).join('');
     }
@@ -3974,7 +3977,7 @@ function fmtDec(n){return n.toLocaleString('ko-KR',{minimumFractionDigits:2,maxi
 const DEC2=new Set(['^TNX','UST2Y','CL=F','^VIX','EWY','JPY=X','DX-Y.NYB']);
 
 async function renderMarket(){
-  mkSkeleton();
+  mkSkeleton(); try{ homeLivePaint(); }catch(e){}
   if(!SRV_URL) return;
   // 분야별로 한 번에 조회
   for(const gid in MK){
@@ -14409,7 +14412,33 @@ function usMktBadgePaint(){
     ? `<b style="color:${col}">● 장중</b> · 뉴욕 ${US_EXT.etNow||''}`
     : `<b style="color:${col}">● ${US_EXT_LAB[st]}</b> · 지수는 ${US_EXT.regDate||'직전'} 종가 (선물은 실시간)`;
 }
-function usMktBadgeRefresh(){ if(document.hidden) return; ensureUsExt(['SPY'], null).then(usMktBadgePaint).catch(()=>{}); }
+/* 홈 카드 앞 원 (2026-12-02) — 값이 움직이는 중이면 붉은 원, 종가처럼 멈췄으면 회색 원
+   판단: kg-nonarb ?usq= 의 live (야후 마지막 체결이 20분 안). 장중 지수·선물·환율·코인은 붉게, 장 밖 지수·EWY 는 회색.
+   야후 종목이 아닌 2년물(네이버 채권)·Fear & Greed(CNN)는 미국 정규장 중일 때만 붉게 본다. */
+const HOME_LIVE={};
+const HOME_NOYH=new Set(['UST2Y','FNG']);
+function homeLivePaint(){
+  document.querySelectorAll('i.live-dot[data-ls]').forEach(el=>{
+    const sym=el.dataset.ls; let on=null, tip='확인 중';
+    if(HOME_NOYH.has(sym)){ if(US_EXT.state){ on=US_EXT.state==='REGULAR'; tip=on?'미국 정규장 중 — 값이 갱신됨':'미국 장 밖 — 직전 값에 멈춤'; } }
+    else { const o=HOME_LIVE[sym]; if(o){ on=!!o.live; tip=(on?'값이 움직이는 중':'값이 멈춤(종가)')+(o.regDate?` · 마지막 체결 ${o.regDate} ${o.regHm||''} (뉴욕 시각)`:''); } }
+    el.className='live-dot'+(on===true?' on':on===false?' off':'');
+    el.title=tip;
+  });
+}
+async function usMktBadgeRefresh(){
+  if(document.hidden || typeof NARB_URL==='undefined') return;
+  const syms=['SPY'];
+  ['gridPV','gridUS','gridCM'].forEach(g=>(MK[g]||[]).forEach(it=>{ if(!HOME_NOYH.has(it.sym)) syms.push(it.sym); }));
+  try{
+    const d=await (await fetch(NARB_URL.replace(/\/+$/,'')+'/?usq='+encodeURIComponent(syms.join(',')))).json();
+    if(d && d.ok){
+      US_EXT.state=d.state; US_EXT.etNow=d.etNow;                  /* 맨 앞 SPY 가 미국 주식시장 상태 */
+      (d.items||[]).forEach(it=>{ if(it && it.ok){ HOME_LIVE[it.s]=it; if(it.s==='SPY' && it.regDate) US_EXT.regDate=it.regDate; } });
+    }
+  }catch(e){}
+  usMktBadgePaint(); homeLivePaint();
+}
 setTimeout(usMktBadgeRefresh, 1500);
 setInterval(usMktBadgeRefresh, 2*60*1000);   /* 2분마다 — 워커가 1분 기억하므로 네이버·야후 부담 없음 */
 
@@ -19342,8 +19371,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.02.-v3';
-const KG_APP_BUILD = KG_APP_VER + ' 홈 미국 장 상태';
+const KG_APP_VER = '12.02.-v4';
+const KG_APP_BUILD = KG_APP_VER + ' 홈 카드 실시간/멈춤 표시';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
