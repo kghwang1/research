@@ -862,6 +862,8 @@
   th.pin-hdr{cursor:pointer;user-select:none}
   th.sortable{cursor:pointer;user-select:none}
   th.sort-on{background:#f8b4c8!important;color:#0c0e14}
+  .val-tbl .usx-h{font-size:10.5px;font-weight:700;margin-top:2px;white-space:nowrap}
+  .val-tbl td .usx{font-size:11px;color:#c5cad8;margin-top:2px;white-space:nowrap}
   .val-tbl .diffp{font-weight:600;color:#ef5350}
   .val-tbl td .diffp{display:block;font-size:11px;margin-top:1px}
   .val-tbl .diffp.neg{color:#2e9e4f}
@@ -4743,6 +4745,7 @@ function renderVal(){
     td.onclick=()=>{ const s=td.dataset.sym, nm=td.dataset.name;
       if(s) openChart(s, nm, domVisRows(t,'td.uslive','sym','name')); };
   });
+  usExtDecorate(t);   /* 미국 장 상태·장전/시간외 가격 (2026-12-02) */
   // 적정주가 헤더 클릭 → 적정가차이 기준 정렬(토글)
   const fairTh=t.querySelector('th.sortable');
   if(fairTh) fairTh.onclick=()=>{ usSortFair=!usSortFair; renderVal(); };
@@ -7056,6 +7059,7 @@ function renderUscTable(){
     const nm = td.dataset.name;
     if(s) openChart(s, nm, domVisRows(t,'td.uslive','sym','name'));
   }; });
+  usExtDecorate(t);   /* 미국 장 상태·장전/시간외 가격 (2026-12-02) */
   t.querySelectorAll('.kredit').forEach(td=>{
     td.onblur=()=>{ const r=+td.dataset.r, f=+td.dataset.f; VAL[r][f]=td.textContent.trim(); saveVal(); };
     td.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); td.blur(); } };
@@ -14340,6 +14344,60 @@ function selRefreshIfOpen(){
   selSyncRows(); renderWatchTable(); fetchWatchLive();
 }
 
+/* ===== 미국 장 상태 + 장전·시간외 가격 (2026-12-02) =====
+   현재가(정규장 가격)는 지금처럼 quote 워커 ?symbols= 에서 받는다. 야후 정규장 가격은 장 밖에서는 '직전 정규장 종가' 이므로,
+   kg-nonarb 워커 ?usq= 로 장 상태(장전·정규장·시간외·휴장)와 장외 마지막 체결가를 받아 현재가 칸에 덧붙인다.
+     머리글 '현재가' 아래: 장중 ET 10:05 / 장전 · 값은 12/1 종가 / 시간외 · 12/2 종가 / 휴장 · 12/2 종가
+     각 칸 아래: 장전 352.50 (+0.37%) · 시간외 …  (정규장 중에는 붙이지 않는다) */
+const US_EXT={at:0, state:null, etNow:null, regDate:null, m:{}, busy:false};
+const US_EXT_LAB={PRE:'장전', REGULAR:'장중', POST:'시간외', CLOSED:'휴장'};
+function usExtHead(){
+  const st=US_EXT.state; if(!st) return '';
+  const col=st==='REGULAR'?'#ef5350':st==='CLOSED'?'#8b92a6':'#f2c800';
+  const tail = st==='REGULAR' ? `ET ${US_EXT.etNow||''}` : (US_EXT.regDate? `값은 ${US_EXT.regDate} 종가` : '값은 직전 종가');
+  return `<div class="usx-h" style="color:${col}">● ${US_EXT_LAB[st]} · ${tail}</div>`;
+}
+function usExtDecorate(t){
+  if(!t) return;
+  const cells=[...t.querySelectorAll('td.uslive')];
+  if(!cells.length) return;
+  /* 머리글 */
+  t.querySelectorAll('.usx-h').forEach(x=>x.remove());
+  const th=[...t.querySelectorAll('thead th')].find(x=>/현재가/.test(x.textContent));
+  if(th) th.insertAdjacentHTML('beforeend', usExtHead());
+  /* 칸 */
+  cells.forEach(td=>{
+    td.querySelectorAll('.usx').forEach(x=>x.remove());
+    const o=US_EXT.m[String(td.dataset.sym||'').toUpperCase()];
+    if(!o || o.ext==null || US_EXT.state==='REGULAR') return;
+    const lab=o.extKind==='pre'?'장전':'시간외';
+    td.insertAdjacentHTML('beforeend', `<div class="usx" title="${lab} 마지막 체결 ET ${o.extHm||''} · 직전 정규장 종가 대비">${lab} ${o.ext.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}${o.extRate!=null?` <span style="color:${o.extRate>=0?'#ef5350':'#3d8bfd'}">(${o.extRate>0?'+':''}${o.extRate.toFixed(2)}%)</span>`:''}</div>`);
+  });
+  ensureUsExt(cells.map(td=>String(td.dataset.sym||'').toUpperCase()).filter(Boolean), t);
+}
+async function ensureUsExt(syms, t){
+  if(US_EXT.busy || typeof NARB_URL==='undefined') return;
+  const need=[...new Set(syms)].filter(x=>!(x in US_EXT.m));
+  if(Date.now()-US_EXT.at<60*1000 && !need.length) return;          // 1분 안에 받은 것은 다시 묻지 않는다
+  US_EXT.busy=true;
+  try{
+    const all=[...new Set(syms)];
+    for(let i=0;i<all.length;i+=40){
+      const part=all.slice(i,i+40);
+      part.forEach(x=>{ if(!(x in US_EXT.m)) US_EXT.m[x]=null; });   // 실패해도 1분 동안 다시 묻지 않게 먼저 자리를 잡는다
+      try{
+        const d=await (await fetch(NARB_URL.replace(/\/+$/,'')+'/?usq='+encodeURIComponent(part.join(',')))).json();
+        if(d && d.ok){
+          US_EXT.state=d.state; US_EXT.etNow=d.etNow;
+          (d.items||[]).forEach(it=>{ if(it && it.ok){ US_EXT.m[it.s]=it; if(it.regDate) US_EXT.regDate=it.regDate; } else if(it) US_EXT.m[it.s]=null; });
+        }
+      }catch(e){}
+    }
+    US_EXT.at=Date.now();
+  }finally{ US_EXT.busy=false; }
+  if(t && t.isConnected) usExtDecorate(t);
+}
+
 /* ===== 한국(체) 표의 CANSLIM 총점 (2026-11-27) =====
    kg-nonarb 워커 ?cslscore=코드,코드,코드 (3개씩) — 점수 계산은 워커가 하고 총점·항목 점수만 받는다.
    표를 다시 그리지 않고 칸만 채운다(위에서부터 차례로). 하루 동안 브라우저에 기억한다. */
@@ -19269,8 +19327,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.02.-v1';
-const KG_APP_BUILD = KG_APP_VER + ' PMI 자료 갱신(26년 11월분)';
+const KG_APP_VER = '12.02.-v2';
+const KG_APP_BUILD = KG_APP_VER + ' 미국 장 상태·장전/시간외 가격';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
