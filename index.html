@@ -862,6 +862,7 @@
   th.pin-hdr{cursor:pointer;user-select:none}
   th.sortable{cursor:pointer;user-select:none}
   th.sort-on{background:#f8b4c8!important;color:#0c0e14}
+  .us-badge{margin-left:10px;font-size:11.5px;font-weight:600;color:#aeb4c4;text-transform:none}
   .val-tbl .usx-h{font-size:10.5px;font-weight:700;margin-top:2px;white-space:nowrap}
   .val-tbl td .usx{font-size:11px;color:#c5cad8;margin-top:2px;white-space:nowrap}
   .val-tbl .diffp{font-weight:600;color:#ef5350}
@@ -1483,7 +1484,7 @@ function krDigits(x){
   <div class="card-grid" id="gridPV"></div>
 
 
-  <div class="sec-title">미국</div>
+  <div class="sec-title">미국<span id="usMktBadge" class="us-badge"></span></div>
   <div class="card-grid" id="gridUS"></div>
 
   <div class="sec-title">원자재</div>
@@ -14396,7 +14397,21 @@ async function ensureUsExt(syms, t){
     US_EXT.at=Date.now();
   }finally{ US_EXT.busy=false; }
   if(t && t.isConnected) usExtDecorate(t);
+  usMktBadgePaint();
 }
+
+/* 홈 '미국' 제목 옆 장 상태 (2026-12-02) — 지수 카드는 정규장 밖에서는 직전 종가, 선물은 거의 24시간 거래 */
+function usMktBadgePaint(){
+  const el=document.getElementById('usMktBadge'); if(!el) return;
+  const st=US_EXT.state; if(!st){ el.innerHTML=''; return; }
+  const col=st==='REGULAR'?'#ef5350':st==='CLOSED'?'#8b92a6':'#f2c800';
+  el.innerHTML = st==='REGULAR'
+    ? `<b style="color:${col}">● 장중</b> · 뉴욕 ${US_EXT.etNow||''}`
+    : `<b style="color:${col}">● ${US_EXT_LAB[st]}</b> · 지수는 ${US_EXT.regDate||'직전'} 종가 (선물은 실시간)`;
+}
+function usMktBadgeRefresh(){ if(document.hidden) return; ensureUsExt(['SPY'], null).then(usMktBadgePaint).catch(()=>{}); }
+setTimeout(usMktBadgeRefresh, 1500);
+setInterval(usMktBadgeRefresh, 2*60*1000);   /* 2분마다 — 워커가 1분 기억하므로 네이버·야후 부담 없음 */
 
 /* ===== 한국(체) 표의 CANSLIM 총점 (2026-11-27) =====
    kg-nonarb 워커 ?cslscore=코드,코드,코드 (3개씩) — 점수 계산은 워커가 하고 총점·항목 점수만 받는다.
@@ -19327,8 +19342,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.02.-v2';
-const KG_APP_BUILD = KG_APP_VER + ' 미국 장 상태·장전/시간외 가격';
+const KG_APP_VER = '12.02.-v3';
+const KG_APP_BUILD = KG_APP_VER + ' 홈 미국 장 상태';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
