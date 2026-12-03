@@ -10156,6 +10156,24 @@ const FUT_KEY='kg_fut_v2';   /* v2: 1년치(260거래일)로 늘림 — 예전 3
 const FUT_ST={span:260,   /* 기본 1년(2026-11-27) */ data:null, stale:false, busy:false, at:0, err:''};
 const FUT_META={};
 const FUT_SER=[{k:'fgn', nm:'외국인', col:'#ff8a65', w:2.6},{k:'ins', nm:'기관', col:'#ffd54f', w:1.7},{k:'ind', nm:'개인', col:'#64b5f6', w:1.7}];
+/* 외국인 선물 추정 잔고 (2026-12-03)
+   거래소는 투자자별 잔고(미결제약정)를 공개하지 않는다. 그래서 증권사 HTS 의 외국인 누적 잔고 하나를 기준점으로 잡고,
+   그 날 뒤의 일별 순매수를 더하고(앞은 빼고) 날짜별 잔고를 추정한다. 자료는 월물 구분 없는 코스피200 선물 전체라 롤오버는 대부분 상쇄된다.
+   기준점: 12/2 증권사 화면 '누적' 12월물 매수 16,131계약. 화면 아래 칸에서 새 값으로 고칠 수 있다(이 기기에만 저장) */
+const FUT_ANCHOR_SEED={d:'2026-12-02', v:16131};
+const FUT_ANCHOR_KEY='kg_fut_anchor';
+function futAnchor(){
+  try{ const o=JSON.parse(localStorage.getItem(FUT_ANCHOR_KEY)||'null'); if(o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && isFinite(o.v) && o.d>=FUT_ANCHOR_SEED.d) return o; }catch(e){}
+  return FUT_ANCHOR_SEED;
+}
+function futEstMap(all){
+  const a=futAnchor(), m={};
+  // 기준일 이후: 더하기
+  let acc=a.v; all.forEach(r=>{ if(r.d>a.d){ acc+=r.fgn; m[r.d]=acc; } });
+  // 기준일과 그 이전: 뒤에서부터 빼기
+  acc=a.v; for(let i=all.length-1;i>=0;i--){ const r=all[i]; if(r.d<=a.d){ m[r.d]=acc; acc-=r.fgn; } }
+  return m;
+}
 function futFmt(v){ return (v==null||!isFinite(v))?'-':(v>0?'+':'')+Math.round(v).toLocaleString('en-US'); }
 function futMonthLines(R, X, T, H, B, s){
   let pm='', lx=-99, o='';
@@ -10181,18 +10199,24 @@ function futSvgBars(R, EX){
   FUT_META.bars={L, R:W-Rr, T, n, X, Y};
   return s+narbXHair(W,H,L,Rr,T,B,1).replace('class="nbhit"','class="fuhit"').replace('class="nbx"','class="fux"')+'</svg>';
 }
-function futSvgCum(R, C){
+function futSvgCum(R, C, E){
   const W=640,H=240,L=58,Rr=50,T=12,B=28,n=R.length;
   const all=[0]; FUT_SER.forEach(d=>C[d.k].forEach(v=>all.push(v)));
+  const EV=E?R.map(r=>E[r.d]):[]; EV.forEach(v=>{ if(v!=null) all.push(v); });
   const ax=narbAxis(Math.min(...all), Math.max(...all));
   const X=i=>L+(W-L-Rr)*(i+.5)/n, Y=v=>T+(H-T-B)*(ax.hi-v)/(ax.hi-ax.lo);
   let s=`<svg class="pmi-svg" data-fu="cum" viewBox="0 0 ${W} ${H}" role="img">`+futGrid(ax,Y,L,W,Rr,true)+futMonthLines(R,X,T,H,B);
+  /* 추정 잔고 — 회색 막대, 누적선보다 먼저 그려 뒤에 깔리게 */
+  if(EV.length){ const bw=Math.max(1,(W-L-Rr)/n*.78), y0=Y(0);
+    EV.forEach((v,i)=>{ if(v==null) return; const y=Y(v); s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y,y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.6,Math.abs(y0-y)).toFixed(1)}" fill="#8b92a6" fill-opacity=".45"/>`; });
+    const vl=EV[n-1]; if(vl!=null) s+=`<text x="${(X(n-1)+6).toFixed(1)}" y="${(Y(vl)+4).toFixed(1)}" font-size="10.5" font-weight="700" fill="#aeb4c4">${futFmt(vl)}</text>`; }
   FUT_SER.slice().reverse().forEach(d=>{ const pts=C[d.k].map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
     s+=`<polyline fill="none" stroke="${d.col}" stroke-width="${d.w}" stroke-linejoin="round" points="${pts}"/>`; });
   FUT_SER.forEach(d=>{ const v=C[d.k][n-1]; s+=`<circle cx="${X(n-1).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${d.col}"/><text x="${(X(n-1)+6).toFixed(1)}" y="${(Y(v)+4).toFixed(1)}" font-size="11" font-weight="700" fill="${d.col}">${futFmt(v)}</text>`; });
   FUT_META.cum={L, R:W-Rr, T, n, X, Y};
   return s+narbXHair(W,H,L,Rr,T,B,3).replace('class="nbhit"','class="fuhit"').replace('class="nbx"','class="fux"')+'</svg>';
 }
+let FUT_EST=null;
 function futHover(card, R, C, EX){
   const svgs=[...card.querySelectorAll('svg[data-fu]')];
   const put=(svg,i)=>{
@@ -10202,8 +10226,9 @@ function futHover(card, R, C, EX){
     if(svg.dataset.fu==='bars'){ const v=R[i].fgn, c=v>=0?'#ef5350':'#2e9e4f';
       rows.push([`외국인 ${futFmt(v)}계약`, c]); if(R[i].fgnAmt!=null) rows.push([`금액 ${futFmt(R[i].fgnAmt/100)}억`, '#c5cad8']); if(EX[R[i].d]) rows.push([EX[R[i].d], '#aeb4c4']);
       dots[0].setAttribute('cx',x); dots[0].setAttribute('cy',M.Y(v)); dots[0].setAttribute('fill',c); }
-    else FUT_SER.forEach((d,k)=>{ const v=C[d.k][i]; rows.push([`${d.nm} 누적 ${futFmt(v)}`, d.col]);
+    else { FUT_SER.forEach((d,k)=>{ const v=C[d.k][i]; rows.push([`${d.nm} 누적 ${futFmt(v)}`, d.col]);
       dots[k].setAttribute('cx',x); dots[k].setAttribute('cy',M.Y(v)); dots[k].setAttribute('fill',d.col); });
+      const ev=FUT_EST&&FUT_EST[R[i].d]; if(ev!=null) rows.push([`외국인 추정 잔고 ${futFmt(ev)}`, '#aeb4c4']); }
     const tx=g.querySelector('.tx'), bx=g.querySelector('.bx');
     let h=`<tspan x="0" dy="0" fill="#d6dae3" font-weight="700">${R[i].d.replace(/-/g,'.')}</tspan>`, w=78;
     rows.forEach(([t,c])=>{ h+=`<tspan x="0" dy="16" fill="${c}" font-weight="700">${t}</tspan>`; w=Math.max(w, t.length*7.4+16); });
@@ -10308,18 +10333,27 @@ function futRender(){
   let run=0; for(let i=all.length-1;i>=0;i--){ const v=all[i].fgn; if(!v) break; if(run===0) run=v>0?1:-1; else if((v>0)===(run>0)) run+=run>0?1:-1; else break; }
   const V=futVerdict(all, run);
   const tag=[V.tag, V.col];
+  FUT_EST=futEstMap(all); const anc=futAnchor(), estNow=FUT_EST[last.d];
   const cell=(k,v,u)=>`<span class="chg" style="color:${narbCol(v)}"><span class="k">${k}</span>${futFmt(v)}<small>${u||'계약'}</small></span>`;
   const pLab=(n<FUT_ST.span)?n+'거래일':({22:'1개월',60:'3개월',125:'6개월',260:'1년'}[FUT_ST.span]||n+'거래일');   /* 자료가 기간보다 짧으면 실제 거래일 수로 */
   card.innerHTML=`<div class="ixa-h"><b>외국인 코스피200 선물 순매수</b><span class="pmi-sub">${R[0].d} ~ ${last.d} (${n}거래일)</span></div>`
-   +`<div class="hy-now">${cell('최근일',last.fgn)}${cell('5일 누적',sum5)}${cell(V.cm+' 누적',V.sE)}${cell(pLab+' 누적',sumP)}<span class="zn" style="color:${tag[1]}">${tag[0]}</span></div>`
+   +`<div class="hy-now">${cell('최근일',last.fgn)}${cell('5일 누적',sum5)}${cell(V.cm+' 누적',V.sE)}${cell(pLab+' 누적',sumP)}${estNow!=null?cell('추정 잔고',estNow):''}<span class="zn" style="color:${tag[1]}">${tag[0]}</span></div>`
    +`<div class="nb-h2">외국인 일별 순매수 (계약)</div>`
    +`<div class="nb-leg"><span><i style="background:#ef5350"></i>순매수</span><span><i style="background:#2e9e4f"></i>순매도</span><span><i style="background:none;border:1.2px solid #aeb4c4"></i>만기일</span></div>`
    +futSvgBars(R, EX)
-   +`<div class="nb-h2">${pLab} 누적 순매수 (계약)</div>`
-   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm}</span>`).join('')}</div>`
-   +futSvgCum(R, C)
-   +`<div class="fu-read"><p>${futChartRead(R, C, pLab)}</p>${V.lines.map(t=>`<p>${t}</p>`).join('')}</div>`;   /* 해석은 그래프 아래 (2026-11-27) */
+   +`<div class="nb-h2">선물 누적순매수 및 잔고</div>`
+   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm} 누적</span>`).join('')}<span><i style="background:#8b92a6;opacity:.6"></i>외국인 추정 잔고</span></div>`
+   +futSvgCum(R, C, FUT_EST)
+   +`<div class="fu-read"><p>${futChartRead(R, C, pLab)}</p>${V.lines.map(t=>`<p>${t}</p>`).join('')}`
+   +(estNow!=null?`<p><b>추정 잔고</b> — 외국인은 지금 선물 <b style="color:${narbCol(estNow)}">${futFmt(estNow)}계약</b>을 ${estNow>=0?'매수':'매도'} 쪽으로 들고 있는 것으로 추정됩니다. 거래소가 투자자별 잔고를 공개하지 않아, 증권사 화면의 외국인 잔고(${anc.d.slice(5).replace('-','/')} ${futFmt(anc.v)}계약)를 기준으로 그 뒤 순매수를 더해 계산한 값입니다. 실제 잔고와 다를 수 있으니 방향과 크기만 참고하세요.</p>`
+     +`<p class="fu-anc" style="font-size:12px;color:#aeb4c4">기준 고치기: 증권사 '누적' 화면 날짜 <input type="date" id="fuAncD" value="${anc.d}" style="font-size:12px"> 잔고 <input type="number" id="fuAncV" value="${anc.v}" style="width:84px;font-size:12px"> 계약 <button type="button" id="fuAncSave" class="nb-b">저장</button></p>`:'')
+   +`</div>`;   /* 해석은 그래프 아래 (2026-11-27) */
   futHover(card, R, C, EX);
+  const ab=document.getElementById('fuAncSave');
+  if(ab) ab.onclick=()=>{ const d=(document.getElementById('fuAncD')||{}).value, v=parseFloat((document.getElementById('fuAncV')||{}).value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'') || !isFinite(v)){ toast('날짜와 잔고(계약)를 넣어 주세요'); return; }
+    try{ localStorage.setItem(FUT_ANCHOR_KEY, JSON.stringify({d, v:Math.round(v)})); }catch(e){}
+    toast('추정 잔고 기준을 '+d+' '+futFmt(v)+'계약으로 바꿨습니다'); futRender(); };
   if(src){ const w=(D.warnings&&D.warnings.length)?' · 알림: '+D.warnings.join(' / '):'';
     src.innerHTML='출처: '+(D.src||'코스피200 선물 투자자별 매매동향')+' (순매수 계약, 금액 백만원). 외국인 = 외국인 + 기타외국인, 기관 = 금융투자·보험·투신·사모·은행·기타금융·연기금. '+(FUT_ST.stale?'<b>방금 받지 못해 저장해 둔 값을 보여 줍니다.</b> ':'')+'자료 받은 때 '+String(D.fetchedAt||'').replace('T',' ').slice(0,16)+' (UTC)'+w; }
 }
@@ -19450,8 +19484,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.03.-v7';
-const KG_APP_BUILD = KG_APP_VER + ' 외국인 선물 분기 만기 기준·제목에 만기일';
+const KG_APP_VER = '12.03.-v8';
+const KG_APP_BUILD = KG_APP_VER + ' 외국인 선물 추정 잔고(회색 막대)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
