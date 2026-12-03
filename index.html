@@ -472,6 +472,17 @@
   .val-tbl:not(.mp) th,.val-tbl:not(.mp) td{border:1px solid #ddd;background:#fff;padding:8px 6px;font-size:12px;line-height:1.3}
   .val-tbl:not(.mp) thead th{background:#404040;color:#fff;font-weight:700;text-align:center}
   .val-tbl:not(.mp) td.gcol{background:#e2f0d9}
+  /* 미국(반): 칸 바탕을 모두 흰색으로 (2026-12-03) */
+  .val-tbl.usb td,.val-tbl.usb td.gcol{background:#fff}
+  .val-tbl.usb td.uslive{color:#111}
+  .val-tbl.usb .usreg,.val-tbl.usb .usextv{color:#111}
+  .val-tbl.usb .usreg.pxlive{color:#0b7a2e}
+  .val-tbl.usb .usextv.pxext{color:#1565c0}
+  .val-tbl.val-tbl.usb td.uslive{box-sizing:border-box;width:79px;min-width:79px}   /* 현재가 열 — 66px 에서 20% 넓힘 (2026-12-03) */
+  .val-tbl.usb th .usbsub{display:block;white-space:nowrap;font-size:9.5px;letter-spacing:-.3px}   /* (전일대비%) 한 줄 */
+  .val-tbl.usb th .usbh{white-space:normal;font-size:10.5px;font-weight:700;color:#ef5350;line-height:1.25;margin-top:2px}
+  .val-tbl.usb th .usbh i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:middle;position:relative;top:-1px}
+  .val-tbl.usb th .usbh span{display:block;font-size:9.5px;font-weight:600;color:#ffb3b1}
   .val-tbl .rsub{font-weight:600;font-size:.85em;color:var(--dim)}
   .val-tbl .rchg{display:block;font-size:11px;font-weight:600;margin-top:1px}
   .val-tbl .rchg.up{color:#ef5350}
@@ -2690,7 +2701,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
 
   <!-- 외국인 선물 순매수 (2026-11-27) — 코스피200 선물 투자자별 일별 순매수(계약). 자료는 kg-nonarb 워커 ?fut=1 -->
   <div id="futBox">
-   <div class="ftrend-title">외국인 선물</div>
+   <div class="ftrend-title">외국인 선물<span id="futExp" style="font-weight:600"></span></div>
    <div class="nb-ctl">
     <span class="nb-grp">기간</span>
     <button type="button" class="nb-b" data-fus="22">1개월</button>
@@ -4097,7 +4108,7 @@ const VAL_VIEW=[
  {h:"Symbol",   c:2,  kind:'namelink', bg:'fff2cc'},
  {h:"분류",     c:-1, kind:'cls',  bg:'fff'},
  {h:"비중",     c:5,  kind:'wt2', bg:'ecd6ec', wt:true, green:true},
- {h:"현재가<br>(전일대비%)",   c:-1, kind:'live', bg:'fde9d9', green:true},
+ {h:"현재가<span class=\"usbsub\">(전일대비%)</span>",   c:-1, kind:'live', bg:'fde9d9', green:true},
  {h:"적정주가<br>(상승여력%)", c:8,  kind:'fairm2', bg:'fff2cc', green:true},
  {h:"PEG",      c:4,  kind:'val',  bg:'ecd6ec', green:true},
  {h:"P/E(F)",   c:3,  kind:'val',  bg:'ecd6ec'},
@@ -4607,7 +4618,7 @@ function renderVal(){
   loadVal();
   if(valMarket==='kr'){ renderKrTable(); return; }  // 한국: 국내 포트폴리오(적정가 입력·상승여력 자동계산)
   if(valMarket==='usc'){ renderUscTable(); return; }  // 미국(체): MP 분석 포트폴리오
-  t.className='val-tbl';
+  t.className='val-tbl usb';   /* usb = 미국(반) 표 — 흰 바탕·현재가 한 값 표시 (2026-12-03) */
   if(!VAL.length){ sc.style.display='none'; em.style.display='block'; t.innerHTML=''; return; }
   sc.style.display=''; em.style.display='none';
   let html='<caption class="kr-cap">'+US_LABEL+pfMenuHtml({save:'valSave', load:'valReset'})+'</caption><thead><tr>';
@@ -4665,7 +4676,7 @@ function renderVal(){
       }else if(col.kind==='live'){
         const q=valLive[ri];
         const px = q ? (q.priceStr?addComma(q.priceStr):addComma(String(q.price))) : (SRV_URL?'…':'—');
-        cell = px + (q?rateHtml(q.rate):'');
+        cell = `<span class="usreg">${px}${q?rateHtml(q.rate):''}</span>`;
       }else if(col.kind==='livem'){
         const q=valLive[ri];
         const px = q ? (q.priceStr?addComma(q.priceStr):addComma(String(q.price))) : (SRV_URL?'…':'—');
@@ -7006,7 +7017,7 @@ async function refreshUscAll(btn){
 function renderUscTable(){
   const t=$('#valTbl'); if(!t) return;
   const W=[150,60,56,84,90,100,84,80,96];
-  const H=["Symbol","분류","비중(%)","현재가<br>(전일대비%)","52주최고가<br>(상승여력%)","목표가<br>(상승여력%)","컨센서스","변동사항","기록"];
+  const H=["Symbol","분류","비중(%)","현재가<span class=\"usbsub\">(전일대비%)</span>","52주최고가<br>(상승여력%)","목표가<br>(상승여력%)","컨센서스","변동사항","기록"];
   let h='<caption class="kr-cap">'+USC_LABEL+pfMenuHtml({refresh:'uscRefresh'})+(snapStamp(SNAP_USC)?'<span style="display:block;font-size:10px;color:#6e7681;margin-top:2px">자료 '+snapStamp(SNAP_USC)+'</span>':'')+'</caption><colgroup>'+W.map(w=>`<col style="width:${w}px">`).join('')+'</colgroup>';
   h+='<thead><tr>'+H.map(thGen).join('')+'</tr></thead><tbody>';
   // 관심·투자 체크 시 해당 종목을 위로 (US 심볼은 'US:티커' 로 대조)
@@ -7043,7 +7054,7 @@ function renderUscTable(){
     }
     h+=`<td class="wt">${wtCell}</td>`;
     const uscLiveStyle = sym && liveQ ? ' style="cursor:pointer;text-decoration:underline dotted"' : '';
-    h+=`<td class="uslive" data-sym="${sym}" data-name="${r[1]||sym}"${uscLiveStyle}>${liveStr}${liveQ?rateHtml(liveQ.rate):''}</td>`;
+    h+=`<td class="uslive" data-sym="${sym}" data-name="${r[1]||sym}"${uscLiveStyle}><span class="usreg">${liveStr}${liveQ?rateHtml(liveQ.rate):''}</span></td>`;
     h+=`<td>${hiStr}${hdHtml}</td>`;
     h+=`<td>${tgtStr}${upHtml}</td>`;
     h+=`<td>${consCell(sym?('US:'+sym):'')}</td>`;
@@ -7052,7 +7063,7 @@ function renderUscTable(){
     h+='</tr>';
   });
   h+='</tbody>';
-  t.className='val-tbl'; t.innerHTML=h;
+  t.className='val-tbl usb usc'; t.innerHTML=h;   /* usb: 흰 바탕·현재가 한 값 표시 (2026-12-03, 미국(반)과 같게) */
   // 미국 종목명 클릭 → 네이버 월드스톡
   const urb=$('#uscRefresh'); if(urb) urb.onclick=()=>refreshUscAll(urb);
   bindPfTopBar(renderUscTable);
@@ -10209,8 +10220,28 @@ function futHover(card, R, C, EX){
       let i=Math.round((px-M.L)/((M.R-M.L)/M.n)-.5); i=Math.max(0,Math.min(M.n-1,i)); showAll(i); };
     hit.addEventListener('pointermove',at); hit.addEventListener('pointerdown',at); hit.addEventListener('pointerleave',hideAll); });
 }
-/* 외국인 선물 방향 해석 (2026-11-27)
-   만기 이후 누적 = 지난 만기일(매월 둘째 목요일) 다음 거래일부터 오늘까지 — 이번 월물에서 쌓은 포지션의 방향
+/* 코스피200 선물은 분기물 — 만기는 3·6·9·12월 둘째 목요일 (2026-12-03, 예전엔 매월 둘째 목요일로 잘못 셌음)
+   futQExp(d) = d 날짜 이후(같은 날 포함) 처음 오는 분기 만기, futQPrev(d) = d 보다 앞선 마지막 분기 만기 */
+function futQExp(d){
+  let y=+d.slice(0,4), m=+d.slice(5,7);
+  for(let k=0;k<5;k++){ const qm=Math.ceil(m/3)*3; const e=narbSecondThu(y,qm); if(e>=d) return e; m=qm+1; if(m>12){ m=1; y++; } }
+  return null;
+}
+function futQPrev(d){
+  let y=+d.slice(0,4), m=+d.slice(5,7);
+  for(let k=0;k<5;k++){ const qm=Math.floor((m-1)/3)*3+3; const e=narbSecondThu(y,qm); if(e<d) return e; m=qm-3; if(m<1){ m+=12; y--; } }
+  return null;
+}
+function futKstToday(){ const k=new Date(Date.now()+9*3600*1000); return k.toISOString().slice(0,10); }
+/* 제목 옆: 외국인 선물  / 만기일 12. 10 ( D-day 7) */
+function futExpTitle(){
+  const el=document.getElementById('futExp'); if(!el) return;
+  const t=futKstToday(), e=futQExp(t); if(!e){ el.textContent=''; return; }
+  const dd=Math.round((Date.parse(e)-Date.parse(t))/86400000);
+  el.textContent=`  / 만기일 ${e.slice(5,7)}. ${e.slice(8,10)} ( D-day ${dd})`;
+}
+/* 외국인 선물 방향 해석 (2026-11-27, 2026-12-03 분기 만기 기준으로 고침)
+   만기 이후 누적 = 지난 분기 만기일 다음 거래일부터 오늘까지 — 지금 최근월물(예: 12월물)에서 쌓은 포지션의 방향
    5일 누적 = 최근의 힘. 둘의 부호로 상승/하락 베팅과 강화/축소를 나눈다. 강도는 5일 누적 1만 계약을 기준으로 */
 /* 선물 그래프 읽기 — 지금 보고 있는 기간의 누적선 모양을 말로 풀어 준다 (2026-11-27) */
 function futChartRead(R, C, pLab){
@@ -10234,16 +10265,19 @@ function futChartRead(R, C, pLab){
 }
 function futVerdict(all, run){
   const last=all[all.length-1].d, y=+last.slice(0,4), m=+last.slice(5,7);
-  let ex=narbSecondThu(y,m); if(ex>=last){ /* 오늘이 만기일이거나 아직 이번 달 만기 전이면 지난달 만기부터 */ const pm=m===1?12:m-1, py=m===1?y-1:y; ex=narbSecondThu(py,pm); }
+  const ex=futQPrev(last);                                      /* 지난 분기 만기 (자료 마지막 날이 만기일이면 그 앞 분기) */
+  const nx=futQExp(last>ex?last:ex), cm=+nx.slice(5,7)+'월물';    /* 지금 최근월물 */
+  const dd=Math.round((Date.parse(nx)-Date.parse(futKstToday()))/86400000);
   const sE=all.filter(r=>r.d>ex).reduce((a,r)=>a+r.fgn,0), s5=all.slice(-5).reduce((a,r)=>a+r.fgn,0), nE=all.filter(r=>r.d>ex).length;
   const strong=Math.abs(s5)>=10000, f=v=>futFmt(v)+'계약';
   let tag, col, head;
-  if(sE>0 && s5>0){ tag=strong?'상승 베팅 강화':'상승 베팅'; col='#ef5350'; head=`외국인은 이번 월물에서 선물 매수 포지션을 쌓고 있습니다 — <b>상승 쪽 베팅</b>${strong?'이고 최근 5일 동안 속도가 빨라졌습니다':''}.`; }
-  else if(sE<0 && s5<0){ tag=strong?'하락 베팅 강화':'하락 베팅'; col='#2e9e4f'; head=`외국인은 이번 월물에서 선물 매도 포지션을 쌓고 있습니다 — <b>하락 쪽 베팅</b>(또는 현물 보유분 헤지)${strong?'이고 최근 5일 동안 속도가 빨라졌습니다':''}.`; }
-  else if(sE>0){ tag='상승 베팅 일부 정리'; col='#f2c800'; head='이번 월물 전체로는 매수 우위지만 <b>최근 5일은 팔고 있어</b> 상승 베팅을 줄이는 중입니다.'; }
-  else if(sE<0 && s5>0){ tag='하락 베팅 되사기'; col='#4dd0e1'; head='이번 월물 전체로는 매도 우위지만 <b>최근 5일은 사들여</b> 하락 베팅을 거둬들이는 중입니다(숏커버링).'; }
+  if(sE>0 && s5>0){ tag=strong?'상승 베팅 강화':'상승 베팅'; col='#ef5350'; head=`외국인은 ${cm}에서 선물 매수 포지션을 쌓고 있습니다 — <b>상승 쪽 베팅</b>${strong?'이고 최근 5일 동안 속도가 빨라졌습니다':''}.`; }
+  else if(sE<0 && s5<0){ tag=strong?'하락 베팅 강화':'하락 베팅'; col='#2e9e4f'; head=`외국인은 ${cm}에서 선물 매도 포지션을 쌓고 있습니다 — <b>하락 쪽 베팅</b>(또는 현물 보유분 헤지)${strong?'이고 최근 5일 동안 속도가 빨라졌습니다':''}.`; }
+  else if(sE>0){ tag='상승 베팅 일부 정리'; col='#f2c800'; head=`${cm} 전체로는 매수 우위지만 <b>최근 5일은 팔고 있어</b> 상승 베팅을 줄이는 중입니다.`; }
+  else if(sE<0 && s5>0){ tag='하락 베팅 되사기'; col='#4dd0e1'; head=`${cm} 전체로는 매도 우위지만 <b>최근 5일은 사들여</b> 하락 베팅을 거둬들이는 중입니다(숏커버링).`; }
   else { tag='방향 없음'; col='#8b92a6'; head='뚜렷한 방향 없이 사고팔기를 반복하고 있습니다.'; }
-  const lines=[head, `만기 이후 ${nE}거래일 누적 <b style="color:${narbCol(sE)}">${f(sE)}</b> · 최근 5일 <b style="color:${narbCol(s5)}">${f(s5)}</b>${Math.abs(run)>=2?` · <b>${Math.abs(run)}거래일 연속 ${run>0?'순매수':'순매도'}</b>`:''} (지난 만기 ${ex.slice(5).replace('-','/')})`];
+  const lines=[head, `${cm} 누적(지난 만기 이후 ${nE}거래일)  <b style="color:${narbCol(sE)}">${f(sE)}</b> · 최근 5일 <b style="color:${narbCol(s5)}">${f(s5)}</b>${Math.abs(run)>=2?` · <b>${Math.abs(run)}거래일 연속 ${run>0?'순매수':'순매도'}</b>`:''} (지난 만기 ${ex.slice(5).replace('-','/')} · 이번 만기 ${nx.slice(5).replace('-','/')})`];
+  if(dd>=0 && dd<=7) lines.push(`<b>만기 주간</b>(D-${dd}) — ${cm}을 정리하고 다음 월물로 넘기는 <b>롤오버 물량</b>이 섞여 순매수·순매도가 크게 흔들립니다. 이 기간 숫자는 방향보다 롤오버로 보는 편이 안전합니다.`);
   /* 현물(외국인 기관 매매추이의 코스피 외국인)과 같은 방향인지 */
   try{
     if(typeof FTREND_DATA!=='undefined' && FTREND_DATA && FTREND_DATA.length){
@@ -10254,9 +10288,10 @@ function futVerdict(all, run){
       }
     }
   }catch(e){}
-  return {tag, col, sE, lines};
+  return {tag, col, sE, lines, cm};
 }
 function futRender(){
+  futExpTitle();
   const card=$('#fuCard'), src=$('#fuSrc'); if(!card) return;
   const D=FUT_ST.data; let all=D&&D.rows;
   /* 15일 넘게 비는 곳 앞은 버린다 — 워커 v6 은 네이버 '다음 쪽'에서 2023년 자료가 섞여 왔다 */
@@ -10266,7 +10301,7 @@ function futRender(){
     if(src) src.innerHTML=''; return;
   }
   const R=all.slice(-FUT_ST.span), n=R.length, last=R[n-1];
-  const EX=narbExpiryMap(all.map(r=>r.d));
+  const EX=Object.fromEntries(Object.entries(narbExpiryMap(all.map(r=>r.d))).filter(([,v])=>v!=='월물 만기'));   /* 선물은 분기 만기만 (2026-12-03) */
   const C={}; FUT_SER.forEach(d=>{ let a=0; C[d.k]=R.map(r=>(a+=r[d.k])); });
   const sum5=all.slice(-5).reduce((a,r)=>a+r.fgn,0), sumP=C.fgn[n-1];
   /* 최근 5거래일 흐름: 연속 매수/매도 일수 */
@@ -10276,7 +10311,7 @@ function futRender(){
   const cell=(k,v,u)=>`<span class="chg" style="color:${narbCol(v)}"><span class="k">${k}</span>${futFmt(v)}<small>${u||'계약'}</small></span>`;
   const pLab=(n<FUT_ST.span)?n+'거래일':({22:'1개월',60:'3개월',125:'6개월',260:'1년'}[FUT_ST.span]||n+'거래일');   /* 자료가 기간보다 짧으면 실제 거래일 수로 */
   card.innerHTML=`<div class="ixa-h"><b>외국인 코스피200 선물 순매수</b><span class="pmi-sub">${R[0].d} ~ ${last.d} (${n}거래일)</span></div>`
-   +`<div class="hy-now">${cell('최근일',last.fgn)}${cell('5일 누적',sum5)}${cell('만기 이후',V.sE)}${cell(pLab+' 누적',sumP)}<span class="zn" style="color:${tag[1]}">${tag[0]}</span></div>`
+   +`<div class="hy-now">${cell('최근일',last.fgn)}${cell('5일 누적',sum5)}${cell(V.cm+' 누적',V.sE)}${cell(pLab+' 누적',sumP)}<span class="zn" style="color:${tag[1]}">${tag[0]}</span></div>`
    +`<div class="nb-h2">외국인 일별 순매수 (계약)</div>`
    +`<div class="nb-leg"><span><i style="background:#ef5350"></i>순매수</span><span><i style="background:#2e9e4f"></i>순매도</span><span><i style="background:none;border:1.2px solid #aeb4c4"></i>만기일</span></div>`
    +futSvgBars(R, EX)
@@ -14363,6 +14398,19 @@ function usExtHead(){
   const tail = st==='REGULAR' ? `ET ${US_EXT.etNow||''}` : (US_EXT.regDate? `값은 ${US_EXT.regDate} 종가` : '값은 직전 종가');
   return `<div class="usx-h" style="color:${col}">● ${US_EXT_LAB[st]} · ${tail}</div>`;
 }
+/* 미국(반)·미국(체) 현재가 머리글 — 상태색 원 + 붉은 글자, 두 줄로 짧게 (2026-12-03) */
+function usbHead(){
+  const st=US_EXT.state; if(!st) return '';
+  const col=st==='REGULAR'?'#ef5350':st==='CLOSED'?'#8b92a6':'#f2c800';
+  const sub = st==='REGULAR' ? `ET ${US_EXT.etNow||''}` : (st==='CLOSED' ? '종가' : '');
+  return `<div class="usx-h usbh"><i style="background:${col}"></i>${US_EXT_LAB[st]}${sub?`<span>${sub}</span>`:''}</div>`;
+}
+/* 한국 장중인가 — 평일 09:00~15:30 (한국 시각). 공휴일은 따지지 않음 */
+function usbKrOpen(){
+  const k=new Date(Date.now()+9*3600*1000);   // UTC+9
+  const d=k.getUTCDay(), m=k.getUTCHours()*60+k.getUTCMinutes();
+  return d>=1 && d<=5 && m>=540 && m<930;
+}
 function usExtDecorate(t){
   if(!t) return;
   const cells=[...t.querySelectorAll('td.uslive')];
@@ -14370,7 +14418,36 @@ function usExtDecorate(t){
   /* 머리글 */
   t.querySelectorAll('.usx-h').forEach(x=>x.remove());
   const th=[...t.querySelectorAll('thead th')].find(x=>/현재가/.test(x.textContent));
-  if(th) th.insertAdjacentHTML('beforeend', usExtHead());
+  if(th) th.insertAdjacentHTML('beforeend', t.classList.contains('usb')?usbHead():usExtHead());
+  /* 미국(반)·미국(체) 표 (2026-12-03): 최신값 하나만, 원 없이 글자색으로 구분
+     장중 = 진한 녹색 · 장전/시간외 체결가 = 파란색 · 휴장(또는 장 밖인데 시간외 체결 없음 = 종가) = 검정.
+     한국 종목(삼성전자·SK하이닉스·현대차·네이버)은 한국 장 시간(평일 09:00~15:30)을 기준으로 본다 */
+  if(t.classList.contains('usb')){
+    const st=US_EXT.state;
+    const f2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const krOpen=usbKrOpen();
+    cells.forEach(td=>{
+      td.querySelectorAll('.usx,.usdot,.usextv').forEach(x=>x.remove());
+      const reg=td.querySelector('.usreg'); if(!reg) return;
+      reg.style.display=''; reg.classList.remove('pxlive','pxext');
+      const sym=String(td.dataset.sym||'');
+      if(typeof KR_CODE!=='undefined' && KR_CODE[sym]){            // 한국 종목
+        if(krOpen && /\d/.test(reg.textContent)) reg.classList.add('pxlive');
+        reg.title=krOpen?'한국 장중':'한국 장 마감 — 종가';
+        return;
+      }
+      const o=US_EXT.m[sym.toUpperCase()];
+      if(st && st!=='REGULAR' && o && o.ext!=null){
+        const lab=o.extKind==='pre'?'장전':'시간외';
+        reg.style.display='none';
+        td.insertAdjacentHTML('afterbegin', `<span class="usextv pxext" title="${lab} 마지막 체결 ET ${o.extHm||''} · 직전 정규장 종가 대비">${f2(o.ext)}${o.extRate!=null?rateHtml(o.extRate):''}</span>`);
+      }else if(st==='REGULAR' && /\d/.test(reg.textContent)){
+        reg.classList.add('pxlive'); reg.title='장중';
+      }else reg.title=st?'종가':'';
+    });
+    ensureUsExt(cells.map(td=>String(td.dataset.sym||'').toUpperCase()).filter(Boolean), t);
+    return;
+  }
   /* 칸 */
   cells.forEach(td=>{
     td.querySelectorAll('.usx').forEach(x=>x.remove());
@@ -19373,8 +19450,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.03.-v1';
-const KG_APP_BUILD = KG_APP_VER + ' PMI 그래프 5년';
+const KG_APP_VER = '12.03.-v7';
+const KG_APP_BUILD = KG_APP_VER + ' 외국인 선물 분기 만기 기준·제목에 만기일';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
