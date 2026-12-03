@@ -2794,7 +2794,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixv-grid" id="pmiVal"></div>
    <div class="ixv-note" id="pmiNote"></div>
    <div class="ixa-grid" id="pmiGrid"></div>
-   <div class="pmi-box"><h3>월별 수치</h3><div id="pmiTbl"></div></div>
+   <div class="pmi-box"><h3>월별 수치 (최근 13개월)</h3><div id="pmiTbl"></div></div>
    <div class="pmi-src" id="pmiSrc"></div>
 
    <div class="pmi-box">
@@ -9308,15 +9308,17 @@ function setTrendView(v){
   }, 0);
 }
 /* ===== 추세 › 제조업 PMI (2026-11-03) =====
+   그래프는 최근 5년(61개월), 월별 표는 최근 13개월. 갱신할 때 61칸을 유지한다.
    값은 직접 적어 둔다 — 매달 첫 영업일 발표 뒤 months 에 한 칸, 각 v 에 값을 하나씩 더한다.
    soft: 발표 기관 원문이 아니라 집계 사이트 수치라 확인이 더 필요한 칸(그래프에 속이 빈 점, 표에 * 표시) */
 const PMI_DATA={
-  months:['25.11','25.12','26.01','26.02','26.03','26.04','26.05','26.06','26.07','26.08','26.09','26.10','26.11'],
+  months:['21.11','21.12','22.01','22.02','22.03','22.04','22.05','22.06','22.07','22.08','22.09','22.10','22.11','22.12','23.01','23.02','23.03','23.04','23.05','23.06','23.07','23.08','23.09','23.10','23.11','23.12','24.01','24.02','24.03','24.04','24.05','24.06','24.07','24.08','24.09','24.10','24.11','24.12','25.01','25.02','25.03','25.04','25.05','25.06','25.07','25.08','25.09','25.10',
+          '25.11','25.12','26.01','26.02','26.03','26.04','26.05','26.06','26.07','26.08','26.09','26.10','26.11'],
   S:{
-    kr:{n:'한국',c:'#f2c800',src:'S&P Global',v:[49.4,50.1,51.2,51.1,52.6,53.6,54.8,52.1,53.1,52.3,53.9,51.3,52.4],soft:[12]},
-    us:{n:'미국',c:'#7c8cff',src:'ISM',v:[48.2,47.9,52.6,52.4,52.7,52.7,54.0,53.3,55.6,54.6,54.5,55.5,55.4],soft:[6,8]},
-    jp:{n:'일본',c:'#4dd0e1',src:'au Jibun Bank',v:[48.7,50.0,51.5,53.0,51.6,55.1,54.5,54.8,54.5,54.9,54.1,53.3,53.6],soft:[11]},
-    cn:{n:'중국',c:'#ef5350',src:'국가통계국',v:[49.2,50.1,49.3,49.0,50.4,50.3,50.0,50.3,49.2,49.8,50.1,49.3,49.4],soft:[]}
+    kr:{n:'한국',c:'#f2c800',src:'S&P Global',v:[50.9,51.9,52.8,53.8,51.2,52.1,51.8,51.3,49.8,47.6,47.3,48.2,49.0,48.2,48.5,48.5,47.6,48.1,48.4,47.8,49.4,48.9,49.9,49.8,50.0,49.9,51.2,50.7,49.8,49.4,51.6,52.0,51.4,51.9,48.3,48.3,50.6,49.0,50.3,49.9,49.1,47.5,47.7,48.7,48.0,48.3,50.7,49.4,49.4,50.1,51.2,51.1,52.6,53.6,54.8,52.1,53.1,52.3,53.9,51.3,52.4],soft:[60]},
+    us:{n:'미국',c:'#7c8cff',src:'ISM',v:[60.6,58.8,57.6,58.4,57.0,55.9,56.1,53.1,52.7,52.9,51.0,50.0,49.0,48.4,47.4,47.7,46.5,47.0,46.6,46.4,46.5,47.6,48.6,46.9,46.6,47.1,49.1,47.6,49.8,48.8,48.5,48.3,47.0,47.5,47.5,46.9,48.4,49.2,50.9,50.0,48.9,48.8,48.6,49.0,48.4,48.9,48.9,48.8,48.2,47.9,52.6,52.4,52.7,52.7,54.0,53.3,55.6,54.6,54.5,55.5,55.4],soft:[54,56]},
+    jp:{n:'일본',c:'#4dd0e1',src:'au Jibun Bank',v:[54.5,54.3,55.4,52.7,54.1,53.5,53.3,52.7,52.1,51.5,50.8,50.7,49.0,48.9,48.9,47.7,49.2,49.5,50.6,49.8,49.6,49.6,48.5,48.7,48.3,47.9,48.0,47.2,48.2,49.6,50.4,50.0,49.1,49.8,49.7,49.2,49.0,49.6,48.7,49.0,48.4,48.7,49.4,50.1,48.9,49.7,48.5,48.2,48.7,50.0,51.5,53.0,51.6,55.1,54.5,54.8,54.5,54.9,54.1,53.3,53.6],soft:[59]},
+    cn:{n:'중국',c:'#ef5350',src:'국가통계국',v:[50.1,50.3,50.1,50.2,49.5,47.4,49.6,50.2,49.0,49.4,50.1,49.2,48.0,47.0,50.1,52.6,51.9,49.2,48.8,49.0,49.3,49.7,50.2,49.5,49.4,49.0,49.2,49.1,50.8,50.4,49.5,49.5,49.4,49.1,49.8,50.1,50.3,50.1,49.1,50.2,50.5,49.0,49.5,49.7,49.3,49.4,49.8,49.0,49.2,50.1,49.3,49.0,50.4,50.3,50.0,50.3,49.2,49.8,50.1,49.3,49.4],soft:[]}
   }
 };
 function pmiMon(m){ return '20'+m.replace('.','년 ')+'월'; }
@@ -9330,15 +9332,15 @@ function pmiSvg(keys){
   for(let g=lo; g<=hi; g++){
     const y=Y(g), is50=(g===50);
     s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${is50?'#8b92a6':'#262b3a'}" stroke-width="${is50?1.4:1}"${is50?' stroke-dasharray="5 4"':''}/>`;
-    if(is50 || (g-lo)%2===0) s+=`<text x="${L-6}" y="${y+4}" text-anchor="end" font-size="12.6" fill="${is50?'#ffffff':'#d0d5e2'}"${is50?' font-weight="700"':''}>${g}</text>`;
+    if(g%2===0) s+=`<text x="${L-6}" y="${y+4}" text-anchor="end" font-size="12.6" fill="${is50?'#ffffff':'#d0d5e2'}"${is50?' font-weight="700"':''}>${g}</text>`;
   }
-  D.months.forEach((m,i)=>{ s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="#d0d5e2">${m}</text>`; });
+  D.months.forEach((m,i)=>{ if((n-1-i)%12) return; s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" stroke="#262b3a"/><text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="#d0d5e2">${m}</text>`; });
   keys.forEach(k=>{
     const S=D.S[k];
-    s+=`<polyline fill="none" stroke="${S.c}" stroke-width="2.2" stroke-linejoin="round" points="${S.v.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
+    s+=`<polyline fill="none" stroke="${S.c}" stroke-width="1.8" stroke-linejoin="round" points="${S.v.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
     S.v.forEach((v,i)=>{
       const soft=S.soft.includes(i);
-      s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${soft?'#13161f':S.c}" stroke="${S.c}" stroke-width="${soft?1.6:0}"><title>${S.n} ${pmiMon(D.months[i])}: ${v.toFixed(1)}${soft?' (원문 확인 필요)':''}</title></circle>`;
+      s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${soft||i===n-1?2.8:1.5}" fill="${soft?'#13161f':S.c}" stroke="${S.c}" stroke-width="${soft?1.4:0}"><title>${S.n} ${pmiMon(D.months[i])}: ${v.toFixed(1)}${soft?' (원문 확인 필요)':''}</title></circle>`;
     });
     const e=n-1;
     s+=`<text x="${X(e)+7}" y="${Y(S.v[e])+4}" font-size="12.5" font-weight="700" fill="${S.v[e]>=50?'#ef5350':'#2e9e4f'}">${S.v[e].toFixed(1)}</text>`;
@@ -9356,11 +9358,11 @@ function pmiBuild(){
   }).join('');
   $('#pmiNote').textContent='50 위 = 확장 · 50 아래 = 위축 · 가장 최근 발표분: '+pmiMon(D.months[last]);
   let t='<table class="pmi-tbl"><tr><th>월</th>'+K.map(k=>`<th style="color:${D.S[k].c}">${D.S[k].n}</th>`).join('')+'</tr>';
-  for(let i=last; i>=0; i--){
+  for(let i=last; i>=Math.max(0,last-12); i--){
     t+=`<tr><td>${pmiMon(D.months[i])}</td>`+K.map(k=>{ const s=D.S[k], x=s.v[i]; return `<td class="${x<50?'lo':''}${s.soft.includes(i)?' soft':''}">${x.toFixed(1)}</td>`; }).join('')+'</tr>';
   }
   $('#pmiTbl').innerHTML=t+'</table>';
-  $('#pmiSrc').innerHTML='출처: 한국 S&amp;P Global · 일본 au Jibun Bank(S&amp;P Global) · 미국 ISM · 중국 국가통계국(NBS) 제조업 PMI(계절조정). 50 미만(위축)은 초록색으로 표시했습니다. * 표시와 그래프의 속이 빈 점은 발표 기관 원문이 아니라 집계 사이트 수치라 원문 확인이 더 필요한 값입니다. 기관마다 조사 방식이 달라 나라 간 수준을 그대로 비교하기는 어렵습니다.';
+  $('#pmiSrc').innerHTML='출처: 한국 S&amp;P Global · 일본 au Jibun Bank(S&amp;P Global) · 미국 ISM · 중국 국가통계국(NBS) 제조업 PMI(계절조정). 50 미만(위축)은 초록색으로 표시했습니다. * 표시와 그래프의 속이 빈 점은 발표 기관 원문이 아니라 집계 사이트 수치라 원문 확인이 더 필요한 값입니다. 기관마다 조사 방식이 달라 나라 간 수준을 그대로 비교하기는 어렵습니다. 미국 과거치는 계절조정 개정이 반영된 시점이 구간마다 달라, 현재 ISM 최신 시계열과 소폭 다를 수 있습니다.';
 }
 /* ===== 추세 › 하이일드 스프레드 (2026-11-16) =====
    ICE BofA US High Yield OAS (FRED BAMLH0A0HYM2), 일별 종가, 단위 %p.
@@ -19371,8 +19373,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.02.-v4';
-const KG_APP_BUILD = KG_APP_VER + ' 홈 카드 실시간/멈춤 표시';
+const KG_APP_VER = '12.03.-v1';
+const KG_APP_BUILD = KG_APP_VER + ' PMI 그래프 5년';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
