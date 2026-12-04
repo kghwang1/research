@@ -10208,8 +10208,8 @@ function futSvgCum(R, C, E){
   let s=`<svg class="pmi-svg" data-fu="cum" viewBox="0 0 ${W} ${H}" role="img">`+futGrid(ax,Y,L,W,Rr,true)+futMonthLines(R,X,T,H,B);
   /* 추정 잔고 — 회색 막대, 누적선보다 먼저 그려 뒤에 깔리게 */
   if(EV.length){ const bw=Math.max(1,(W-L-Rr)/n*.78), y0=Y(0);
-    EV.forEach((v,i)=>{ if(v==null) return; const y=Y(v); s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y,y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.6,Math.abs(y0-y)).toFixed(1)}" fill="#8b92a6" fill-opacity=".45"/>`; });
-    const vl=EV[n-1]; if(vl!=null) s+=`<text x="${(X(n-1)+6).toFixed(1)}" y="${(Y(vl)+4).toFixed(1)}" font-size="10.5" font-weight="700" fill="#aeb4c4">${futFmt(vl)}</text>`; }
+    EV.forEach((v,i)=>{ if(v==null) return; const y=Y(v); s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y,y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.6,Math.abs(y0-y)).toFixed(1)}" fill="${v>=0?'#ef5350':'#2e9e4f'}" fill-opacity=".55"/>`; });
+    const vl=EV[n-1]; if(vl!=null) s+=`<text x="${(X(n-1)+6).toFixed(1)}" y="${(Y(vl)+4).toFixed(1)}" font-size="10.5" font-weight="700" fill="${vl>=0?'#ef5350':'#2e9e4f'}">${futFmt(vl)}</text>`; }
   FUT_SER.slice().reverse().forEach(d=>{ const pts=C[d.k].map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
     s+=`<polyline fill="none" stroke="${d.col}" stroke-width="${d.w}" stroke-linejoin="round" points="${pts}"/>`; });
   FUT_SER.forEach(d=>{ const v=C[d.k][n-1]; s+=`<circle cx="${X(n-1).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${d.col}"/><text x="${(X(n-1)+6).toFixed(1)}" y="${(Y(v)+4).toFixed(1)}" font-size="11" font-weight="700" fill="${d.col}">${futFmt(v)}</text>`; });
@@ -10228,7 +10228,7 @@ function futHover(card, R, C, EX){
       dots[0].setAttribute('cx',x); dots[0].setAttribute('cy',M.Y(v)); dots[0].setAttribute('fill',c); }
     else { FUT_SER.forEach((d,k)=>{ const v=C[d.k][i]; rows.push([`${d.nm} 누적 ${futFmt(v)}`, d.col]);
       dots[k].setAttribute('cx',x); dots[k].setAttribute('cy',M.Y(v)); dots[k].setAttribute('fill',d.col); });
-      const ev=FUT_EST&&FUT_EST[R[i].d]; if(ev!=null) rows.push([`외국인 추정 잔고 ${futFmt(ev)}`, '#aeb4c4']); }
+      const ev=FUT_EST&&FUT_EST[R[i].d]; if(ev!=null) rows.push([`외국인 추정 잔고 ${futFmt(ev)}`, ev>=0?'#ef5350':'#2e9e4f']); }
     const tx=g.querySelector('.tx'), bx=g.querySelector('.bx');
     let h=`<tspan x="0" dy="0" fill="#d6dae3" font-weight="700">${R[i].d.replace(/-/g,'.')}</tspan>`, w=78;
     rows.forEach(([t,c])=>{ h+=`<tspan x="0" dy="16" fill="${c}" font-weight="700">${t}</tspan>`; w=Math.max(w, t.length*7.4+16); });
@@ -10342,7 +10342,7 @@ function futRender(){
    +`<div class="nb-leg"><span><i style="background:#ef5350"></i>순매수</span><span><i style="background:#2e9e4f"></i>순매도</span><span><i style="background:none;border:1.2px solid #aeb4c4"></i>만기일</span></div>`
    +futSvgBars(R, EX)
    +`<div class="nb-h2">선물 누적순매수 및 잔고</div>`
-   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm} 누적</span>`).join('')}<span><i style="background:#8b92a6;opacity:.6"></i>외국인 추정 잔고</span></div>`
+   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm} 누적</span>`).join('')}<span><i style="background:#ef5350;opacity:.6"></i>잔고 0 위</span><span><i style="background:#2e9e4f;opacity:.6"></i>잔고 0 아래</span></div>`
    +futSvgCum(R, C, FUT_EST)
    +`<div class="fu-read"><p>${futChartRead(R, C, pLab)}</p>${V.lines.map(t=>`<p>${t}</p>`).join('')}`
    +(estNow!=null?`<p><b>추정 잔고</b> — 외국인은 지금 선물 <b style="color:${narbCol(estNow)}">${futFmt(estNow)}계약</b>을 ${estNow>=0?'매수':'매도'} 쪽으로 들고 있는 것으로 추정됩니다. 거래소가 투자자별 잔고를 공개하지 않아, 증권사 화면의 외국인 잔고(${anc.d.slice(5).replace('-','/')} ${futFmt(anc.v)}계약)를 기준으로 그 뒤 순매수를 더해 계산한 값입니다. 실제 잔고와 다를 수 있으니 방향과 크기만 참고하세요.</p>`
@@ -19484,8 +19484,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.03.-v8';
-const KG_APP_BUILD = KG_APP_VER + ' 외국인 선물 추정 잔고(회색 막대)';
+const KG_APP_VER = '12.04.-v1';
+const KG_APP_BUILD = KG_APP_VER + ' 외국인 선물 잔고 막대 색(0 위 붉은색·0 아래 초록)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
