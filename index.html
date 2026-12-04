@@ -646,8 +646,11 @@
   .nb-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
   .nb-grp{font-size:12px;color:var(--sub);margin-left:6px}
   .nb-grp:first-child{margin-left:0}
-  .nb-b{background:#161b22;border:1px solid #30363d;color:#8b949e;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer}
-  .nb-b.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+  /* 버튼 색 통일 (2026-12-04): 선택 = 초록 바탕·흰 글자, 비선택 = 검정 바탕·밝은 회색 글자와 테두리 */
+  .nb-b{background:#000;border:1px solid #b4bac8;color:#c5cad8;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .nb-b.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+  .nb-b.nb-mkt{background:#f2c800;border-color:#f2c800;color:#000;font-weight:800}   /* 시장 토글: 코스피 노랑 · 코스닥 분홍 */
+  .nb-b.nb-mkt.kq{background:#f48fb1;border-color:#f48fb1}
   /* 외국인 투자심리 칸 제목 — 밝은 회색 + 제목 뒤로 오른쪽 끝까지 가는 선 (2026-11-27) */
   #trdPsy .pd-h, #trdPsy .ftrend-title, #trdPsy .pnl-chart-title{color:#d6dae3;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
   #trdPsy .pd-h::before, #trdPsy .ftrend-title::before, #trdPsy .pnl-chart-title::before,
@@ -993,14 +996,13 @@
   .count{font-size:11.5px;color:var(--dim);margin-bottom:10px}
 
 
-  .ft-b.ft-mkt{background:#21262d;color:#e6edf3;font-weight:700}
+  .ft-b.ft-mkt{background:#f2c800;border-color:#f2c800;color:#000;font-weight:800}   /* 코스피 노랑 · 코스닥 분홍, 글자 검정 (2026-12-04) */
+  .ft-b.ft-mkt.kq{background:#f48fb1;border-color:#f48fb1}
   .ft-grp{font-size:11px;color:var(--mut);font-weight:700;margin:0 2px 0 6px}
   .ft-b{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #30363d;
     color:#c9d1d9;cursor:pointer;font-weight:600}
-  .ft-b[data-mode="net"]{background:#1b3a5c}
-  .ft-b[data-mode="cumul"]{background:#3d2a5c}
-  .ft-b[data-mode="net"].active{background:#1f6feb;border-color:#1f6feb;color:#fff}
-  .ft-b[data-mode="cumul"].active{background:#8957e5;border-color:#8957e5;color:#fff}
+  .ft-b[data-mode]{background:#000;border-color:#b4bac8;color:#c5cad8}   /* 순매수·누적 — 위 .nb-b 와 같은 색 */
+  .ft-b[data-mode].active{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
   .ftrend-legend{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 4px;font-size:11px}
   .ftrend-legend span{display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
   .ftrend-legend i{width:14px;height:0;display:inline-block;border-top-style:solid;box-sizing:border-box}
@@ -2732,7 +2734,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="ftrend-box">
     <div class="ftrend-title">매매추이</div>
     <div class="ftrend-head">
-      <select id="ftrendPeriod" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">
+      <select id="ftrendPeriod" style="background:#000;border:1px solid #b4bac8;color:#c5cad8;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">
         <option value="7">1주일</option>
         <option value="30" selected>1개월</option>
         <option value="90">3개월</option>
@@ -2767,9 +2769,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdNarb">
    <div class="ftrend-title">비차익</div>
    <div class="nb-ctl">
-    <span class="nb-grp">시장</span>
-    <button type="button" class="nb-b on" data-nbm="kospi">코스피</button>
-    <button type="button" class="nb-b" data-nbm="kosdaq">코스닥</button>
+    <button type="button" class="nb-b nb-mkt" id="nbMkt" data-nbm="kospi" title="누르면 코스피 ↔ 코스닥">코스피 ⇄</button>
     <span class="nb-grp">기간</span>
     <button type="button" class="nb-b" data-nbs="60">3개월</button>
     <button type="button" class="nb-b on" data-nbs="100">5개월</button>
@@ -10143,7 +10143,7 @@ async function narbBuild(force){
   NARB_ST.busy=false; narbRender();
 }
 (function narbBind(){
-  $$('[data-nbm]').forEach(b=>b.onclick=()=>{ NARB_ST.mkt=b.dataset.nbm; $$('[data-nbm]').forEach(x=>x.classList.toggle('on',x===b)); narbRender(); });
+  { const b=$('#nbMkt'); if(b) b.onclick=()=>{ NARB_ST.mkt=(NARB_ST.mkt==='kospi')?'kosdaq':'kospi'; b.dataset.nbm=NARB_ST.mkt; b.textContent=(NARB_ST.mkt==='kospi'?'코스피':'코스닥')+' ⇄'; b.classList.toggle('kq',NARB_ST.mkt==='kosdaq'); narbRender(); }; }   /* 코스피 ⇄ 코스닥 한 개 토글 (2026-12-04) */
   $$('[data-nbs]').forEach(b=>b.onclick=()=>{ NARB_ST.span=+b.dataset.nbs; $$('[data-nbs]').forEach(x=>x.classList.toggle('on',x===b)); narbRender(); });
   const ex=$('#nbEx'); if(ex) ex.onclick=()=>{ NARB_ST.ex=!NARB_ST.ex; ex.classList.toggle('on',NARB_ST.ex); narbRender(); };
   const sv=$('#nbUrlSave'); if(sv) sv.onclick=()=>{
@@ -11591,6 +11591,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ftrendIdx = (ftrendIdx === 'kospi') ? 'kosdaq' : 'kospi';
     ftMkt.dataset.idx = ftrendIdx;
     ftMkt.textContent = (ftrendIdx === 'kospi' ? '코스피' : '코스닥') + ' ⇄';
+    ftMkt.classList.toggle('kq', ftrendIdx === 'kosdaq');
     drawFtrendAll();
   });
   document.querySelectorAll('.ft-b[data-mode]').forEach(btn => {
@@ -19478,7 +19479,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.04.-v10';
+const KG_APP_VER = '12.04.-v12';
 const KG_APP_BUILD = KG_APP_VER + ' 물가 해설 정리·STUDY 물가지수';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
