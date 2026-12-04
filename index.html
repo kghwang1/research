@@ -993,6 +993,7 @@
   .count{font-size:11.5px;color:var(--dim);margin-bottom:10px}
 
 
+  .ft-b.ft-mkt{background:#21262d;color:#e6edf3;font-weight:700}
   .ft-grp{font-size:11px;color:var(--mut);font-weight:700;margin:0 2px 0 6px}
   .ft-b{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #30363d;
     color:#c9d1d9;cursor:pointer;font-weight:600}
@@ -2676,7 +2677,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
 
   <!-- 투자자별 매매 추이 막대그래프 -->
   <div class="ftrend-box">
-    <div class="ftrend-title">외국인 기관 매매추이</div>
+    <div class="ftrend-title">매매추이</div>
     <div class="ftrend-head">
       <select id="ftrendPeriod" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">
         <option value="7">1주일</option>
@@ -2686,12 +2687,9 @@ DPS ÷ 배당수익률 = ?</code></pre>
         <option value="365">12개월</option>
       </select>
       <div class="ftrend-toggle">
-        <span class="ft-grp">코스피</span>
-        <button class="ft-b active" data-idx="kospi" data-mode="net">순매수</button>
-        <button class="ft-b" data-idx="kospi" data-mode="cumul">누적</button>
-        <span class="ft-grp">코스닥</span>
-        <button class="ft-b" data-idx="kosdaq" data-mode="net">순매수</button>
-        <button class="ft-b" data-idx="kosdaq" data-mode="cumul">누적</button>
+        <button class="ft-b ft-mkt" id="ftMkt" type="button" data-idx="kospi" title="누르면 코스피 ↔ 코스닥">코스피 ⇄</button>
+        <button class="ft-b active" data-mode="net">순매수</button>
+        <button class="ft-b" data-mode="cumul">누적</button>
       </div>
     </div>
     <canvas id="ftrendCanvas"></canvas>
@@ -2730,7 +2728,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <ul>
      <li><b>20일 누적이 0 위에서 오르는 중</b>이면 기관이 선물 헤지 없이 주식 바스켓을 꾸준히 사고 있다는 뜻입니다. 0선을 아래에서 위로 뚫고 올라오는 날이 '매수가 시작된 것 아닌가'를 볼 첫 신호입니다.</li>
      <li><b>5일 누적이 20일 누적보다 먼저 꺾이거나 오르면</b> 방향이 바뀌는 초입일 수 있습니다. 반대로 5일이 20일 아래로 내려가면 매수세가 식는 중입니다.</li>
-     <li><b>이것만으로 판단하지 마세요.</b> 같은 기간 외국인·연기금 현물 순매수(같은 화면 위쪽의 외국인 기관 매매추이)와 거래대금이 같은 방향인지 함께 확인하세요.</li>
+     <li><b>이것만으로 판단하지 마세요.</b> 같은 기간 외국인·연기금 현물 순매수(같은 화면 위쪽의 매매추이)와 거래대금이 같은 방향인지 함께 확인하세요.</li>
      <li>한계 — ① ETF 설정·환매분은 빼지 않았습니다 ② MSCI 정기변경일(5월·11월 말)은 따로 빼지 않았습니다 ③ 코스닥은 프로그램 거래 규모가 작아 흔들림이 큽니다.</li>
     </ul>
    </div>
@@ -10288,6 +10286,29 @@ function futChartRead(R, C, pLab){
    +`하루 가장 큰 거래는 ${md(R[big].d)}의 ${f(R[big].fgn)}입니다.`
    +(opp?` 기관 누적(${f(ins)})은 외국인과 반대 방향이라, 외국인이 ${now>0?'산 물량을 기관이 팔아 준':'판 물량을 기관이 받아 준'} 모양입니다.`:'');
 }
+/* 추정 잔고 기준 포지션 설명 (2026-12-04) — 매매(흐름)가 아니라 지금 들고 있는 물량(저량)으로 본다 */
+function futBalRead(R, E, anc){
+  const n=R.length, B=R.map(r=>E[r.d]); if(B[n-1]==null) return '';
+  const now=B[n-1], f=v=>futFmt(v)+'계약', ab=v=>Math.abs(Math.round(v)).toLocaleString('en-US')+'계약', md=d=>(+d.slice(5,7))+'/'+(+d.slice(8,10));
+  const vals=B.filter(v=>v!=null), mx=Math.max(...vals), mn=Math.min(...vals);
+  const k5=Math.min(5,n-1), k20=Math.min(20,n-1), d5=now-B[n-1-k5], d20=now-B[n-1-k20];
+  let head;
+  if(now>0) head=`외국인은 선물을 <b style="color:#ef5350">${f(now)} 매수</b> 쪽으로 들고 있습니다 — <b>상승 쪽 포지션</b>입니다.`;
+  else if(now<0) head=`외국인은 선물을 <b style="color:#2e9e4f">${f(now)} 매도</b> 쪽으로 들고 있습니다 — <b>하락 쪽 포지션</b>(또는 현물 보유분 헤지)입니다.`;
+  else head='외국인의 선물 포지션은 거의 <b>중립</b>입니다.';
+  let tr;
+  if(Math.abs(d20)<Math.max(1000,Math.abs(now)*.03)) tr=`최근 ${k20}거래일 동안 잔고가 거의 변하지 않아 <b>포지션을 유지</b>하고 있습니다.`;
+  else if(now>=0) tr=d20>0?`최근 ${k20}거래일 동안 ${ab(d20)} 늘어 <b>매수 포지션을 키우는 중</b>입니다.`:`최근 ${k20}거래일 동안 ${ab(d20)} 줄어 <b>매수 포지션을 줄이는 중</b>(차익 실현 또는 상승 베팅 축소)입니다.`;
+  else tr=d20<0?`최근 ${k20}거래일 동안 ${ab(d20)} 늘어 <b>매도 포지션을 키우는 중</b>입니다.`:`최근 ${k20}거래일 동안 ${ab(d20)} 줄어 <b>매도 포지션을 되사며 줄이는 중</b>(숏커버링)입니다.`;
+  if(k5>=2 && Math.sign(d5)!==Math.sign(d20) && Math.abs(d5)>=Math.max(1000,Math.abs(now)*.02)) tr+=` 다만 최근 ${k5}일은 ${d5>0?'다시 늘리고':'다시 줄이고'} 있어(${f(d5)}) 방향이 바뀔 수 있습니다.`;
+  let at='';
+  if(now>0 && mx>0) at=` 이 기간 최대 매수 잔고(${f(mx)}) 대비 <b>${Math.round(now/mx*100)}%</b> 수준입니다.`;
+  else if(now<0 && mn<0) at=` 이 기간 최대 매도 잔고(${f(mn)}) 대비 <b>${Math.round(now/mn*100)}%</b> 수준입니다.`;
+  let cross='';
+  for(let i=n-1;i>0;i--){ if(B[i]!=null && B[i-1]!=null && (B[i]>0)!==(B[i-1]>0)){ cross=` 잔고가 0선을 ${B[i]>0?'아래에서 위로':'위에서 아래로'} 넘어 <b>${B[i]>0?'매수':'매도'} 쪽으로 돌아선 때는 ${md(R[i].d)}</b>입니다.`; break; } }
+  return `<p><b>추정 잔고 기준 포지션</b> — ${head} ${tr}${at}${cross}</p>`
+   +`<p style="color:#aeb4c4;font-size:12px">매매(순매수)는 그날 사고판 양이고, 잔고는 지금까지 쌓아 둔 물량입니다. 잔고가 매수 쪽에 있어도 하루 순매도가 이어지면 포지션을 정리하는 중입니다. 거래소는 투자자별 잔고를 공개하지 않아, 증권사 화면의 외국인 잔고(${anc.d.slice(5).replace('-','/')} ${futFmt(anc.v)}계약)를 기준으로 그 뒤 순매수를 더해 계산한 추정값입니다. 실제와 다를 수 있으니 방향과 크기만 참고하세요.</p>`;
+}
 function futVerdict(all, run){
   const last=all[all.length-1].d, y=+last.slice(0,4), m=+last.slice(5,7);
   const ex=futQPrev(last);                                      /* 지난 분기 만기 (자료 마지막 날이 만기일이면 그 앞 분기) */
@@ -10342,11 +10363,12 @@ function futRender(){
    +`<div class="nb-leg"><span><i style="background:#ef5350"></i>순매수</span><span><i style="background:#2e9e4f"></i>순매도</span><span><i style="background:none;border:1.2px solid #aeb4c4"></i>만기일</span></div>`
    +futSvgBars(R, EX)
    +`<div class="nb-h2">선물 누적순매수 및 잔고</div>`
-   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm} 누적</span>`).join('')}<span><i style="background:#ef5350;opacity:.6"></i>잔고 0 위</span><span><i style="background:#2e9e4f;opacity:.6"></i>잔고 0 아래</span></div>`
+   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm}</span>`).join('')}<span><i style="background:#ef5350;opacity:.6;margin-right:2px"></i><i style="background:#2e9e4f;opacity:.6"></i>잔고</span></div>`
    +futSvgCum(R, C, FUT_EST)
-   +`<div class="fu-read"><p>${futChartRead(R, C, pLab)}</p>${V.lines.map(t=>`<p>${t}</p>`).join('')}`
-   +(estNow!=null?`<p><b>추정 잔고</b> — 외국인은 지금 선물 <b style="color:${narbCol(estNow)}">${futFmt(estNow)}계약</b>을 ${estNow>=0?'매수':'매도'} 쪽으로 들고 있는 것으로 추정됩니다. 거래소가 투자자별 잔고를 공개하지 않아, 증권사 화면의 외국인 잔고(${anc.d.slice(5).replace('-','/')} ${futFmt(anc.v)}계약)를 기준으로 그 뒤 순매수를 더해 계산한 값입니다. 실제 잔고와 다를 수 있으니 방향과 크기만 참고하세요.</p>`
-     +`<p class="fu-anc" style="font-size:12px;color:#aeb4c4">기준 고치기: 증권사 '누적' 화면 날짜 <input type="date" id="fuAncD" value="${anc.d}" style="font-size:12px"> 잔고 <input type="number" id="fuAncV" value="${anc.v}" style="width:84px;font-size:12px"> 계약 <button type="button" id="fuAncSave" class="nb-b">저장</button></p>`:'')
+   +`<div class="fu-read"><p>${futChartRead(R, C, pLab)}</p>`
+   +`<p><b>외국인 포지션</b> <span style="color:#aeb4c4">(매매 기준)</span> — ${V.lines[0]}</p>${V.lines.slice(1).map(t=>`<p>${t}</p>`).join('')}`
+   +(estNow!=null?futBalRead(R, FUT_EST, anc)
+     +`<details class="fu-anc" style="font-size:12px;color:#aeb4c4;margin-top:4px"><summary style="cursor:pointer">기준 고치기</summary>증권사 '누적' 화면 날짜 <input type="date" id="fuAncD" value="${anc.d}" style="font-size:12px"> 잔고 <input type="number" id="fuAncV" value="${anc.v}" style="width:84px;font-size:12px"> 계약 <button type="button" id="fuAncSave" class="nb-b">저장</button></details>`:'')
    +`</div>`;   /* 해석은 그래프 아래 (2026-11-27) */
   futHover(card, R, C, EX);
   const ab=document.getElementById('fuAncSave');
@@ -11559,11 +11581,17 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', syncHdrHeight);
   setTimeout(syncHdrHeight, 300); // 폰트 로딩 등으로 높이 변할 수 있어 재보정
   // 코스피[순매수·누적] / 코스닥[순매수·누적] — 버튼 하나가 시장과 모드를 함께 정한다
-  document.querySelectorAll('.ft-b').forEach(btn => {
+  const ftMkt = document.getElementById('ftMkt');
+  if(ftMkt) ftMkt.addEventListener('click', () => {      // 시장 토글: 코스피 ⇄ 코스닥
+    ftrendIdx = (ftrendIdx === 'kospi') ? 'kosdaq' : 'kospi';
+    ftMkt.dataset.idx = ftrendIdx;
+    ftMkt.textContent = (ftrendIdx === 'kospi' ? '코스피' : '코스닥') + ' ⇄';
+    drawFtrendAll();
+  });
+  document.querySelectorAll('.ft-b[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
-      ftrendIdx  = btn.dataset.idx;
       ftrendMode = btn.dataset.mode;
-      document.querySelectorAll('.ft-b').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.ft-b[data-mode]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       drawFtrendAll();
     });
@@ -12792,7 +12820,6 @@ function pnlRenderDir(){
   h+=`<div class="pd-row"><span>${sesF} 코스피순매수<span class="dim">(외국인)</span></span>${flowCell(spotV,'억')}</div>`;
   h+=`<div class="pd-row"><span>${sesF} 선물-현물가격</span>${basisHtml}</div>`;
   h+=`<div class="pd-row"><span>${sesF} 비차익 거래</span>${flowCell(D.nonArb,'억')}</div>`;
-  h+=`<div class="pd-note">${pnlInterpret(V,{futN, spotV, ewy:D.ewyRate, basis:D.basis, krw:D.krwRate, nonArb:D.nonArb, nf:PNL.nfRate})}</div>`;
   box.innerHTML=h;
 }
 function pnlSign(id){ const el=$('#'+id); if(!el) return; let v=(el.value||'').trim(); if(v===''||v==='-'){ el.value='-'; } else if(v[0]==='-'){ el.value=v.slice(1); } else { el.value='-'+v; } el.focus(); if(id==='pnlNfRate') onNightFut(); }
@@ -19484,8 +19511,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.04.-v1';
-const KG_APP_BUILD = KG_APP_VER + ' 외국인 선물 잔고 막대 색(0 위 붉은색·0 아래 초록)';
+const KG_APP_VER = '12.04.-v3';
+const KG_APP_BUILD = KG_APP_VER + ' 매매추이 토글·선물 해설 정리';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
