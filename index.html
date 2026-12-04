@@ -4594,8 +4594,8 @@ function renderVal(){
   applyValNote(valMarket);
   // 점수표 버튼: 점수를 쓰는 국내 탭에서만 표시
   const scb=$('#scoreCardBtn');
-  // 한국(체)는 사진 자료를 그대로 보여주는 표라 점수표를 쓰지 않는다
-  if(scb) scb.style.display=(['watch','invest','investkq'].includes(valMarket))?'block':'none';
+  // 한국(체)는 사진 자료를 그대로 보여주는 표라 점수표를 쓰지 않는다. 코스피200·코스닥100 의 '⚙ 점수표' 버튼도 없앴다 (2026-12-04)
+  if(scb) scb.style.display=(['watch'].includes(valMarket))?'block':'none';
   if(valMarket==='info'){ sc.style.display='none'; em.style.display='none'; if(foot)foot.style.display='none'; multi.style.display=''; renderInfo(multi); return; }
   if(valMarket==='invest'){ multi.style.display='none'; sc.style.display=''; if(foot)foot.style.display='none'; if(!investLoaded){ loadInvest(); } else { em.style.display='none'; renderInvest(); refreshInvestPricesLive(); } return; }
     if(valMarket==='investkq'){ multi.style.display='none'; sc.style.display=''; if(foot)foot.style.display='none'; if(!investKqLoaded){ if(t){t.innerHTML='';t.className='val-tbl';} loadInvestKq(); } else { em.style.display='none'; renderInvestKq(); refreshInvestKqPricesLive(); } return; }
@@ -19502,7 +19502,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.04.-v20';
+const KG_APP_VER = '12.04.-v21';
 const KG_APP_BUILD = KG_APP_VER + ' 물가 해설 정리·STUDY 물가지수';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
