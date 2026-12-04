@@ -8783,8 +8783,9 @@ async function divOpenRefresh(box){
   await refreshDivPrices(uniq);
   if(valMarket==='dividend' && box.isConnected) renderDividend(box);
 }
-/* 1분마다 원 색만 다시 칠한다 (값은 그대로) */
-setInterval(()=>{ try{ if(typeof valMarket!=='undefined' && valMarket==='dividend') divDotsPaint($('#valMulti')); }catch(e){} }, 60*1000);
+/* 1분마다 원 색만 다시 칠한다 (값은 그대로) — 배당 표가 실제로 화면에 보일 때만 (2026-12-05) */
+function kgOnScreen(el){ return !!(el && el.isConnected && !document.hidden && el.getClientRects().length); }
+setInterval(()=>{ try{ const b=$('#valMulti'); if(typeof valMarket!=='undefined' && valMarket==='dividend' && kgOnScreen(b) && b.querySelector('.divdot')) divDotsPaint(b); }catch(e){} }, 60*1000);
 
 // 배당 데이터 네이버 조회 (배당율·수익률·차트)
 const SNAP_DIV='snap_div';
@@ -14609,7 +14610,7 @@ function krHeadDecorate(t, noFetch){
   window[fn]=function(){ const r=f0.apply(this, arguments); try{ krHeadDecorate($('#valTbl')); }catch(e){} return r; };
 });
 /* 1분마다 상태를 새로 쓰고 NXT 가격을 다시 받는다 */
-setInterval(()=>{ try{ if(['kr','invest','investkq'].includes(valMarket)) krHeadDecorate($('#valTbl')); }catch(e){} }, 60*1000);
+setInterval(()=>{ try{ const t=$('#valTbl'); if(['kr','invest','investkq'].includes(valMarket) && kgOnScreen(t)) krHeadDecorate(t); }catch(e){} }, 60*1000);   /* 표가 화면에 보일 때만 (2026-12-05) */
 function usExtDecorate(t){
   if(!t) return;
   const cells=[...t.querySelectorAll('td.uslive')];
@@ -19660,8 +19661,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.05.-v4';
-const KG_APP_BUILD = KG_APP_VER + ' 배당: 적립1년 · 열 때만 현재가 · 장 상태 원';
+const KG_APP_VER = '12.05.-v5';
+const KG_APP_BUILD = KG_APP_VER + ' 1분 갱신은 표가 화면에 보일 때만';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
