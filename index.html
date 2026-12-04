@@ -650,7 +650,8 @@
   .nb-b{background:#000;border:1px solid #b4bac8;color:#c5cad8;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer}
   .nb-b.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
   .nb-b.nb-mkt{background:#f2c800;border-color:#f2c800;color:#000;font-weight:800}   /* 시장 토글: 코스피 노랑 · 코스닥 분홍 */
-  .nb-b.nb-mkt.kq{background:#f48fb1;border-color:#f48fb1}
+  .nb-b.nb-mkt.kd{background:#f48fb1;border-color:#f48fb1}   /* 'kq' 는 시황 카드 클래스(.kq{flex:1})와 겹쳐 버튼이 길어졌다 */
+  #trdNarb .nb-ctl, #futBox .nb-ctl{justify-content:flex-end}   /* 비차익·외국인 선물 버튼 줄 오른쪽 정렬 (2026-12-04) */
   /* 외국인 투자심리 칸 제목 — 밝은 회색 + 제목 뒤로 오른쪽 끝까지 가는 선 (2026-11-27) */
   #trdPsy .pd-h, #trdPsy .ftrend-title, #trdPsy .pnl-chart-title{color:#d6dae3;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
   #trdPsy .pd-h::before, #trdPsy .ftrend-title::before, #trdPsy .pnl-chart-title::before,
@@ -997,7 +998,7 @@
 
 
   .ft-b.ft-mkt{background:#f2c800;border-color:#f2c800;color:#000;font-weight:800}   /* 코스피 노랑 · 코스닥 분홍, 글자 검정 (2026-12-04) */
-  .ft-b.ft-mkt.kq{background:#f48fb1;border-color:#f48fb1}
+  .ft-b.ft-mkt.kd{background:#f48fb1;border-color:#f48fb1}
   .ft-grp{font-size:11px;color:var(--mut);font-weight:700;margin:0 2px 0 6px}
   .ft-b{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #30363d;
     color:#c9d1d9;cursor:pointer;font-weight:600}
@@ -10143,7 +10144,7 @@ async function narbBuild(force){
   NARB_ST.busy=false; narbRender();
 }
 (function narbBind(){
-  { const b=$('#nbMkt'); if(b) b.onclick=()=>{ NARB_ST.mkt=(NARB_ST.mkt==='kospi')?'kosdaq':'kospi'; b.dataset.nbm=NARB_ST.mkt; b.textContent=(NARB_ST.mkt==='kospi'?'코스피':'코스닥')+' ⇄'; b.classList.toggle('kq',NARB_ST.mkt==='kosdaq'); narbRender(); }; }   /* 코스피 ⇄ 코스닥 한 개 토글 (2026-12-04) */
+  { const b=$('#nbMkt'); if(b) b.onclick=()=>{ NARB_ST.mkt=(NARB_ST.mkt==='kospi')?'kosdaq':'kospi'; b.dataset.nbm=NARB_ST.mkt; b.textContent=(NARB_ST.mkt==='kospi'?'코스피':'코스닥')+' ⇄'; b.classList.toggle('kd',NARB_ST.mkt==='kosdaq'); narbRender(); }; }   /* 코스피 ⇄ 코스닥 한 개 토글 (2026-12-04) */
   $$('[data-nbs]').forEach(b=>b.onclick=()=>{ NARB_ST.span=+b.dataset.nbs; $$('[data-nbs]').forEach(x=>x.classList.toggle('on',x===b)); narbRender(); });
   const ex=$('#nbEx'); if(ex) ex.onclick=()=>{ NARB_ST.ex=!NARB_ST.ex; ex.classList.toggle('on',NARB_ST.ex); narbRender(); };
   const sv=$('#nbUrlSave'); if(sv) sv.onclick=()=>{
@@ -11591,7 +11592,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ftrendIdx = (ftrendIdx === 'kospi') ? 'kosdaq' : 'kospi';
     ftMkt.dataset.idx = ftrendIdx;
     ftMkt.textContent = (ftrendIdx === 'kospi' ? '코스피' : '코스닥') + ' ⇄';
-    ftMkt.classList.toggle('kq', ftrendIdx === 'kosdaq');
+    ftMkt.classList.toggle('kd', ftrendIdx === 'kosdaq');
     drawFtrendAll();
   });
   document.querySelectorAll('.ft-b[data-mode]').forEach(btn => {
@@ -19479,7 +19480,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.04.-v12';
+const KG_APP_VER = '12.04.-v13';
 const KG_APP_BUILD = KG_APP_VER + ' 물가 해설 정리·STUDY 물가지수';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
