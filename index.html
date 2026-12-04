@@ -19502,7 +19502,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.04.-v19';
+const KG_APP_VER = '12.04.-v20';
 const KG_APP_BUILD = KG_APP_VER + ' 물가 해설 정리·STUDY 물가지수';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
@@ -22263,6 +22263,11 @@ function refreshInvestKq(){
   INVEST_KQ_POOL=[]; investKqLoaded=false; loadInvestKq();
 }
 
+/* 시간 제한이 있는 JSON 요청 — 서버가 멈춰도 '불러오는 중'에 갇히지 않게 (2026-12-04) */
+async function kgFetchJ(url, ms){
+  const ctrl=new AbortController(), to=setTimeout(()=>ctrl.abort(), ms||15000);
+  try{ const r=await fetch(url,{signal:ctrl.signal}); return await r.json(); }catch(e){ return null; }finally{ clearTimeout(to); }
+}
 async function loadInvestKq(){
   const msg=$('#valEmpty'), tb=$('#valTbl'), sc=$('#valScroll');
   // 캐시 있으면 즉시 표시
@@ -22284,14 +22289,15 @@ async function loadInvestKq(){
   const codes=[...new Set(uni.map(u=>u.code))];
   const nm={}; uni.forEach(u=>{ if(u.name) nm[u.code]=u.name; });
   // 2) 시세 + 목표가/52주최고가 (병렬)
-  const price={},rate={},tgt={},hi={},cons={};
+  const price={},rate={},tgt={},hi={},cons={}, kqFail={p:0,t:0};
   const CH=40;
   const kqParts=[]; for(let i=0;i<codes.length;i+=CH) kqParts.push(codes.slice(i,i+CH));
   await pmap(kqParts, 4, async part=>{
     const [pRes,tRes]=await Promise.all([
-      fetch(SRV_URL+'/?symbols='+encodeURIComponent(part.map(c=>'STK:'+c).join(','))).then(r=>r.json()).catch(()=>null),
-      fetch(SRV_URL+'/?targets='+encodeURIComponent(part.join(','))).then(r=>r.json()).catch(()=>null),
+      kgFetchJ(SRV_URL+'/?symbols='+encodeURIComponent(part.map(c=>'STK:'+c).join(',')), 20000),
+      kgFetchJ(SRV_URL+'/?targets='+encodeURIComponent(part.join(',')), 20000),
     ]);
+    if(!pRes) kqFail.p++; if(!tRes) kqFail.t++;
     if(pRes&&pRes.items) pRes.items.forEach(q=>{ if(q&&q.ok&&q.price!=null){ const c=String(q.symbol).replace('STK:',''); price[c]=q.priceStr||String(q.price); if(q.rate!=null) rate[c]=q.rate; if(q.name&&!nm[c]) nm[c]=q.name; } });
     if(tRes&&tRes.items) tRes.items.forEach(q=>{ if(q&&q.ok){ const c=String(q.symbol).replace('STK:',''); if(q.target!=null) tgt[c]=q.targetStr||String(q.target); if(q.high52!=null) hi[c]=q.high52Str||String(q.high52); if(q.consStr||q.consScore!=null){ const o={str:q.consStr||'',opinion:q.consOpinion||'',score:q.consScore}; cons[c]=o; consPut(c,o); } } });
   }, (d,t)=>{ if(msg) msg.textContent='코스닥 시세 조회… '+Math.min(d*CH,codes.length)+'/'+codes.length; });
@@ -22301,9 +22307,15 @@ async function loadInvestKq(){
     const h=parseFloat(String(hi[c]||'').replace(/[^0-9.\-]/g,''));
     const drop=(isFinite(p)&&isFinite(h)&&h>0)?((p-h)/h*100):null;
     return {code:c,name:nm[c]||c,price:price[c],rate:rate[c],hi:hi[c],tgt:tgt[c],cons:cons[c],drop};
-  }).filter(x=>x.price && x.drop!=null);
-  all.sort((a,b)=>a.drop-b.drop);
+  }).filter(x=>x.price);
+  /* 52주 최고가를 못 받아 낙폭을 못 구한 종목은 맨 뒤로 — 전부 못 받아도 표가 비지 않게 (2026-12-04) */
+  all.sort((a,b)=>((a.drop==null)-(b.drop==null)) || ((a.drop||0)-(b.drop||0)));
   const pool=all.slice(0,30);
+  if(!pool.length){
+    investKqLoaded=false;   /* 비었으면 '불러온 것'으로 치지 않는다 — 다시 열면 또 시도 */
+    if(msg){ msg.style.display='block'; msg.innerHTML='코스닥100을 불러오지 못했습니다.<br><span style="font-size:12px;color:#aeb4c4">종목 '+codes.length+'개 중 시세를 받은 것 '+Object.keys(price).length+'개 · 시세 요청 실패 '+kqFail.p+'회 · 목표가/52주최고가 요청 실패 '+kqFail.t+'회. 시황 중계서버(quote 워커) 응답을 확인하세요.</span>'; }
+    return;
+  }
   // 4) ROE는 있으면 채우고, 실패해도 그냥 진행 (빈칸)
   if(msg) msg.textContent='ROE 조회 중…';
   const rm={};
