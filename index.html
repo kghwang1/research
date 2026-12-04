@@ -8609,11 +8609,13 @@ function renderDividend(box){
   // 안내: 연 수익률 정의
   h+='<div class="div-formula" style="font-size:11.5px;color:#e6edf3;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 10px;margin:0 0 8px 0">'
    +'연 수익률 = <span style="color:#3fb950;font-weight:600">연 배당</span> + <span style="color:#58a6ff;font-weight:600">연 주가 수익률</span>'
+   +'<div style="font-size:10.5px;color:#8b949e;margin-top:3px">적립1년 - 지난 12개월 동안 매달 말 종가로 같은 금액을 샀다면 지금 현재가로 몇 % 인가 (배당 제외)</div>'
+   +'<div style="font-size:10.5px;color:#8b949e">현재가 - 배당 페이지를 열 때와 ↻ 새로 를 누를 때만 새로 받습니다 · 종목 코드 옆 원은 장 상태 (빨강 장중 · 노랑 시간외 체결 · 회색 장 밖)</div>'
    +'</div>';
 
   // 표
-  const cols=['시장','종목명','분류','현재가<br><span style="font-size:9px;color:#8b949e">(변동율)</span>','연 배당','주가 수익률<br><span style="font-size:9px;color:#8b949e">1·3·6·12개월</span>','52주 최고가<br><span style="font-size:9px;color:#8b949e">(상승여력%)</span>','6개월 차트'];
-  const W=[64,206,84,100,74,178,104,96];
+  const cols=['시장','종목명','분류','현재가<br><span style="font-size:9px;color:#8b949e">(변동율)</span>','연 배당','주가 수익률 (적립1년)<br><span style="font-size:9px;color:#8b949e">1·3·6·12개월 (적립1년)</span>','52주 최고가<br><span style="font-size:9px;color:#8b949e">(상승여력%)</span>','6개월 차트'];
+  const W=[64,206,84,100,74,226,104,96];
   h+='<table class="val-tbl mp div-tbl"><colgroup>'+W.map(w=>`<col style="width:${w}px">`).join('')+'</colgroup>';
   h+='<thead><tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>';
 
@@ -8641,14 +8643,17 @@ function renderDividend(box){
       const d=divData[key]||{};
       const mkt = it.isUS ? '<span style="color:#f0883e;font-size:10px">해외</span>' : '<span style="color:#58a6ff;font-size:10px">국내</span>';
       const idTag = it.isUS ? it.code : it.code;
-      const nameCell=`<a href="#" class="div-link" data-code="${escHtml(it.code)}" data-us="${it.isUS?1:''}" data-name="${escHtml(it.name)}"><span class="kn">${escHtml(it.name)}</span><span class="kc" style="color:#8b949e">${escHtml(idTag)}</span></a>`;
+      const nameCell=`<a href="#" class="div-link" data-code="${escHtml(it.code)}" data-us="${it.isUS?1:''}" data-name="${escHtml(it.name)}"><span class="kn">${escHtml(it.name)}</span><span class="kc" style="color:#8b949e">${escHtml(idTag)}<i class="krdot divdot" data-k="${escHtml(key)}"></i></span></a>`;
       // 배당율
       const divYld = (d.div!=null) ? d.div.toFixed(2)+'%'
                    : (d.divAmt!=null) ? '$'+d.divAmt.toFixed(2)
                    : (SRV_URL?'…':'—');
       // 수익률 (1/3/6/12개월)
       const rfmt=v=>{ if(v==null) return '<span style="color:#6e7681">—</span>'; const c=v>=0?'#ef5350':'#2e9e4f'; return `<span style="color:${c}">${(v>=0?'+':'')+v.toFixed(1)}</span>`; };
-      const retCell = `<span style="font-size:12.6px;white-space:nowrap">${rfmt(d.ret1)} / ${rfmt(d.ret3)} / ${rfmt(d.ret6)} / ${rfmt(d.ret12)}</span>`;
+      const dca=divDcaRet(d);
+      const dcaH = dca==null ? ' <span style="color:#6e7681" title="월별 종가 12개월치가 없습니다">(—)</span>'
+        : ` <span style="color:${dca>=0?'#ef5350':'#2e9e4f'};font-weight:700" title="적립1년 — 지난 12개월 동안 매달 말 종가로 같은 금액을 샀을 때 지금 현재가 기준 수익률 (배당 제외)">(${(dca>=0?'+':'')+dca.toFixed(1)}%)</span>`;
+      const retCell = `<span style="font-size:12.6px;white-space:nowrap">${rfmt(d.ret1)} / ${rfmt(d.ret3)} / ${rfmt(d.ret6)} / ${rfmt(d.ret12)}${dcaH}</span>`;
       // 미니차트
       const chartCell = d.chart ? divMiniChart(d.chart) : (SRV_URL?'<span style="color:#6e7681;font-size:10px">…</span>':'—');
       // 현재가 + 변동율 (클릭 → 차트)
@@ -8718,9 +8723,68 @@ function renderDividend(box){
       openChartView('dividend', isUS?('US:'+c):c, nm, shownRows);
     };
   });
+  divDotsPaint(box);
   // 첫 진입 시 자동 조회 (한 번만)
   if(!renderDividend._fetched){ renderDividend._fetched=true; fetchDivData(box); }
 }
+
+/* ===== 배당: 적립1년 · 장 상태 원 (2026-12-05) =====
+   적립1년 = 지난 12개월(이번 달 제외) 매달 마지막 거래일 종가로 같은 금액을 샀을 때, 지금 현재가 기준 수익률.
+   divMonthEnds(일별) → 최근 다 지난 달 12개의 [YYYYMM, 월말종가] (그보다 짧으면 null) */
+function divMonthEnds(rows){
+  if(!Array.isArray(rows) || rows.length<30) return null;
+  const m=new Map(); let lastYm='';
+  rows.forEach(x=>{ if(!x||x.close==null) return; const dg=String(x.date||x.d||x.localDate||'').replace(/[^0-9]/g,''); if(dg.length<6) return;
+    const ym=dg.slice(0,6), c=+x.close; if(!(c>0)) return; m.set(ym,c); if(ym>lastYm) lastYm=ym; });
+  const yms=[...m.keys()].sort().filter(ym=>ym<lastYm);   // 아직 안 끝난 이번 달은 뺀다
+  if(yms.length<12) return null;
+  return yms.slice(-12).map(ym=>[ym, m.get(ym)]);
+}
+function divDcaRet(d){
+  if(!d || !Array.isArray(d.dcaM) || d.dcaM.length<12) return null;
+  let last=parseFloat(String(d.price==null?'':d.price).replace(/[^0-9.\-]/g,''));
+  if(!(last>0) && Array.isArray(d.chart) && d.chart.length){ const z=d.chart[d.chart.length-1]; last=+(z&&z.close!=null?z.close:z); }
+  if(!(last>0)) return null;
+  return (d.dcaM.reduce((a,p)=>a+last/p[1],0)/d.dcaM.length-1)*100;
+}
+async function divDcaFetch(t){
+  const key=t.isUS?('US:'+t.code.toUpperCase()):t.code;
+  divData[key]=divData[key]||{};
+  const u = t.isUS ? SRV_URL+'/?naverWorldChart='+encodeURIComponent(t.code)+'&timeframe=day&days=400'
+                   : SRV_URL+'/?naverChart='+encodeURIComponent(t.code)+'&timeframe=day&days=400';
+  try{ const d=await (await fetch(u)).json(); const a=d&&(Array.isArray(d.data)?d.data:Array.isArray(d.rows)?d.rows:null);
+    const mm=divMonthEnds(a); if(mm) divData[key].dcaM=mm; }catch(e){}
+}
+/* 종목 코드(국내)·티커(해외) 옆 원 — 국내: 장중 빨강 · 그 밖 회색 / 해외: 장중 빨강 · 장전·시간외 체결 있음 노랑 · 그 밖 회색 */
+function divDotsPaint(box){
+  const dots=[...(box||document).querySelectorAll('.divdot')]; if(!dots.length) return;
+  const K=(typeof krMktState==='function')?krMktState():{st:'CLOSED',lab:'휴장'};
+  const st=US_EXT.state, us=[];
+  dots.forEach(el=>{
+    const k=String(el.dataset.k||'');
+    if(/^US:/.test(k)){
+      const sym=k.slice(3); us.push(sym); const o=US_EXT.m[sym];
+      const col= st==='REGULAR' ? '#ef5350' : ((st==='PRE'||st==='POST') && o && o.ext!=null ? '#f2c800' : '#8b92a6');
+      el.style.background=col; el.title= !st ? '미국 장 상태 확인 중' : st==='REGULAR' ? '미국 장중' : col==='#f2c800' ? (o.extKind==='pre'?'미국 장전 체결 있음':'미국 시간외 체결 있음') : (st==='CLOSED'?'미국 휴장':'미국 장 밖 · 체결 없음');
+    }else{
+      el.style.background = K.st==='REGULAR' ? '#ef5350' : '#8b92a6';
+      el.title='한국 '+K.lab;
+    }
+  });
+  if(us.length && typeof ensureUsExt==='function' && Date.now()-US_EXT.at>=60*1000 && !US_EXT.busy){
+    ensureUsExt(us).then(()=>{ try{ if(box && box.isConnected) divDotsPaint(box); }catch(e){} });
+  }
+}
+/* 배당 페이지를 다시 열 때 — 현재가만 새로 받는다 (첫 진입은 fetchDivData 가 받는다) */
+async function divOpenRefresh(box){
+  if(!SRV_URL || !box) return;
+  const uniq=[], seen=new Set();
+  DIV_GROUPS.forEach(g=>{ ['kr','us'].forEach(m=>DIV_ETF[g.key][m].forEach(e=>{ const k=(m==='us'?'US:':'')+e[0]; if(!seen.has(k)){ seen.add(k); uniq.push({code:e[0], isUS:m==='us'}); } })); });
+  await refreshDivPrices(uniq);
+  if(valMarket==='dividend' && box.isConnected) renderDividend(box);
+}
+/* 1분마다 원 색만 다시 칠한다 (값은 그대로) */
+setInterval(()=>{ try{ if(typeof valMarket!=='undefined' && valMarket==='dividend') divDotsPaint($('#valMulti')); }catch(e){} }, 60*1000);
 
 // 배당 데이터 네이버 조회 (배당율·수익률·차트)
 const SNAP_DIV='snap_div';
@@ -8772,11 +8836,16 @@ async function fetchDivData(box, force){
     Object.keys(cache).forEach(k=>{ divData[k]=Object.assign(divData[k]||{}, cache[k]); });
     renderDividend(box);
     // 현재가는 하루 1회만 (강제 새로고침이면 무조건)
-    let priceAt=''; try{ priceAt=localStorage.getItem(DIV_PRICE_KEY)||''; }catch(e){}
-    if(force || priceAt!==today){
-      await refreshDivPrices(uniq);
-      try{ localStorage.setItem(DIV_PRICE_KEY, today); }catch(e){}
+    /* 현재가는 배당 페이지를 열 때마다 새로 받는다 (2026-12-05 — 예전엔 하루 1회) */
+    await refreshDivPrices(uniq);
+    try{ localStorage.setItem(DIV_PRICE_KEY, today); }catch(e){}
+    renderDividend(box);
+    /* 적립1년 자료(월말 종가)가 없는 옛 캐시는 차트만 더 받아 채운다 */
+    const lack=uniq.filter(t=>{ const k=t.isUS?('US:'+t.code.toUpperCase()):t.code; return !(divData[k] && divData[k].dcaM); });
+    if(lack.length){
+      await pmap(lack, 4, t=>divDcaFetch(t), ()=>{});
       renderDividend(box);
+      try{ const o=JSON.parse(localStorage.getItem(CACHE_KEY)||'null'); if(o && o.data){ lack.forEach(t=>{ const k=t.isUS?('US:'+t.code.toUpperCase()):t.code; if(divData[k]) o.data[k]=divData[k]; }); localStorage.setItem(CACHE_KEY, JSON.stringify(o)); } }catch(e){}
     }
     return;
   }
@@ -8799,9 +8868,10 @@ async function fetchDivData(box, force){
           if(d.divYield!=null) divData[key].div=d.divYield;
           else if(d.divAmt!=null && d.price>0) divData[key].div=(d.divAmt*4/d.price*100);
           if(d.divAmt!=null) divData[key].divAmt=d.divAmt;
-          if(d.chart) divData[key].chart=d.chart;
+          if(d.chart){ divData[key].chart=d.chart; const mm=divMonthEnds(d.chart); if(mm) divData[key].dcaM=mm; }
         }
       }catch(e){}
+      if(!divData[key].dcaM) await divDcaFetch(t);   /* 적립1년 — 긴 차트 (2026-12-05) */
       // 차트가 함께 오지 않았을 때만 따로 받는다
       if(!divData[key].chart){
         try{
@@ -8821,7 +8891,7 @@ async function fetchDivData(box, force){
       // 국내: 종합정보와 미니차트를 동시에 받는다
       const [d, dc] = await Promise.all([
         fetch(SRV_URL+'/?krinfo='+encodeURIComponent(t.code)).then(r=>r.json()).catch(()=>null),
-        fetch(SRV_URL+'/?naverChart='+encodeURIComponent(t.code)+'&timeframe=day&days=200').then(r=>r.json()).catch(()=>null)
+        fetch(SRV_URL+'/?naverChart='+encodeURIComponent(t.code)+'&timeframe=day&days=400').then(r=>r.json()).catch(()=>null)   /* 적립1년 계산에 1년 넘게 필요 (2026-12-05, 예전 200) */
       ]);
       try{
         if(d && d.ok){
@@ -8835,7 +8905,7 @@ async function fetchDivData(box, force){
         }
       }catch(e){}
       try{
-        if(dc && dc.ok && dc.data && dc.data.length>5){ divData[key].chart=dc.data.slice(-126); }
+        if(dc && dc.ok && dc.data && dc.data.length>5){ divData[key].chart=dc.data.slice(-126); const mm=divMonthEnds(dc.data); if(mm) divData[key].dcaM=mm; }
       }catch(e){}
     }
   }, (done, total)=>{
@@ -9036,7 +9106,9 @@ function renderInfo(box){
     }
     $$('#valSub .subtab').forEach(x=>x.classList.toggle('on', x===s));
     valMarket=s.dataset.m;
+    const divReopen = valMarket==='dividend' && renderDividend._fetched;   /* 배당 페이지를 다시 열면 현재가를 새로 (2026-12-05) */
     renderVal();
+    if(divReopen) divOpenRefresh($('#valMulti'));
     if(valMarket==='us'){ fetchValLive().then(renderVal); fetchValCons(); }
     if(valMarket==='usc'){ fetchUscLive(VAL).then(renderVal); ensureUscTargets(VAL, false); }
     if(valMarket==='kr'){ fetchKrLive(VAL).then(renderVal); fetchKrTargets(VAL).then(renderVal); fetchKrRoe(VAL); }
@@ -19588,8 +19660,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.05.-v3';
-const KG_APP_BUILD = KG_APP_VER + ' 장 상태를 종목·Symbol 열 제목으로 · 미국 티커 원 · 미국 현재가 검정';
+const KG_APP_VER = '12.05.-v4';
+const KG_APP_BUILD = KG_APP_VER + ' 배당: 적립1년 · 열 때만 현재가 · 장 상태 원';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
