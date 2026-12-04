@@ -12090,6 +12090,12 @@ function drawIdx3One(sel, mkt){
     ctx.fillText('← '+idx3Off+'일 전  (밀어서 이동)', PAD.l+cw/2, H-4);
   }
 
+  // 미국 장 상태 — 그래프 안 오른쪽 위에 ● 장전 (2026-12-04)
+  if(mkt==='us'){ const tg=usStateTag(); if(tg){
+    ctx.font='bold 11px sans-serif'; ctx.textAlign='right';
+    const txt='● '+tg.txt, tw=ctx.measureText(txt).width+10;
+    ctx.fillStyle='#0d1117cc'; ctx.fillRect(W-PAD.r-tw, PAD.t, tw, 17);
+    ctx.fillStyle=tg.col; ctx.fillText(txt, W-PAD.r-5, PAD.t+12.5); } }
   // 선택 지점
   if(idx3Hover>=from && idx3Hover<to){
     const x=xOf(idx3Hover-from);
@@ -12156,6 +12162,11 @@ function idx3Tip1(sel, mkt){
         ? '<div class="tipline" style="color:#6e7681;font-size:11px">52주 최고가 기준 비율 · 최근 1개월</div>'
         : '')
     + '<div class="tipline">&nbsp;</div>'.repeat(Math.max(0, MAXLINE - SER.length - (mkt==='kr'?1:0)));
+}
+/* 미국 그래프 오른쪽 위에 장 상태 — ● 장전 (2026-12-04, 예전엔 '미국' 제목 옆 문장) */
+function usStateTag(){
+  try{ const st=US_EXT.state; if(!st) return null;
+    return {txt:US_EXT_LAB[st], col: st==='REGULAR'?'#ef5350':st==='CLOSED'?'#8b92a6':'#f2c800'}; }catch(e){ return null; }
 }
 function idx3Bind(){ ['#idx3Canvas','#idx3CanvasUS'].forEach(idx3Bind1); }
 function idx3Bind1(sel){
@@ -14514,12 +14525,9 @@ async function ensureUsExt(syms, t){
 
 /* 홈 '미국' 제목 옆 장 상태 (2026-12-02) — 지수 카드는 정규장 밖에서는 직전 종가, 선물은 거의 24시간 거래 */
 function usMktBadgePaint(){
-  const el=document.getElementById('usMktBadge'); if(!el) return;
-  const st=US_EXT.state; if(!st){ el.innerHTML=''; return; }
-  const col=st==='REGULAR'?'#ef5350':st==='CLOSED'?'#8b92a6':'#f2c800';
-  el.innerHTML = st==='REGULAR'
-    ? `<b style="color:${col}">● 장중</b> · 뉴욕 ${US_EXT.etNow||''}`
-    : `<b style="color:${col}">● ${US_EXT_LAB[st]}</b> · 지수는 ${US_EXT.regDate||'직전'} 종가 (선물은 실시간)`;
+  /* '미국 장전 · 지수는 12/3 종가…' 문장은 없앴다 — 장 상태는 위쪽 미국 그래프 안 오른쪽 위에 ● 로 표시 (2026-12-04) */
+  const el=document.getElementById('usMktBadge'); if(el) el.innerHTML='';
+  try{ if(typeof IDX3_DATA!=='undefined' && IDX3_DATA) drawIdx3One('#idx3CanvasUS','us'); }catch(e){}
 }
 /* 홈 카드 앞 원 (2026-12-02) — 값이 움직이는 중이면 붉은 원, 종가처럼 멈췄으면 회색 원
    판단: kg-nonarb ?usq= 의 live (야후 마지막 체결이 20분 안). 장중 지수·선물·환율·코인은 붉게, 장 밖 지수·EWY 는 회색.
@@ -19480,7 +19488,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.04.-v13';
+const KG_APP_VER = '12.04.-v15';
 const KG_APP_BUILD = KG_APP_VER + ' 물가 해설 정리·STUDY 물가지수';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
