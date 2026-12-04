@@ -647,10 +647,10 @@
   .nb-grp{font-size:12px;color:var(--sub);margin-left:6px}
   .nb-grp:first-child{margin-left:0}
   /* 버튼 색 통일 (2026-12-04): 선택 = 초록 바탕·흰 글자, 비선택 = 검정 바탕·밝은 회색 글자와 테두리 */
-  .nb-b{background:#000;border:1px solid #b4bac8;color:#c5cad8;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer}
-  .nb-b.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
-  .nb-b.nb-mkt{background:#f2c800;border-color:#f2c800;color:#000;font-weight:800}   /* 시장 토글: 코스피 노랑 · 코스닥 분홍 */
-  .nb-b.nb-mkt.kd{background:#f48fb1;border-color:#f48fb1}   /* 'kq' 는 시황 카드 클래스(.kq{flex:1})와 겹쳐 버튼이 길어졌다 */
+  .nb-b{background:#000;border:1px solid #b4bac8;color:#fff;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .nb-b.on{background:#14532d;border-color:#14532d;color:#fff}   /* 진녹색 (2026-12-04) */
+  .nb-b.nb-mkt{background:#0f2a52;border-color:#0f2a52;color:#fff;font-weight:700}   /* 시장 토글: 코스피 노랑 · 코스닥 분홍 */
+  .nb-b.nb-mkt.kd{background:#4a1530;border-color:#4a1530}   /* 'kq' 는 시황 카드 클래스(.kq{flex:1})와 겹쳐 버튼이 길어졌다 */
   #trdNarb .nb-ctl, #futBox .nb-ctl{justify-content:flex-end}   /* 비차익·외국인 선물 버튼 줄 오른쪽 정렬 (2026-12-04) */
   /* 외국인 투자심리 칸 제목 — 밝은 회색 + 제목 뒤로 오른쪽 끝까지 가는 선 (2026-11-27) */
   #trdPsy .pd-h, #trdPsy .ftrend-title, #trdPsy .pnl-chart-title{color:#d6dae3;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
@@ -997,13 +997,13 @@
   .count{font-size:11.5px;color:var(--dim);margin-bottom:10px}
 
 
-  .ft-b.ft-mkt{background:#f2c800;border-color:#f2c800;color:#000;font-weight:800}   /* 코스피 노랑 · 코스닥 분홍, 글자 검정 (2026-12-04) */
-  .ft-b.ft-mkt.kd{background:#f48fb1;border-color:#f48fb1}
+  .ft-b.ft-mkt{background:#0f2a52;border-color:#0f2a52;color:#fff;font-weight:700}   /* 코스피 노랑 · 코스닥 분홍, 글자 검정 (2026-12-04) */
+  .ft-b.ft-mkt.kd{background:#4a1530;border-color:#4a1530}
   .ft-grp{font-size:11px;color:var(--mut);font-weight:700;margin:0 2px 0 6px}
-  .ft-b{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #30363d;
-    color:#c9d1d9;cursor:pointer;font-weight:600}
-  .ft-b[data-mode]{background:#000;border-color:#b4bac8;color:#c5cad8}   /* 순매수·누적 — 위 .nb-b 와 같은 색 */
-  .ft-b[data-mode].active{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+  .ft-b{font-size:12.5px;padding:5px 11px;border-radius:7px;border:1px solid #30363d;   /* 크기는 외국인 선물 버튼(.nb-b)과 같게 (2026-12-04) */
+    color:#c9d1d9;cursor:pointer;font-weight:700}
+  .ft-b[data-mode]{background:#000;border-color:#b4bac8;color:#fff}   /* 순매수·누적 — 위 .nb-b 와 같은 색 */
+  .ft-b[data-mode].active{background:#14532d;border-color:#14532d;color:#fff}
   .ftrend-legend{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 4px;font-size:11px}
   .ftrend-legend span{display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
   .ftrend-legend i{width:14px;height:0;display:inline-block;border-top-style:solid;box-sizing:border-box}
@@ -2735,7 +2735,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="ftrend-box">
     <div class="ftrend-title">매매추이</div>
     <div class="ftrend-head">
-      <select id="ftrendPeriod" style="background:#000;border:1px solid #b4bac8;color:#c5cad8;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">
+      <select id="ftrendPeriod" style="background:#000;border:1px solid #b4bac8;color:#fff;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer">
         <option value="7">1주일</option>
         <option value="30" selected>1개월</option>
         <option value="90">3개월</option>
@@ -5264,6 +5264,24 @@ function bindPfTopBar(rerender){
   if(v) v.onchange=()=>{ PF_TOP.invest=v.checked; pfTopSave(); rerender(); };
 }
 
+/* 현재가 탭 → 챠트 (2026-12-04)
+   한국(체) 표는 보고서·외국인·공매도·CANSLIM·시세가 도착할 때마다 통째로 다시 그려진다.
+   손가락을 댄 칸이 떼기 전에 새 칸으로 바뀌면 click 이 사라져 '잘 안 넘어가는' 일이 생겼다.
+   그래서 표 자체에 한 번만 걸고, 뗀 자리의 칸을 좌표로 다시 찾아 연다(움직임이 10px 안일 때만 — 스크롤과 구분). */
+function krTapBind(t){
+  if(!t || t._krTap) return; t._krTap=true;
+  let dn=null;
+  t.addEventListener('pointerdown', e=>{ dn=(valMarket==='kr' && e.target.closest && e.target.closest('td.krlive'))?{x:e.clientX,y:e.clientY,at:Date.now()}:null; });
+  t.addEventListener('pointercancel', ()=>{ dn=null; });
+  t.addEventListener('pointerup', e=>{
+    const d=dn; dn=null; if(!d || valMarket!=='kr') return;
+    if(Math.hypot(e.clientX-d.x, e.clientY-d.y)>10 || Date.now()-d.at>900) return;
+    const el=document.elementFromPoint(e.clientX, e.clientY), td=el&&el.closest?el.closest('td.krlive'):null;
+    if(!td || !t.contains(td)) return;
+    const c=td.dataset.code, nm=td.dataset.name;
+    if(c){ t._krTapAt=Date.now(); openChart(c, nm, domVisRows(t,'td.krlive','code','name')); }
+  });
+}
 function renderKrTable(){
   const t=$('#valTbl'); if(!t) return;
   loadReportCache(); loadFrgnCache();
@@ -5356,11 +5374,7 @@ function renderKrTable(){
     toast('종목이 삭제됐습니다');
   }; });
   // 한국 현재가 셀 클릭 → 챠트
-  t.querySelectorAll('td.krlive').forEach(td=>{ td.onclick=()=>{
-    const c = td.dataset.code;
-    const nm = td.dataset.name;
-    if(c) openChart(c, nm, domVisRows(t,'td.krlive','code','name'));
-  }; });
+  krTapBind(t);   /* 표가 다시 그려져도 살아 있는 한 번만 거는 탭 처리 (2026-12-04) */
   /* CANSLIM 칸 — 누르면 종목분석 › CANSLIM 으로 */
   t.querySelectorAll('td.cslc').forEach(td=>{ td.onclick=()=>{ const c=td.dataset.code; if(!c) return; try{ stkSetPort('kr'); stkSet(c, td.dataset.name||c); }catch(e){} goSub('csl'); }; });
   const krCodes=VAL.map(r=>krDigits(String(r[0]||''))).filter(Boolean);
@@ -19488,7 +19502,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.04.-v15';
+const KG_APP_VER = '12.04.-v19';
 const KG_APP_BUILD = KG_APP_VER + ' 물가 해설 정리·STUDY 물가지수';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
