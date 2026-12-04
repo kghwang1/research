@@ -2739,9 +2739,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="dep-wrap">
     <div class="pnl-chart-title">증시자금동향 <span class="dep-sub">52주 최고값 대비 %</span></div>
     <canvas id="depCanvas"></canvas>
-    <div class="pnl-chart-title" style="margin-top:10px">증시자금동향 <span class="dep-sub2">실제 금액 (조원) · 큰 항목은 왼쪽 축, 작은 항목은 오른쪽 축</span></div>
-    <canvas id="depAbsCanvas"></canvas>
-    <div class="dep-axleg" id="depAxLeg"></div>
     <div class="dep-tip" id="depTip"></div>
     <div class="dep-read" id="depRead"></div>
   </div>
@@ -9731,6 +9728,12 @@ function cpiSvg(id, S, o){
     s+=`<line x1="${o2.x.toFixed(1)}" x2="${bx}" y1="${o2.y.toFixed(1)}" y2="${o2.ty.toFixed(1)}" stroke="${o2.se.col}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>`
      +`<rect x="${bx}" y="${(o2.ty-9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="3" fill="${o2.se.col}"/>`
      +`<text x="${(bx+w/2).toFixed(1)}" y="${(o2.ty+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0d1017">${tx}</text>`; });
+  /* 범례 — 선과 이름만, 그래프 안 왼쪽 위 (2026-12-04) */
+  if(o.leg && S.length){ let x=L+8; const y=T+16, items=S.map(se=>{ const w=[...se.nm].reduce((a,c)=>a+(/[가-힣]/.test(c)?13.5:7.6),0); return {se,w}; }),
+      tot=items.reduce((a,i)=>a+34+i.w+14,0)-14+16;
+    s+=`<rect x="${L+2}" y="${T+3}" width="${tot.toFixed(1)}" height="26" rx="5" fill="#0d1017" fill-opacity=".72"/>`;
+    items.forEach(i=>{ s+=`<line x1="${x}" x2="${x+22}" y1="${y-1}" y2="${y-1}" stroke="${i.se.col}" stroke-width="3" stroke-linecap="round"/>`
+      +`<text x="${x+28}" y="${y+3}" font-size="12.5" font-weight="700" fill="${i.se.col}">${i.se.nm}</text>`; x+=34+i.w+14; }); }
   if(o.empty) s+=`<text x="${(L+W-R)/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="#c5cad8">${o.empty}</text>`;
   s+=`<g class="cx" style="display:none;pointer-events:none"><line class="vl" y1="${T}" y2="${H-B}" stroke="#c5cad8" stroke-width="1" stroke-dasharray="3 2"/>`
     +S.map(se=>`<circle class="dt" data-k="${se.k}" r="4.2" fill="${se.col}" stroke="#0d1017" stroke-width="1.5"/>`).join('')
@@ -9779,22 +9782,20 @@ function cpiLast(pts){ for(let j=pts.length-1;j>=0;j--) if(pts[j][1]!=null) retu
 function cpiAgo(pts, j, days){ const t=pts[j][0]-days*86400000; for(let i=j;i>=0;i--) if(pts[i][0]<=t && pts[i][1]!=null) return pts[i]; return pts[0]; }
 function cpiLegend(){
   const S=cpiSer();
-  /* 근원CPI·근원PCE — 마지막 전년비(전달 대비) + 마지막 전월비 · 금리 — 1개월·1년 변화 */
-  const leg1=(iy,im,nm,col,dash)=>{ let j=CPI_M.length-1; while(j>0 && CPI_M[j][iy]==null) j--; let i=j-1; while(i>0 && CPI_M[i][iy]==null) i--;
-    let k=CPI_M.length-1; while(k>0 && CPI_M[k][im]==null) k--; const r=CPI_M[j];
-    return `<span class="it"><i style="${dash?`background:none;border-top:2px dashed ${col};height:0`:`background:${col};height:10px;width:8px`}"></i><span class="nm" style="color:${col}">${nm}</span><span class="v" style="color:${col}">${r[iy].toFixed(1)}%</span>`
-      +`<span class="c">${cpiMon(r[0])} · 전달 대비 ${cpiSg(r[iy]-CPI_M[i][iy],1)}%p · ${cpiMon(CPI_M[k][0])} 전월비 ${CPI_M[k][im]>=0?'+':''}${CPI_M[k][im].toFixed(2)}%</span></span>`; };
+  /* 범례 형식 (2026-12-04): 기호, 월 이름 값 (전월대비 ▲ 값) — 나머지 설명은 뺀다 */
+  const leg1=(iy,im,nm,col,dash)=>{ let j=CPI_M.length-1; while(j>0 && CPI_M[j][iy]==null) j--;
+    let i=j-1; while(i>0 && CPI_M[i][iy]==null) i--; const r=CPI_M[j], mom=r[iy]-CPI_M[i][iy];   /* 이번 달 상승률 − 지난달 상승률 (예: 3.1−3.0) */
+    return `<span class="it"><i style="${dash?`background:none;border-top:2px dashed ${col};height:0`:`background:${col};height:10px;width:8px`}"></i><span class="nm" style="color:${col}">${cpiMon(r[0])} ${nm}</span><span class="v" style="color:${col}">${r[iy].toFixed(1)}%</span>`
+      +`<span class="c">(${cpiSg(mom,1)})</span></span>`; };
   $('#cpiLegA').innerHTML=leg1(6,8,'근원PCE','#f48fb1')+leg1(5,7,'근원CPI','#a7adba',1)
-    +S.A.filter(se=>!se.mon).map(se=>{ const jj=cpiLast(se.pts), e=se.pts[jj], m1=cpiAgo(se.pts,jj,30), y1=cpiAgo(se.pts,jj,365);
+    +S.A.filter(se=>!se.mon).map(se=>{ const jj=cpiLast(se.pts), e=se.pts[jj], m1=cpiAgo(se.pts,jj,30);
     return `<span class="it"><i style="background:${se.col}"></i><span class="nm" style="color:${se.col}">${se.nm}</span><span class="v" style="color:${se.col}">${e[1].toFixed(2)}%</span>`
-      +`<span class="c">1개월 ${cpiSg(e[1]-m1[1],2)} · 1년 ${cpiSg(e[1]-y1[1],2)}</span></span>`; }).join('')
+      +`<span class="c">(${cpiSg(e[1]-m1[1],2)})</span></span>`; }).join('')
     +`<span class="it"><span class="c">분홍 막대 = 근원PCE (2% 기준 위아래) · 회색 점선 = 근원CPI · 가로 점선 = 목표 2%</span></span>`;
   /* 주가 — 현재값, 1개월·3년 */
   const lc=$('#cpiLegC');
   if(!CPI_ST.idx){ lc.innerHTML=`<span class="it"><span class="c">${CPI_ST.err||'주가 불러오는 중…'}</span></span>`; return; }
-  lc.innerHTML=S.C.map(se=>{ const j=cpiLast(se.pts); if(j<0) return ''; const e=se.pts[j], m1=cpiAgo(se.pts,j,30), r1=(e[3]/m1[3]-1)*100, r3=e[1]-100;
-    return `<span class="it"><i style="background:${se.col}"></i><span class="nm" style="color:${se.col}">${se.nm}</span><span class="v" style="color:${se.col}">${e[3].toLocaleString('en-US',{maximumFractionDigits:2})}</span>`
-      +`<span class="c">1개월 ${cpiSg(r1,1)}% · 3년 ${cpiSg(r3,0)}%</span></span>`; }).join('');
+  lc.innerHTML='';   /* 범례는 그래프 안으로 옮김 (2026-12-04) */
 }
 function cpiNow(){
   const pick=i=>{ let j=CPI_M.length-1; while(j>0 && CPI_M[j][i]==null) j--; return j; };
@@ -9825,7 +9826,7 @@ function cpiRender(){
     cpiSvg('cpiChU', S.U, {lo, hi, step:0.5, u:'%', empty:S.U.length?'':(CPI_FRED.err||'실업률 불러오는 중…')}); cpiLegU(S.U); }
   let lo=50, hi=200, st=50;
   if(S.C.length){ const V=S.C.flatMap(se=>se.pts.map(p=>p[1])); lo=Math.floor(Math.min(...V)/50)*50; hi=Math.ceil(Math.max(...V)/50)*50; st=(hi-lo)>400?100:50; }
-  cpiSvg('cpiChC', S.C, {lo, hi, step:st, ref:100, empty:S.C.length?'':(CPI_ST.err||'주가 불러오는 중…')});
+  cpiSvg('cpiChC', S.C, {lo, hi, step:st, ref:100, leg:true, empty:S.C.length?'':(CPI_ST.err||'주가 불러오는 중…')});
   cpiLegend(); cpiNow();
   const rl=CPI_RT[CPI_RT.length-1][0];
   $('#cpiSrc').innerHTML='출처: 미국 CPI·근원CPI — 노동통계국(BLS), 계절조정(FRED CPIAUCSL·CPILFESL) · 근원PCE — 경제분석국(BEA), 계절조정(FRED PCEPILFE) · 한국 CPI — 통계청 소비자물가 총지수(한국은행 ECOS) · 미국 금리 — 재무부 2년·10년 국채 수익률(FRED DGS2·DGS10, 주마다 마지막 값, '+rl.replace(/-/g,'.')+'까지) · 실업률 — 미국 노동통계국 계절조정 실업률(FRED UNRATE, 2026년 10월까지) · 한국 통계청 계절조정 실업률(2026년 9월까지 OECD 자료 FRED LRHUTTTTKRM156S, 10월은 국가데이터처 발표) — 모두 2026-11-28 넣어 둔 값 · 주가 — 야후 파이낸스 주봉'+(CPI_ST.idx?'(시황 중계서버로 받은 값)':'')+'. 주가 그래프는 2023년 11월 첫 주를 100으로 바꿔 네 지수를 한 축에 그렸습니다(십자선에는 실제 지수와 괄호 안 환산값). 미국 2025년 10월 CPI는 정부 셧다운으로 집계되지 않아 2025년 10월과 2026년 10월의 CPI·근원CPI 전년 대비 값이 비어 있습니다.';
@@ -10365,7 +10366,7 @@ function futRender(){
    +`<div class="nb-h2">선물 누적순매수 및 잔고</div>`
    +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm}</span>`).join('')}<span><i style="background:#ef5350;opacity:.6;margin-right:2px"></i><i style="background:#2e9e4f;opacity:.6"></i>잔고</span></div>`
    +futSvgCum(R, C, FUT_EST)
-   +`<div class="fu-read"><p>${futChartRead(R, C, pLab)}</p>`
+   +`<div class="fu-read">`
    +`<p><b>외국인 포지션</b> <span style="color:#aeb4c4">(매매 기준)</span> — ${V.lines[0]}</p>${V.lines.slice(1).map(t=>`<p>${t}</p>`).join('')}`
    +(estNow!=null?futBalRead(R, FUT_EST, anc)
      +`<details class="fu-anc" style="font-size:12px;color:#aeb4c4;margin-top:4px"><summary style="cursor:pointer">기준 고치기</summary>증권사 '누적' 화면 날짜 <input type="date" id="fuAncD" value="${anc.d}" style="font-size:12px"> 잔고 <input type="number" id="fuAncV" value="${anc.v}" style="width:84px;font-size:12px"> 계약 <button type="button" id="fuAncSave" class="nb-b">저장</button></details>`:'')
@@ -12509,44 +12510,17 @@ function depReadOut(){
   const dM=pc(last,mBase,'deposit'), cM=pc(last,mBase,'credit');
   const stk=pc(last,first,'stock'), bnd=pc(last,first,'bond');
 
-  let h='<b>[해설]</b> ';
-  h+='<span class="k">고객예탁금은 아직 주식을 사지 않은 대기자금, 신용잔고는 빚내서 산 주식입니다.</span>';
-
-  // ④ 구간 흐름 — 방향이 꺾인 자리까지 짚어준다
-  const t1=depTrendText('credit','신용잔고'), t2=depTrendText('deposit','고객예탁금');
-  const span='<span class="k">(최근 3개월: '+String(first.date).slice(2).replace(/-/g,'/')
-           + '~'+String(last.date).slice(2).replace(/-/g,'/')+')</span> ';
-  if(t1) h+='<div class="row">· '+span+t1+'</div>';
-  if(t2) h+='<div class="row">· '+t2+'</div>';
-
+  const phr=(p,up,dn,fl)=> p==null?'':(p>0.5?up:(p<=-0.5?dn:fl));
+  let h='<b>[해설]</b>';
+  h+='<div class="row"><b>신용잔고</b> - 빚내서 산 주식. 이달 '+one(last,mBase,'credit')+' '
+    + phr(cM,'늘어 과열·반대매매 위험이 커집니다.','줄어 위험이 덜어집니다.','큰 변화가 없습니다.')+'</div>';
+  h+='<div class="row"><b>고객예탁금</b> - 주식을 사려고 대기 중인 돈. 이달 '+one(last,mBase,'deposit')+' '
+    + phr(dM,'늘어 대기자금이 들어오고 있습니다.','줄어 대기자금이 빠지고 있습니다.','큰 변화가 없습니다.')+'</div>';
   if(ratio!=null){
     const warn = ratio>=30;
-    h+='<div class="row">· <b>신용 ÷ 예탁금</b> = <span class="num" style="color:'+(warn?'#ef5350':'#3fb950')+'">'
-      + ratio.toFixed(1)+'%</span> '
-      + '<span class="k">— 대기자금 대비 빚의 크기. 30%를 넘으면 부담 구간으로 봅니다.</span></div>';
+    h+='<div class="row"><b>신용/예탁금</b> = <span class="num" style="color:'+(warn?'#ef5350':'#3fb950')+'">'
+      + ratio.toFixed(1)+'%</span> <span class="k">- 대기자금 대비 빚의 크기. 30%를 넘으면 부담 구간.</span></div>';
   }
-
-  // 이달 기준 방향 조합 (지금 국면을 말해야 하므로 구간 처음이 아니라 이달을 기준으로 본다)
-  if(dM!=null && cM!=null){
-    let t='';
-    if(dM>0.5 && cM>0.5) t='이달 들어 자금이 들어오면서 빚도 함께 늘고 있습니다. 상승 초·중반이면 힘이 되지만, 주가가 밀리면 반대매매로 하락이 커집니다.';
-    else if(dM>0.5 && cM<=0.5) t='이달 들어 대기자금은 느는데 빚은 늘지 않습니다. 조심스럽게 들어오는 모습입니다.';
-    else if(dM<=-0.5 && cM>0.5) t='이달 들어 대기자금이 줄면서 빚만 늘고 있습니다. 여력 없이 위험을 키우는 국면이라 주의가 필요합니다.';
-    else if(dM<=-0.5 && cM<=-0.5) t='이달 들어 자금이 빠지고 빚도 줄고 있습니다. 위험을 덜어내는 국면입니다.';
-    else t='이달 들어 두 자금 모두 큰 변화가 없습니다.';
-    h+='<div class="row">· '+t+'</div>';
-  }
-
-  // 펀드 — 기관 자금의 무게중심 (느리게 움직이므로 3개월로 본다)
-  if(stk!=null && bnd!=null){
-    const t = (stk>bnd)
-      ? '주식형이 채권형보다 더 늘어, 기관 자금도 위험자산 쪽으로 옮겨오고 있습니다.'
-      : '채권형이 주식형보다 낫습니다. 기관 자금은 아직 안전자산에 머물러 있습니다.';
-    h+='<div class="row">· <b>펀드</b>(3개월) — 주식형 <span class="num">'+pct1(stk)+'</span>, 채권형 <span class="num">'+pct1(bnd)+'</span>. '+t+'</div>';
-  }
-
-  h+='<div class="row k">· 판단은 주가와 함께 보세요. 주가가 오르며 신용이 느는 것은 정상이지만, '
-   + '주가가 정체·하락인데 신용만 늘면 위험 신호입니다.</div>';
   h+=depFlowVerdict();
   el.innerHTML=h;
 }
@@ -12618,26 +12592,15 @@ function depFlowVerdict(){
     + ' · 신용잔고 '+(cP==null?'—':N(cP, sgn(cP,1)+'%'))
     + ' · 외국인 순매수 '+fTxt
     + (kP!=null ? ' · 코스피 '+N(kP, sgn(kP,1)+'%') : '')+'</div>';
-  h+='<div class="fv-now" style="color:'+cs.c+'">▶ '+cs.t+'</div>';
 
-  // 주가 확인 — 거래대금 대신
-  if(kP!=null){
-    let t='';
-    if((id==='strong'||id==='frgn') && kP<0) t='다만 코스피는 오히려 내렸습니다. 들어온 돈이 아직 주가를 밀어 올리지 못하고 있습니다.';
-    else if(id==='heat' && kP<=0) t='주가가 오르지 않는데 빚만 늘고 있어 특히 위험합니다.';
-    else if(id==='out' && kP>0) t='주가는 올랐지만 받쳐 주는 돈이 빠지고 있어 오름세가 오래가기 어렵습니다.';
-    else if(id==='strong' && kP>0) t='코스피도 함께 올라 돈과 주가가 같은 방향입니다.';
-    if(t) h+='<div class="k">· '+t+'</div>';
-  }
   if(F==null) h+='<div class="k">· 외국인 자료는 위 매매추이 그래프를 불러오면 함께 반영됩니다.</div>';
 
   // 해석표 — 지금 국면을 강조
   h+='<table class="fvt">';
   DEP_FV_CASES.forEach(x=>{
-    h+='<tr'+(x.id===id?' class="on"':'')+'><td>'+x.cond+'</td><td>'+x.t+'</td></tr>';
+    if(x.id===id) h+='<tr class="on"><td>'+x.cond+'</td><td>'+x.t+'</td></tr>';   /* 해당 줄만 (2026-12-04) */
   });
   h+='</table>';
-  h+='<div class="k" style="margin-top:4px">기준: 예탁금 ±'+DEP_BAND+'% · 외국인 ±'+(F_BAND/1000)+'천억 안은 변화 없음, 신용잔고 +3% 이상이면서 예탁금보다 빨리 늘면 급증</div>';
   h+='</div>';
   return h;
 }
@@ -19511,8 +19474,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.04.-v4';
-const KG_APP_BUILD = KG_APP_VER + ' 선물 잔고 기준점 12/4 24,402';
+const KG_APP_VER = '12.04.-v9';
+const KG_APP_BUILD = KG_APP_VER + ' 물가 범례 간소화';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
