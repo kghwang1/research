@@ -365,6 +365,9 @@
   .eco-sp{margin-left:auto;display:inline-flex;gap:3px;flex:none}
   .ea-wrap{display:flex;gap:10px;align-items:flex-start;margin-top:10px}   /* 경제종합: 왼쪽 메뉴 · 오른쪽 그래프 (v20) */
   .ea-stk{position:sticky;top:var(--hdr-h,132px);z-index:15;background:#13161f;box-shadow:0 -24px 0 0 var(--bg),0 6px 10px rgba(0,0,0,.45)}   /* 아래 그래프를 올려도 주가 그래프는 고정 (v20) */
+  .ea-tg{flex:none;font-size:12px;font-weight:700;padding:2px 9px;border-radius:5px;border:1px solid #3a4152;background:#1a1e29;color:#aab0bf;cursor:pointer;line-height:1.5}
+  .ea-tg.on{background:#2b3245;border-color:#f2c800;color:#f2c800}   /* 그래프 메뉴 보이기 토글 (v21) */
+  .ea-wrap.nomenu .ea-menu{display:none}   /* 메뉴를 감추면 아래 그래프가 주가 그래프와 같은 폭 */
   .ea-all{border-bottom:1px solid #3a4152;margin-bottom:3px;border-radius:5px 5px 0 0!important}
   .ea-menu{flex:none;width:132px;position:sticky;top:calc(var(--hdr-h,132px) + var(--ea-stk-h,330px) + 8px);background:#151925;border:1px solid #3a4152;border-radius:8px;padding:6px 4px}
   .ea-menu label{display:flex;align-items:center;gap:6px;padding:6px 6px;font-size:13px;font-weight:700;color:#d6dae3;cursor:pointer;border-radius:5px;line-height:1.25}
@@ -2878,8 +2881,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="pnl-wrap">
   <!-- 경제 › 경제종합 (2026-12-05 v20) — 위: 주가지수(코스피·S&P500·나스닥) + 기간 버튼, 아래: 왼쪽 체크 메뉴 · 오른쪽 고른 그래프 (모두 같은 기간, 십자선 함께) -->
   <div id="ecoAll" class="trd-pane" style="display:none">
-   <div class="ixa-card ea-stk" id="eaStkCard"><div class="ixa-h i2-h"><div class="eco-hrow"><b>주가지수 (시작 = 100)</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">코스피 · S&amp;P500 · 나스닥 · <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="eaStk"></div></div>
-   <div class="ea-wrap">
+   <div class="ixa-card ea-stk" id="eaStkCard"><div class="ixa-h i2-h"><div class="eco-hrow"><b>주가지수 (시작 = 100)</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span><button class="ea-tg on" id="eaTg" title="왼쪽 그래프 메뉴 보이기/감추기">그래프</button></div><span class="pmi-sub">코스피 · S&amp;P500 · 나스닥 · <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="eaStk"></div></div>
+   <div class="ea-wrap" id="eaWrap">
     <div class="ea-menu" id="eaMenu">
      <label class="ea-all"><input type="checkbox" data-eaall="1"><span>All</span></label>
      <label><input type="checkbox" data-ea="hy"><span>HIV+MOVE</span></label>
@@ -2915,7 +2918,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>주가지수 (시작 = 100)</b><span class="pmi-sub">S&amp;P500 · 나스닥 · 위 그래프와 같은 <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="i2Stk"></div></div>
    <div class="ixa-card" style="margin-top:10px">
     <div class="ixa-h i2-h"><b>심리 지표</b><div class="i2-kind"><span style="color:#ef8a50">VIX</span> · <span style="color:#4dd0e1">Fear &amp; Greed Index</span><span class="pmi-sub" id="i2RangeB"></span></div></div>
     <div id="i2ChartB"></div>
@@ -2933,7 +2935,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixv-note" id="pmiNote"></div>
    <div class="eco-ttl eco-hrow" id="pmiTtl"><span id="pmiTtlT">제조업 PMI</span><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div>
    <div class="ixa-grid" id="pmiGrid" style="grid-template-columns:1fr"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><b>주가지수 (시작 = 100)</b><span class="pmi-sub">S&amp;P500 · 나스닥 · 위 PMI 그래프와 같은 <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="pmiStk"></div></div>
    <div class="pmi-box"><h3>월별 수치 (최근 13개월)</h3><div id="pmiTbl"></div></div>
    <div class="pmi-src" id="pmiSrc"></div>
 
@@ -2986,7 +2987,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdCpi" class="trd-pane" style="display:none">
    <div class="i2-now" id="ecoNowC"></div>
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>주가지수 (시작 = 100)</b><span class="pmi-sub">S&amp;P500 · 나스닥 · <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="cpiLegC" class="cpi-leg"></div><div id="cpiChC"></div></div>
    <div class="pmi-src" id="cpiSrc"></div>
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
@@ -3027,7 +3027,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>주가와의 관계</b> - 고용이 너무 강하면 금리 인하가 늦어진다는 걱정, 너무 약하면 경기 침체 걱정이 나옵니다. 물가가 높은 지금은 고용 지표가 금리 예상을 크게 움직입니다.</li>
     </ul>
    </div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>주가지수 (시작 = 100)</b><span class="pmi-sub">S&amp;P500 · 나스닥 · 위 그래프와 같은 <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="jobStk"></div></div>
   </div><!-- /ecoJob -->
 
   <!-- 경제 › 금리 — 기준금리 · 국채 2년/10년(장단기 금리차) · 달러-원 환율 (2026-12-05) -->
@@ -3035,7 +3034,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowR"></div>
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>주가지수 (시작 = 100)</b><span class="pmi-sub">S&amp;P500 · 나스닥 · 위 그래프와 같은 <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="rateStk"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>달러-원, 달러-엔 환율</b><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegX" class="cpi-leg"></div><div id="ecoChX"></div></div>
    <div class="pmi-src" id="ecoSrcRt"></div>
    <div class="pmi-box cpi-read">
@@ -10110,7 +10108,7 @@ function cpiLegend(){
     +`<span class="it"><span class="c">분홍 막대 = 근원PCE (2% 기준 위아래) · 회색 점선 = 근원CPI · 가로 점선 = 목표 2%</span></span>`;
   { const a2=$('#cpiLegA2'), a1=$('#cpiLegA'); if(a2&&a1) a2.innerHTML=a1.innerHTML; }
   /* 주가 — 현재값, 1개월·3년 */
-  const lc=$('#cpiLegC');
+  const lc=$('#cpiLegC'); if(!lc) return;   /* 물가 화면 주가 그래프는 경제종합으로 옮김 (v22) */
   if(!CPI_ST.idx){ lc.innerHTML=`<span class="it"><span class="c">${CPI_ST.err||'주가 불러오는 중…'}</span></span>`; return; }
   lc.innerHTML='';   /* 범례는 그래프 안으로 옮김 (2026-12-04) */
 }
@@ -10151,7 +10149,7 @@ function cpiRender(){
   { const ec=$('#economy'); if(ec && ec.classList.contains('on')) ecoAllRender(); }   /* 주가를 받은 뒤 경제종합 (v20) */
   { const ec=$('#economy'); if(ec && ec.classList.contains('on') && typeof ecoRender==='function') ecoRender(); }   /* 날짜축(CPI_T1)이 늘면 경제 그래프도 다시 (2026-12-05) */
   const rl=CPI_RT[CPI_RT.length-1][0];
-  $('#cpiSrc').innerHTML='출처: 미국 CPI·근원CPI — 노동통계국(BLS), 계절조정(FRED CPIAUCSL·CPILFESL) · 근원PCE — 경제분석국(BEA), 계절조정(FRED PCEPILFE) · 한국 CPI — 통계청 소비자물가 총지수(한국은행 ECOS) · 미국 금리 — 재무부 2년·10년 국채 수익률(FRED DGS2·DGS10, 주마다 마지막 값, '+rl.replace(/-/g,'.')+'까지) · 실업률 — 미국 노동통계국 계절조정 실업률(FRED UNRATE, 2026년 10월까지) · 한국 통계청 계절조정 실업률(2026년 9월까지 OECD 자료 FRED LRHUTTTTKRM156S, 10월은 국가데이터처 발표) — 모두 2026-11-28 넣어 둔 값 · 주가 — 야후 파이낸스 주봉'+(CPI_ST.idx?'(시황 중계서버로 받은 값)':'')+'. 주가 그래프는 선택한 기간의 첫 주를 100으로 바꿔 두 지수를 한 축에 그렸습니다(십자선에는 실제 지수와 괄호 안 환산값). 미국 2025년 10월 CPI는 정부 셧다운으로 집계되지 않아 2025년 10월과 2026년 10월의 CPI·근원CPI 전년 대비 값이 비어 있습니다.';
+  $('#cpiSrc').innerHTML='출처: 미국 CPI·근원CPI — 노동통계국(BLS), 계절조정(FRED CPIAUCSL·CPILFESL) · 근원PCE — 경제분석국(BEA), 계절조정(FRED PCEPILFE) · 한국 CPI — 통계청 소비자물가 총지수(한국은행 ECOS) · 미국 금리 — 재무부 2년·10년 국채 수익률(FRED DGS2·DGS10, 주마다 마지막 값, '+rl.replace(/-/g,'.')+'까지) · 실업률 — 미국 노동통계국 계절조정 실업률(FRED UNRATE, 2026년 10월까지) · 한국 통계청 계절조정 실업률(2026년 9월까지 OECD 자료 FRED LRHUTTTTKRM156S, 10월은 국가데이터처 발표) — 모두 2026-11-28 넣어 둔 값. 미국 2025년 10월 CPI는 정부 셧다운으로 집계되지 않아 2025년 10월과 2026년 10월의 CPI·근원CPI 전년 대비 값이 비어 있습니다.';
 }
 /* ===== 실업률 + 미국 물가·금리 자동 갱신 (2026-11-28) =====
    kg-fred 워커(worker-fred.js)의 ?fred= 로 FRED 자료를 받는다. 받으면
@@ -10321,12 +10319,14 @@ function ecoDrawPC(id, S, h){   /* 비농업 고용(막대) + 실업수당 청�
 }
 /* 경제종합 (v20) — 체크한 그래프만 그린다. 모든 그래프가 같은 기간(CPI_T0~)이고 십자선이 함께 움직인다 */
 const EA_KEY='kg_eco_all_sel', EA_DEF=['hy','pmi','cpi'];
+let EA_MENU=true; try{ EA_MENU=localStorage.getItem('kg_eco_all_menu')!=='0'; }catch(e){}
 let EA_SEL=EA_DEF.slice(); try{ const a=JSON.parse(localStorage.getItem(EA_KEY)||'null'); if(Array.isArray(a)) EA_SEL=a; }catch(e){}
 function ecoAllRender(){
   if(!$('#ecoAll') || $('#ecoAll').style.display==='none') return;
   $$('#eaMenu input[data-ea]').forEach(c=>{ c.checked=EA_SEL.includes(c.dataset.ea); c.parentNode.classList.toggle('on', c.checked); });
   $$('#ecoAll .ea-card').forEach(c=>{ c.style.display=EA_SEL.includes(c.dataset.eac)?'':'none'; });
   $('#eaEmpty').style.display=EA_SEL.length?'none':'';
+  $('#eaWrap').classList.toggle('nomenu', !EA_MENU); $('#eaTg').classList.toggle('on', EA_MENU);
   { const a=$('#eaMenu input[data-eaall]'); if(a){ a.checked=$$('#eaMenu input[data-ea]').length===EA_SEL.length; a.parentNode.classList.toggle('on', a.checked); } }
   requestAnimationFrame(()=>{ const c=$('#eaStkCard'); if(c && c.offsetHeight) document.documentElement.style.setProperty('--ea-stk-h', c.offsetHeight+'px'); });   /* 메뉴는 고정된 주가 그래프 바로 아래에 */
   cpiStkDraw('eaStk', CPI_T0, null, null, ['ks','sp','nq']);
@@ -10349,6 +10349,8 @@ function ecoAllRender(){
   run('ys', ()=>{ const r=ecoRange(S.Y,1,0.1); cpiSvg('ea_ys', S.Y, {lo:Math.min(-1,r.lo), hi:Math.max(6,r.hi), step:1, ref:0, u:'%', leg:true}); });
   run('fx', ()=>cpiSvg('ea_fx', S.X, {lo:0, hi:100, step:20, u:'', noAxis:1, leg:true, empty:S.X.length?'':(ECO_FX.err||'환율 불러오는 중…')}));
 }
+document.addEventListener('click', e=>{ if(!e.target.closest || !e.target.closest('#eaTg')) return;   /* 그래프 메뉴 감추기 (v21) */
+  EA_MENU=!EA_MENU; try{ localStorage.setItem('kg_eco_all_menu', EA_MENU?'1':'0'); }catch(e2){} ecoAllRender(); });
 document.addEventListener('change', e=>{ const c=e.target; if(!c.matches || !c.matches('#eaMenu input')) return;
   if(c.dataset.eaall) EA_SEL=c.checked?[...$$('#eaMenu input[data-ea]')].map(x=>x.dataset.ea):[];   /* All: 모두 보이기 / 모두 끄기 */
   else { const k=c.dataset.ea; EA_SEL=EA_SEL.filter(x=>x!==k); if(c.checked) EA_SEL.push(k); }
@@ -20145,8 +20147,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.05.-v20';
-const KG_APP_BUILD = KG_APP_VER + ' 경제: 경제종합 부메뉴(주가 + 고른 그래프) · 기간 버튼 1·3·5년';
+const KG_APP_VER = '12.05.-v22';
+const KG_APP_BUILD = KG_APP_VER + ' 경제: 주가지수 그래프는 경제종합에만';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
