@@ -2887,6 +2887,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <label class="ea-all"><input type="checkbox" data-eaall="1"><span>All</span></label>
      <label><input type="checkbox" data-ea="hy"><span>HIV+MOVE</span></label>
      <label><input type="checkbox" data-ea="pmi"><span>제조업PMI</span></label>
+     <label><input type="checkbox" data-ea="rs"><span>소매판매</span></label>
      <label><input type="checkbox" data-ea="cpi"><span>물가</span></label>
      <label><input type="checkbox" data-ea="un"><span>실업률</span></label>
      <label><input type="checkbox" data-ea="pay"><span>고용+수당청구</span></label>
@@ -2898,6 +2899,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <div class="ea-charts">
      <div class="ixa-card ea-card" data-eac="hy" style="display:none"><div class="ixa-h i2-h"><b>선행 지표 — High Yield Index · MOVE</b></div><div id="ea_hy"></div></div>
      <div class="ixa-card ea-card" data-eac="pmi" style="display:none"><div class="ixa-h i2-h"><b>제조업 PMI</b></div><div id="ea_pmi"></div></div>
+     <div class="ixa-card ea-card" data-eac="rs" style="display:none"><div class="ixa-h i2-h"><b>미국 소매판매 — 전월 대비(막대) · 전년 대비 · 물가(CPI)</b></div><div id="ea_rs"></div></div>
      <div class="ixa-card ea-card" data-eac="cpi" style="display:none"><div class="ixa-h i2-h"><b>물가 — 미국 근원PCE · 근원CPI · 한국 CPI</b></div><div id="ea_cpi"></div></div>
      <div class="ixa-card ea-card" data-eac="un" style="display:none"><div class="ixa-h i2-h"><b>실업률 — 미국 · 한국</b></div><div id="ea_un"></div></div>
      <div class="ixa-card ea-card" data-eac="pay" style="display:none"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구</b></div><div id="ea_pay"></div></div>
@@ -2935,52 +2937,43 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixv-note" id="pmiNote"></div>
    <div class="eco-ttl eco-hrow" id="pmiTtl"><span id="pmiTtlT">제조업 PMI</span><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div>
    <div class="ixa-grid" id="pmiGrid" style="grid-template-columns:1fr"></div>
-   <div class="pmi-box"><h3>월별 수치 (최근 13개월)</h3><div id="pmiTbl"></div></div>
-   <div class="pmi-src" id="pmiSrc"></div>
-
-   <div class="pmi-box">
-    <h3>① 제조업 PMI란?</h3>
-    <p>PMI(구매관리자지수)는 제조업체의 구매·공급 담당자에게 “지난달보다 나아졌는가”를 묻는 <b>월간 설문</b>을 점수로 만든 지수입니다. 신규주문·생산·고용·납기·재고 같은 항목을 합쳐 계산하고, 매달 첫 영업일 전후에 전월분이 나와서 <b>산업생산·수출 같은 실물 통계보다 먼저</b> 경기 방향을 알려 줍니다.</p>
-    <ul>
-     <li><b>50이 기준선</b> — 50보다 크면 지난달보다 좋아졌다는 응답이 많은 <b>확장</b>, 작으면 <b>위축</b>입니다. 경기의 ‘수준’이 아니라 ‘전월 대비 방향’을 묻는 지수라서, 50을 넘었다고 곧 호황이라는 뜻은 아닙니다.</li>
-     <li>한국은 S&amp;P Global, 일본은 au Jibun Bank(S&amp;P Global 조사), 미국은 ISM, 중국은 국가통계국(NBS) 지수를 썼습니다. 기관마다 조사 대상과 계산 방식이 달라 <b>같은 50이라도 완전히 같은 뜻은 아닙니다.</b> ISM은 제조업 PMI가 47.5 안팎 이상이면 경제 전체가 확장 중일 가능성이 크다고 설명합니다.</li>
-    </ul>
-   </div>
-
-   <div class="pmi-box">
-    <h3>② 최근 흐름 <span class="dm" style="font-size:11px;font-weight:600">(2026년 11월분 기준)</span></h3>
-    <ul>
-     <li><b>2025년 말까지는 넷 다 50 안팎이거나 아래</b>였습니다.</li>
-     <li><b>2026년 1월에 분위기가 바뀌었습니다.</b> 미국이 47.9에서 52.6으로 크게 반등했고 한국(51.2)·일본(51.5)도 50 위로 올라섰습니다. 중국만 49.3으로 50 아래에 남았습니다.</li>
-     <li><b>미국</b> — 7월 55.6까지 올라 11월 55.4로 고점권을 지키고 있습니다.</li>
-     <li><b>한국·일본</b> — 봄에 정점을 찍었습니다.</li>
-     <li><b>중국</b> — 2026년 내내 49~50.4 사이 좁은 박스권입니다. 50 위로 올라와도 오래 버티지 못하는 모양입니다.</li>
-    </ul>
-   </div>
-
-   <div class="pmi-box">
-    <h3>③ 주가에 미치는 영향</h3>
-    <ul>
-     <li>발표값이 시장 예상보다 높으면 호재, 낮으면 악재로 받아들여지는 일이 흔합니다.</li>
-     <li><b>한국 주식</b> — 수출·제조업 비중이 커서 미국·중국 PMI가 함께 중요합니다. PMI가 오르면 반도체·자동차·기계·화학 같은 경기민감주의 실적 기대가 커지고, 꺾이면 이들 대형주가 먼저 부담을 받습니다.</li>
-     <li><b>미국 PMI</b> — 금리 경로로도 영향을 줍니다. 미국 PMI가 강하고 물가 항목까지 높으면 금리 인하 기대가 줄어 성장주·고PER 종목에 불리합니다.</li>
-     <li><b>중국 PMI</b> — 50 아래에 머물면 대중 수출에 부담입니다.</li>
-     <li><b>한계</b> — 설문 기반이고 제조업만 조사합니다(미국은 제조업이 경제의 약 10%). 3개월 흐름으로 판단합니다.</li>
-    </ul>
-   </div>
-
    <!-- 경제 › 경기 — 미국 소매판매 (2026-12-05) -->
-   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 소매판매</b><span class="pmi-sub">전월 대비(막대) · 전년 대비(선) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegR" class="cpi-leg"></div><div id="ecoChR"></div></div>
+   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 소매판매</b><span class="pmi-sub">전월 대비(막대) · 전년 대비(선) · 물가 CPI 전년 대비(점선) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegR" class="cpi-leg"></div><div id="ecoChR"></div></div>
+   <div class="pmi-src" id="pmiSrc"></div>
+   <div class="pmi-src" id="ecoSrcR"></div>
+
+   <!-- 해설 — 두 그래프 아래 한곳에 (2026-12-05) -->
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
+    <h3 style="margin-top:8px">① 제조업 PMI 최근 흐름 <span class="dm" style="font-size:11px;font-weight:600">(2026년 11월분 기준)</span></h3>
     <ul>
+     <li>2026년 1월에 분위기가 바뀌었습니다. 미국이 47.9에서 52.6으로 크게 반등했고 한국(51.2)·일본(51.5)도 50 위로 올라섰습니다. 중국만 49.3으로 50 아래에 남았습니다.</li>
+    </ul>
+    <h3 style="margin-top:12px">② 제조업 PMI <span class="dm" style="font-size:11px;font-weight:600">(기준선 50)</span></h3>
+    <ul>
+     <li>제조업체의 구매·공급 담당자에게 “지난달보다 나아졌는가”를 묻는 월간 설문을 점수로 만든 지수입니다. 매달 첫 영업일 전후에 전월분이 나와서 산업생산·수출 같은 실물 통계보다 먼저 경기 방향을 알려 줍니다.</li>
+     <li>50보다 크면 지난달보다 좋아졌다는 응답이 많은 <b>확장</b>, 작으면 <b>위축</b>입니다. ‘전월 대비 방향’을 묻는 지수입니다.</li>
+     <li><b>미국</b> - 7월 55.6까지 올라 11월 55.4로 고점권을 지키고 있습니다.</li>
+     <li><b>한국·일본</b> - 봄에 정점을 찍었습니다.</li>
+     <li><b>중국</b> - 2026년 내내 49~50.4 사이 좁은 박스권입니다. 50 위로 올라와도 오래 버티지 못하는 모양입니다.</li>
+    </ul>
+    <h3 style="margin-top:12px">③ 주가에 미치는 영향</h3>
+    <ul>
+     <li>발표값이 시장 예상보다 높으면 호재, 낮으면 악재로 받아들여지는 일이 흔합니다.</li>
+     <li><b>한국 주식</b> - 수출·제조업 비중이 커서 미국·중국 PMI가 중요합니다. PMI가 오르면 반도체·자동차·기계·화학 같은 경기민감주의 실적 기대가 커지고, 꺾이면 이들 대형주가 먼저 부담을 받습니다.</li>
+     <li><b>미국 PMI</b> - 금리 경로로도 영향을 줍니다. 미국 PMI가 강하고 물가 항목까지 높으면 금리 인하 기대가 줄어듭니다.</li>
+     <li><b>중국 PMI</b> - 50 아래에 머물면 대중 수출이 어려워집니다.</li>
+     <li><b>한계</b> - 설문 기반이고 제조업만 조사합니다(미국은 제조업이 경제의 약 10%). 3개월 흐름으로 판단합니다.</li>
+    </ul>
+    <h3 style="margin-top:12px">④ 미국 소매판매</h3>
+    <ul>
+     <li id="ecoRsRead"></li>
      <li><b>소매판매</b> - 미국 상무부(인구조사국)가 매달 중순 발표하는 소매·음식점 매출 합계입니다. 물가가 빠지지 않은 금액이라 물가가 높으면 같이 커집니다.</li>
      <li><b>왜 중요한가</b> - 미국 경제의 약 70%가 소비입니다. 소비가 늘면 기업 매출이 늘어 주가에 좋지만, 너무 강하면 금리 인하가 늦어진다는 해석도 함께 나옵니다.</li>
      <li><b>읽는 법</b> - 한 달 막대는 들쭉날쭉하니 전년 대비 선의 방향을 봅니다. 전년 대비가 물가(CPI)보다 높으면 실제로 더 많이 산 것, 낮으면 물량은 줄어든 것입니다.</li>
      <li><b>함께 볼 것</b> - 위 제조업 PMI(공장 쪽 경기)와 소매판매(소비 쪽 경기)가 같은 방향이면 경기 흐름이 분명하다는 뜻입니다.</li>
     </ul>
    </div>
-   <div class="pmi-src" id="ecoSrcR"></div>
   </div><!-- /trdPmi -->
 
   <!-- CPI — 위: 그래프 3개(미·한 CPI / 미 2년·10년 금리 / 미·한 4개 지수, 같은 날짜축·십자선 함께 움직임), 아래: 해설 (2026-11-25) -->
@@ -9647,7 +9640,7 @@ function pmiBuild(){
   for(let i=last; i>=Math.max(0,last-12); i--){
     t+=`<tr><td>${pmiMon(D.months[i])}</td>`+K.map(k=>{ const s=D.S[k], x=s.v[i]; return `<td class="${x<50?'lo':''}${s.soft.includes(i)?' soft':''}">${x.toFixed(1)}</td>`; }).join('')+'</tr>';
   }
-  $('#pmiTbl').innerHTML=t+'</table>';
+  { const tb=$('#pmiTbl'); if(tb) tb.innerHTML=t+'</table>'; }   /* 월별 수치 표는 화면에서 뺐다 (2026-12-05) */
   $('#pmiSrc').innerHTML='출처: 한국 S&amp;P Global · 일본 au Jibun Bank(S&amp;P Global) · 미국 ISM · 중국 국가통계국(NBS) 제조업 PMI(계절조정). 50 미만(위축)은 초록색으로 표시했습니다. * 표시와 그래프의 속이 빈 점은 발표 기관 원문이 아니라 집계 사이트 수치라 원문 확인이 더 필요한 값입니다. 기관마다 조사 방식이 달라 나라 간 수준을 그대로 비교하기는 어렵습니다. 미국 과거치는 계절조정 개정이 반영된 시점이 구간마다 달라, 현재 ISM 최신 시계열과 소폭 다를 수 있습니다.';
 }
 /* ===== 추세 › 하이일드 스프레드 (2026-11-16) =====
@@ -10283,7 +10276,9 @@ function ecoSer(){
   const fxp=k=>ECO_FX.pts[k].filter(p=>p[0]>=CPI_T0);
   const O={
     R:[{k:'rm', nm:'전월 대비', col:'#5aa9ff', bar:0, mon:1, dec:1, u:'%', pts:mom},
-       {k:'ry', nm:'전년 대비', col:'#f2c800', mon:1, dec:1, u:'%', pts:yoy}],
+       {k:'ry', nm:'전년 대비', col:'#f2c800', mon:1, dec:1, u:'%', pts:yoy},
+       /* 물가(CPI) 전년 대비 — 소매판매는 물가가 빠지지 않은 금액이라 함께 본다 (2026-12-05) */
+       {k:'rc', nm:'물가(CPI)', col:'#ef5350', dash:1, mon:1, dec:1, u:'%', pts:CPI_M.filter(r=>r[1]!=null).map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])}],
     P:[{k:'pn', nm:'비농업 고용', col:'#4fc3a1', bar:0, mon:1, dec:0, u:'천 명', pts:ECO_PAY.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])}],
     C:[{k:'ic', nm:'실업수당 청구', col:'#ef8a50', dec:0, u:'천 건', pts:ECO_IC.map(r=>[Date.parse(r[0]), r[1], r[0].replace(/-/g,'.')])}],
     F:[{k:'fu', nm:'미국 연준', col:'#ef8a50', dec:2, u:'%', pts:ecoStep(ECO_FED0, ECO_FED)},
@@ -10318,9 +10313,11 @@ function ecoDrawPC(id, S, h){   /* 비농업 고용(막대) + 실업수당 청�
     cpiSvg(id, S.P.concat([ic]), {lo:r.lo, hi:r.hi, step:100, ref:0, u:'', leg:true, h, ax2:{lo:lo2, hi:hi2, col:ic.col}});
 }
 /* 경제종합 (v20) — 체크한 그래프만 그린다. 모든 그래프가 같은 기간(CPI_T0~)이고 십자선이 함께 움직인다 */
-const EA_KEY='kg_eco_all_sel', EA_DEF=['hy','pmi','cpi'];
+const EA_KEY='kg_eco_all_sel', EA_DEF=['hy','pmi','rs','cpi'];
 let EA_MENU=true; try{ EA_MENU=localStorage.getItem('kg_eco_all_menu')!=='0'; }catch(e){}
 let EA_SEL=EA_DEF.slice(); try{ const a=JSON.parse(localStorage.getItem(EA_KEY)||'null'); if(Array.isArray(a)) EA_SEL=a; }catch(e){}
+/* 소매판매를 새로 넣으면서(2026-12-05) 이미 고른 목록에도 한 번 끼워 준다 — PMI 를 보고 있었다면 그 바로 뒤에 */
+try{ if(!localStorage.getItem('kg_eco_rs_added')){ if(!EA_SEL.includes('rs')){ const i=EA_SEL.indexOf('pmi'); EA_SEL.splice(i>=0?i+1:EA_SEL.length,0,'rs'); localStorage.setItem(EA_KEY, JSON.stringify(EA_SEL)); } localStorage.setItem('kg_eco_rs_added','1'); } }catch(e){}
 function ecoAllRender(){
   if(!$('#ecoAll') || $('#ecoAll').style.display==='none') return;
   $$('#eaMenu input[data-ea]').forEach(c=>{ c.checked=EA_SEL.includes(c.dataset.ea); c.parentNode.classList.toggle('on', c.checked); });
@@ -10344,6 +10341,7 @@ function ecoAllRender(){
   run('un', ()=>{ const U=cpiSer().U; let lo=2, hi=5; if(U.length){ const V=U.flatMap(se=>se.pts.map(p=>p[1])).filter(v=>v!=null); lo=Math.floor(Math.min(...V)*2)/2-0.5; hi=Math.ceil(Math.max(...V)*2)/2+0.5; }
     cpiSvg('ea_un', U, {lo, hi, step:0.5, u:'%', leg:true}); });
   const S=ecoSer();
+  run('rs', ()=>{ const r=ecoRange(S.R,2,0.2); cpiSvg('ea_rs', S.R, {lo:r.lo, hi:r.hi, step:2, ref:0, u:'%', leg:true}); });   /* 미국 소매판매 + CPI (2026-12-05) */
   run('pay', ()=>ecoDrawPC('ea_pay', S));
   run('fed', ()=>{ const r=ecoRange(S.F,0.5,0.25); cpiSvg('ea_fed', S.F, {lo:Math.max(0,Math.min(2,r.lo)), hi:Math.max(6,r.hi), step:r.hi-r.lo>5?1:0.5, u:'%', leg:true}); });
   run('ys', ()=>{ const r=ecoRange(S.Y,1,0.1); cpiSvg('ea_ys', S.Y, {lo:Math.min(-1,r.lo), hi:Math.max(6,r.hi), step:1, ref:0, u:'%', leg:true}); });
@@ -10357,11 +10355,28 @@ document.addEventListener('change', e=>{ const c=e.target; if(!c.matches || !c.m
   const order=[...$$('#eaMenu input[data-ea]')].map(x=>x.dataset.ea); EA_SEL.sort((a,b)=>order.indexOf(a)-order.indexOf(b));   /* 메뉴 순서대로 */
   try{ localStorage.setItem(EA_KEY, JSON.stringify(EA_SEL)); }catch(e2){}
   ecoAllRender(); });
+/* 소비 증감 — 소매판매(금액) 전년 대비에서 물가(CPI) 전년 대비를 빼면 대략 '물량'이 늘었는지 줄었는지 (2026-12-05) */
+function ecoRsRead(){
+  const R=ECO_RS, n=R.length; if(n<14) return '';
+  const pct=(i,k)=>{ const b=R.find(r=>r[0]===cpiYm(R[i][0],-k)); return b?(R[i][1]/b[1]-1)*100:null; };
+  const L=R[n-1][0], mom=pct(n-1,1), yoy=pct(n-1,12);
+  const m3=[n-1,n-2,n-3].map(i=>pct(i,1)).filter(v=>v!=null), a3=m3.reduce((a,b)=>a+b,0)/m3.length;
+  let ci=CPI_M.length-1; while(ci>0 && (CPI_M[ci][1]==null || CPI_M[ci][0]>L)) ci--;
+  const cpi=CPI_M[ci][1], cm=CPI_M[ci][0], real=yoy-cpi;
+  const sg=v=>(v>0?'+':'')+v.toFixed(1)+'%', col=v=>v>0?'#ef5350':v<0?'#2e9e4f':'#aeb4c4';
+  const verdict = real>=0.5?'늘었습니다':real<=-0.5?'줄었습니다':'거의 그대로입니다';
+  const trend = a3>=0.2?'늘어나는 흐름':a3<=-0.2?'줄어드는 흐름':'제자리 흐름';
+  return `<b>소비 증감</b> - ${cpiMon(L)} 소매판매는 전월 대비 <b style="color:${col(mom)}">${sg(mom)}</b>, 전년 대비 <b style="color:${col(yoy)}">${sg(yoy)}</b>입니다. `
+    +`같은 기간 물가(CPI)가 ${cpi.toFixed(1)}%${cm!==L?` (${cpiMon(cm)} 기준, ${cpiMon(L)} 값은 앱 자료에 없음)`:''} 올라, 물가를 뺀 <b>실제 소비는 약 <span style="color:${col(real)}">${sg(real)}</span>로 ${verdict}</b>. `
+    +`최근 3개월 평균 전월 대비 ${sg(a3)}로 ${trend}입니다.`;
+}
 function ecoRender(){
   const S=ecoSer();
   if($('#ecoChR')){ const r=ecoRange(S.R,2,0.2); cpiSvg('ecoChR', S.R, {lo:r.lo, hi:r.hi, step:2, ref:0, u:'%'});
-    const m=ecoLastPt(S.R[0]), y=ecoLastPt(S.R[1]);
-    $('#ecoLegR').innerHTML=(m?ecoLegItem(S.R[0], (m[1]>0?'+':'')+m[1].toFixed(1)+'%', cpiMon(m[2].replace('.','-'))):'')+(y?ecoLegItem(S.R[1], (y[1]>0?'+':'')+y[1].toFixed(1)+'%', cpiMon(y[2].replace('.','-'))):'');
+    const m=ecoLastPt(S.R[0]), y=ecoLastPt(S.R[1]), c=ecoLastPt(S.R[2]);
+    $('#ecoLegR').innerHTML=(m?ecoLegItem(S.R[0], (m[1]>0?'+':'')+m[1].toFixed(1)+'%', cpiMon(m[2].replace('.','-'))):'')+(y?ecoLegItem(S.R[1], (y[1]>0?'+':'')+y[1].toFixed(1)+'%', cpiMon(y[2].replace('.','-'))):'')
+      +(c?ecoLegItem(S.R[2], c[1].toFixed(1)+'%', cpiMon(c[2].replace('.','-'))):'');
+    try{ const el=$('#ecoRsRead'); if(el) el.innerHTML=ecoRsRead(); }catch(e){}
     $('#ecoSrcR').innerHTML='출처: 미국 인구조사국 Advance Retail Sales(소매·음식점, 계절조정, FRED RSAFS) · 값은 직접 적어 둔 것으로 마지막 '+cpiMon(ECO_RS[ECO_RS.length-1][0])+'('+ECO_RS[ECO_RS.length-1][0].slice(0,4)+'년)분까지'; }
   if($('#ecoChP')){ ecoDrawPC('ecoChP', S, Math.round(CPI_H*1.3));
     const se=S.P[0], j=cpiLast(se.pts), e=se.pts[j], a3=se.pts.slice(Math.max(0,j-2), j+1).filter(p=>p[1]!=null), av=a3.reduce((a,p)=>a+p[1],0)/a3.length;
@@ -20151,8 +20166,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.05.-v31';
-const KG_APP_BUILD = KG_APP_VER + ' 자료 갱신: 한국 CPI 11월 · 실업수당 청구 11/28 주 · 하이일드 12/3';
+const KG_APP_VER = '12.05.-v33';
+const KG_APP_BUILD = KG_APP_VER + ' 경제종합 소매판매 추가·PMI 월별표 삭제';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
