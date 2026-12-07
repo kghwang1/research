@@ -395,13 +395,22 @@
   .eco-gg .gg{border:1px solid #6b7385;border-radius:8px;padding:6px 8px 8px;background:var(--panel2)}
   .eco-gg .gt{font-size:13.5px;font-weight:800;line-height:1.35;min-height:52px}
   .eco-gg .gt small{display:block;font-size:11.5px;font-weight:500;color:#aab0bf}
-  .eco-gg .gb{position:relative;height:150px;margin:8px 0 4px 34px;border-radius:4px}
-  .eco-gg .gz{position:absolute;left:0;right:0;display:flex;align-items:center;padding-left:6px;font-size:12px;font-weight:800;color:#e8eaf0}
-  .eco-gg .gz.on{color:#0d1017;outline:2px solid #f0f2f6;outline-offset:-2px;z-index:1}
-  .eco-gg .gn{position:absolute;left:-34px;width:30px;text-align:right;font-size:10.5px;color:#aab0bf;transform:translateY(-50%);font-variant-numeric:tabular-nums}
-  .eco-gg .gm{position:absolute;left:-4px;right:-4px;height:0;border-top:3px solid #f0f2f6;z-index:2;box-shadow:0 0 0 1px #0d1017}
+  .eco-gg .gb{position:relative;height:150px;width:14px;margin:8px 0 4px 40px;border-radius:3px}   /* 기둥 폭 최소 (2026-12-07) — 구간 이름은 기둥 오른쪽 */
+  .eco-gg .gz{position:absolute;left:0;right:0}
+  .eco-gg .gzl{position:absolute;left:22px;display:flex;align-items:center;font-size:12px;font-weight:700;color:#8b92a6;white-space:nowrap}
+  .eco-gg .gzl.on{font-weight:800;font-size:13px}
+  .eco-gg .gz.on{outline:2px solid #f0f2f6;outline-offset:-1px;z-index:1}
+  .eco-gg .gn{position:absolute;left:-40px;width:34px;text-align:right;font-size:10.5px;color:#aab0bf;transform:translateY(-50%);font-variant-numeric:tabular-nums}
+  .eco-gg .gm{position:absolute;left:-5px;right:-5px;height:0;border-top:3px solid #f0f2f6;z-index:2;box-shadow:0 0 0 1px #0d1017}
+  .eco-gg .gm::before{content:'';position:absolute;left:-7px;top:-7px;border:5.5px solid transparent;border-left:7px solid #f0f2f6}
   .eco-gg .gm b{position:absolute;right:2px;top:-11px;background:#0d1017;color:#f0f2f6;font-size:12px;font-weight:800;padding:1px 5px;border-radius:4px;border:1px solid #f0f2f6;white-space:nowrap;font-variant-numeric:tabular-nums}
   .eco-gg .gs{font-size:12px;color:#c5cad8;line-height:1.5}
+  .eco-gg .gv{font-size:26px;font-weight:800;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+  .eco-gg .gv small{font-size:13px;font-weight:600;margin-left:2px}
+  .eco-gg .gl{font-size:12px;color:#c5cad8;line-height:1.55;white-space:nowrap;letter-spacing:-.2px}
+  .eco-gg .gz2{display:inline-block;font-size:12px;font-weight:800;border:1.5px solid currentColor;border-radius:10px;padding:0 7px;margin:4px 0 0}
+  .eco-gg .gt .gz2{margin:0 0 0 6px;vertical-align:1px}
+  .eco-gg .gv .zn{font-size:12px;font-weight:800;border:1.5px solid currentColor;border-radius:10px;padding:0 7px;margin-left:8px;vertical-align:4px}
   .eco-gnote{font-size:12px;color:#8b92a6;margin:-4px 0 10px}
   .ftrend-box{background:#12151c;border:1px solid #1e2430;border-radius:12px;padding:10px 0;margin:10px 0}
   .ftrend-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
@@ -3093,7 +3102,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
    <div class="eco-sec">신용 스프레드 — 등급 간 위험 수당<small>회사채 금리 − 국채 금리, 등급끼리의 차이</small></div>
-   <div class="i2-now" id="ecoNowCr"></div>
    <div class="eco-gg" id="ecoGgCr" style="--n:4"></div>
    <div class="eco-gnote">기둥 구간은 과거 위기(2008·2015~16·2020) 때 수준을 참고해 앱이 정한 대략의 기준입니다. 흰 선 = 지금 위치.</div>
    <div class="eco-sum" id="ecoCrSig"></div>
@@ -10592,11 +10600,11 @@ function ecoGauge(o){
   const B=o.B, z=o.v==null?-1:ecoZone(o.v,B);
   let pos=null; if(o.v!=null){ const f=Math.min(Math.max((o.v-B[z])/((B[z+1]-B[z])||1),0),1); pos=(z+f)/4*100; }
   const fmt=o.fmt||(x=>x.toLocaleString('en-US'));
-  let h=`<div class="gg"><div class="gt" style="color:${o.col||'#f0f2f6'}">${o.nm}${o.ds?`<small>${o.ds}</small>`:''}</div><div class="gb">`;
-  ECO_GZ.forEach((g,i)=>{ h+=`<div class="gz${i===z?' on':''}" style="bottom:${i*25}%;height:25%;background:${g[1]}${i===z?'':'40'}">${g[0]}</div>`; });
+  let h=`<div class="gg"><div class="gt" style="color:${o.col||'#f0f2f6'}">${o.nm}${o.ds?`<small>${o.ds}</small>`:''}</div>${o.head||''}<div class="gb">`;
+  ECO_GZ.forEach((g,i)=>{ h+=`<div class="gz${i===z?' on':''}" style="bottom:${i*25}%;height:25%;background:${g[1]}${i===z?'':'55'}"></div><span class="gzl${i===z?' on':''}" style="bottom:${i*25}%;height:25%${i===z?';color:'+g[1]:''}">${i===z?'◀ ':''}${g[0]}${i===z&&!o.head&&o.txt?' '+o.txt:''}</span>`; });
   for(let i=1;i<4;i++) h+=`<span class="gn" style="bottom:${i*25}%;transform:translateY(50%)">${fmt(B[i])}</span>`;
-  if(pos!=null) h+=`<div class="gm" style="bottom:${pos.toFixed(1)}%"><b>${o.txt}</b></div>`;
-  h+=`</div><div class="gs">${z<0?(o.empty||'자료 없음'):`지금 <b style="color:${ECO_GZ[z][1]}">${ECO_GZ[z][0]}</b>${o.sub?' · '+o.sub:''}`}</div></div>`;
+  if(pos!=null) h+=`<div class="gm" style="bottom:${pos.toFixed(1)}%"></div>`;
+  h+=`</div><div class="gs">${z<0?(o.empty||'자료 없음'):(o.head?`<span style="display:flex;gap:4px"><span style="white-space:nowrap">지금 <b style="color:${ECO_GZ[z][1]}">${ECO_GZ[z][0]}</b>${o.sub?' -':''}</span><span>${o.sub||''}</span></span>`:`지금 <b style="color:${ECO_GZ[z][1]}">${ECO_GZ[z][0]}</b>${o.sub?' · '+o.sub:''}`)}</div></div>`;
   return h;
 }
 const ECO_CRL={pts:null, at:0, busy:false, err:''};
@@ -10637,15 +10645,20 @@ function ecoCrRender(){
   /* 기둥 경계(bp) — 과거 위기 수준 참고 (2026-12-07). 카드 표시도 같은 구간 이름 */
   const GB={cb:[200,600,900,1300,1800], ba:[0,80,130,250,400], ccc:[400,900,1300,2000,4500], bb:[100,250,400,700,1400]};
   const zb=(v,B)=>{ const z=ecoZone(v,B); return {t:ECO_GZ[z][0], c:ECO_GZ[z][1]}; };
-  $('#ecoNowCr').innerHTML=card('CCC−BB 등급차','#ff6b81',bp(now.cb),bp(now.cb-m3.cb),zb(bp(now.cb),GB.cb),'전주 '+ecoChg(bp(now.cb-w1.cb),0,'bp'))
+  ($('#ecoNowCr')||{}).innerHTML=card('CCC−BB 등급차','#ff6b81',bp(now.cb),bp(now.cb-m3.cb),zb(bp(now.cb),GB.cb),'전주 '+ecoChg(bp(now.cb-w1.cb),0,'bp'))
     +card('BBB−AA 등급차','#5aa9ff',bp(now.ba),bp(now.ba-m3.ba),zb(bp(now.ba),GB.ba),'전주 '+ecoChg(bp(now.ba-w1.ba),0,'bp'))
     +card('CCC 스프레드','#ef5350',bp(now.ccc),bp(now.ccc-m3.ccc),zb(bp(now.ccc),GB.ccc))
     +card('BB 스프레드','#f2c800',bp(now.bb),bp(now.bb-m3.bb),zb(bp(now.bb),GB.bb));
-  { const g=(nm,col,v,B,ds,sub)=>ecoGauge({nm, col, ds, v, B, txt:v.toLocaleString('en-US')+'bp', sub});
-    $('#ecoGgCr').innerHTML=g('CCC−BB','#ff6b81',bp(now.cb),GB.cb,'정크 안 가장 약한 기업의 추가 금리','2015·2020년 약 1,000 · 2008년 약 1,600')
-      +g('BBB−AA','#5aa9ff',bp(now.ba),GB.ba,'투자등급 안 등급차 — 오르면 우량 기업까지 번짐','2015·2020년 약 200 · 2008년 약 350')
-      +g('CCC','#ef5350',bp(now.ccc),GB.ccc,'가장 약한 정크 회사채의 추가 금리')
-      +g('BB','#f2c800',bp(now.bb),GB.bb,'정크 상위 회사채의 추가 금리'); }
+  /* 카드와 기둥을 한 칸으로 (2026-12-07) — 제목 → 설명 → 구간 → 값 → 전주 → 3개월 → 기둥 → 지금 구간 - 과거 참고 */
+  { const g=(nm,col,v,B,ds,w,m,sub)=>{ const z=ecoZone(v,B);
+      const head=`<span class="gz2" style="color:${ECO_GZ[z][1]}">${ECO_GZ[z][0]}</span>`
+        +`<div class="gv" style="color:${col}">${v.toLocaleString('en-US')}<small>bp</small></div>`
+        +`<div class="gl">전주 ${ecoChg(w,0,'bp')}</div><div class="gl">3개월 ${ecoChg(m,0,'bp')}</div>`;
+      return ecoGauge({nm, col, ds, v, B, txt:v.toLocaleString('en-US')+'bp', sub, head}); };
+    $('#ecoGgCr').innerHTML=g('CCC−BB 등급차','#ff6b81',bp(now.cb),GB.cb,'정크 안 가장 약한 기업의 추가 금리',bp(now.cb-w1.cb),bp(now.cb-m3.cb),'2015·2020년 약 1,000<br>2008년 약 1,600')
+      +g('BBB−AA 등급차','#5aa9ff',bp(now.ba),GB.ba,'투자등급 안 등급차 — 오르면 우량 기업까지 번짐',bp(now.ba-w1.ba),bp(now.ba-m3.ba),'2015·2020년 약 200<br>2008년 약 350')
+      +g('CCC 스프레드','#ef5350',bp(now.ccc),GB.ccc,'가장 약한 정크 회사채의 추가 금리',bp(now.ccc-w1.ccc),bp(now.ccc-m3.ccc))
+      +g('BB 스프레드','#f2c800',bp(now.bb),GB.bb,'정크 상위 회사채의 추가 금리',bp(now.bb-w1.bb),bp(now.bb-m3.bb)); }
   /* 신용 신호등 — 앱이 숫자로 자동 판단 (3개월 = 13주 전과 비교) */
   const CB=bp(now.cb), dCB=bp(now.cb-m3.cb), BB=bp(now.bb), dBB=bp(now.bb-m3.bb), BA=bp(now.ba), dBA=bp(now.ba-m3.ba);
   const s2=(dBB>=75 || BB>=300), s3=s2 && (dBA>=25 || BA>=100), s1=(dCB>=150 || CB>=900);
@@ -10655,11 +10668,10 @@ function ecoCrRender(){
     [2,'#ef8a50','번지는 중','BB 까지 벌어집니다 — 위험이 번지는 초기 단계입니다. 비중 축소를 검토합니다.'],
     [3,'#ef5350','경기 경고','BBB−AA 도 오릅니다 — 우량 기업까지 번져 경기 침체 쪽 신호입니다. 방어 태세를 갖춥니다.']];
   const cur=rows[st];
-  $('#ecoCrSig').innerHTML=`<div class="tl">신용 신호등 — 지금 <span style="color:${cur[1]}">${cur[2]}</span> 단계</div>`
-    +`CCC−BB ${CB.toLocaleString('en-US')}bp(3개월 ${dCB>=0?'+':''}${dCB}) · BB ${BB}bp(${dBB>=0?'+':''}${dBB}) · BBB−AA ${BA}bp(${dBA>=0?'+':''}${dBA})`
-    +((st<2 && dBB>=40)?`<br><b>BB 도 3개월 ${dBB}bp 올랐습니다</b> — 위험이 BB 쪽으로 번지는지 지켜볼 때입니다.`:'')
-    +`<div class="ecr-st">`+rows.map(r=>`<span class="d${r[0]===st?'':' off'}" style="color:${r[1]}">${r[0]===st?'● ':'○ '}${r[2]}</span><span class="${r[0]===st?'':'off'}">${r[3]}</span>`).join('')+`</div>`
-    +`<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 아래 숫자로 자동 판단 · 약한 고리: CCC−BB 3개월 +150bp 이상 또는 900bp 이상 · 번지는 중: BB 3개월 +75bp 이상 또는 300bp 이상 · 경기 경고: 거기에 BBB−AA 3개월 +25bp 이상 또는 100bp 이상</div>`;
+  /* 간단 형식 (2026-12-07): 제목줄 · BB 경고 한 줄(해당될 때) · 지금 단계 설명 한 줄 */
+  $('#ecoCrSig').innerHTML=`<div class="tl">신용 신호등 - 지금 <span style="color:${cur[1]}">${cur[2]}</span> 단계</div>`
+    +((st<2 && dBB>=40)?`<div>BB 도 3개월 동안 <b style="color:var(--up)">${dBB}bp</b> 올랐습니다.</div>`:'')
+    +`<div><b style="color:${cur[1]}">${cur[2]} 단계</b> - ${cur[3]}</div>`;
   /* 등급차 + 주가 — 선마다 자기 최고·최저 */
   const inR=P=>P.filter(p=>p[0]>=CPI_T0);
   const S=[{k:'cr_cb', nm:'CCC−BB', col:'#ff6b81', raw:1, dec:0, u:'bp', pts:ecoSpread(inR(R.map(r=>[r.t, bp(r.cb), r.d.replace(/-/g,'.')])))},
@@ -10685,7 +10697,11 @@ function ecoCrRender(){
   const ggS=(g,id)=>{ const el=$('#'+id); if(!el) return; el.innerHTML=ECO_CRS.filter(d=>d.g===g).map(d=>{ const P=ECO_CRL.pts&&ECO_CRL.pts[d.k];
       if(!P||!P.length) return ecoGauge({nm:d.nm, col:d.col, ds:d.ds, v:null, B:d.B, fmt:x=>'−'+x+'%', empty:emp});
       const e=P[P.length-1], hi=Math.max(...P.filter(p=>p[0]>e[0]-364*86400000).map(p=>p[1])), dd=Math.max(0,(1-e[1]/hi)*100);
-      return ecoGauge({nm:d.nm, col:d.col, ds:d.ds, v:dd, B:d.B, fmt:x=>'−'+x+'%', txt:(dd<0.05?'0':'−'+dd.toFixed(1))+'%', sub:'1년 최고가 대비'}); }).join(''); };
+      /* 카드 형식 (2026-12-07): 이름+구간 → 설명 → 1년 최고가 대비 → 3개월·1년 등락률 → 기둥 → 지금 구간 - 1년 최고가 대비 */
+      const ago=dy=>{ let a=P[0]; for(const p of P){ if(p[0]<=e[0]-dy*86400000) a=p; else break; } return a; };
+      const r3=(e[1]/ago(91)[1]-1)*100, r12=(e[1]/ago(364)[1]-1)*100, z=ecoZone(dd,d.B), ddt=(dd<0.05?'0':'−'+dd.toFixed(1))+'%';
+      const head=`<div class="gv" style="color:${d.col}">${ddt}</div><div class="gl">3개월 등락률 ${ecoChg(r3,1,'%')}</div><div class="gl">1년 등락률 ${ecoChg(r12,1,'%')}</div>`;
+      return ecoGauge({nm:`${d.nm}<span class="gz2" style="color:${ECO_GZ[z][1]}">${ECO_GZ[z][0]}</span>`, col:d.col, ds:d.ds, v:dd, B:d.B, fmt:x=>'−'+x+'%', txt:ddt, sub:'1년 최고가 대비', head}); }).join(''); };
   ggS('bd','ecoGgBd'); ggS('pc','ecoGgPc');
   ecoRelDraw('ecoChPc', SP, emp); legG('ecoLegPc', SP);
   /* 은행 대출 기준 SLOOS — 대형·중견(막대) · 소기업(점선) */
@@ -20455,7 +20471,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.07.-v5';
+const KG_APP_VER = '12.07.-v8';
 const KG_APP_BUILD = KG_APP_VER + ' 미국(반) 12월 5일 자료';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
