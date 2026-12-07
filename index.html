@@ -418,6 +418,7 @@
   #ecoRate .eco-rd{margin:10px 0 4px}
   #ecoRate .eco-rd h3{font-size:15px}
   #ecoRate .i2-now{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #ecoFx .i2-now{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}   /* 환율 카드 3칸 (2026-12-07) */
   #ecoRate .i2-now .it{border-width:2px;min-width:0}
   .eco-gc{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;padding:0 0 10px}
   .eco-gc .gc{border:2px solid #6b7385;border-radius:8px;padding:6px 8px 7px;background:var(--panel2);min-width:0}
@@ -437,6 +438,7 @@
   .eco-gc .gl b{white-space:nowrap}
   .eco-gc .gm b .sh{display:none}
   @media(max-width:480px){ .eco-gc.nar .gm b .lf{display:none} .eco-gc.nar .gm b .sh{display:inline} .eco-gc.nar .gm b{right:calc(100% + 4px);font-size:11px;padding:0 2px;letter-spacing:-.4px} .eco-gc.nar .gc{padding-left:2px;padding-right:3px} .eco-gc.nar .gm::before{border-left-width:4px} }
+  .eco-cm .tl{margin-bottom:2px} .eco-cm div+div{margin-top:2px}   /* 항목별 짧은 코멘트 (2026-12-07) */
   .eco-gc .ge{font-size:11.5px;color:#8b92a6;line-height:1.4}
   @media(max-width:700px){
     #ecoRate .i2-now .it{padding:5px 5px}
@@ -3149,6 +3151,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowR"></div>
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmR" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
     <ul>
@@ -3169,58 +3172,65 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>CCC−BB 등급차</b> - 정크 중 가장 약한 CCC 와 정크 상위 BB 의 차이입니다. 약한 기업만 아플 때 먼저 벌어지고, 1,000bp 근처면 2015·2020 위기 때 수준입니다(2008년 약 1,600bp).</li>
      <li><b>BBB−AA 등급차</b> - 투자등급 안의 차이입니다. 이것까지 오르면 위험이 우량 기업 쪽으로 번진다는 뜻이라 경기 침체 신호로 격이 올라갑니다. 2015·2020년 약 200bp, 2008년 약 350bp 였습니다.</li>
      <li><b>CCC·BB 스프레드</b> - CCC 는 가장 약한 정크 회사채, BB 는 정크 상위 회사채의 추가 금리입니다.</li>
-     <li><b>기둥</b> - 아래부터 평온·경계·위기·극한위기 4구간이고, 화살표 숫자가 지금 값입니다. 구간은 과거 위기(2008·2015~16·2020) 때 수준을 참고해 앱이 정한 대략의 기준입니다. 카드 테두리 색 = 지금 구간.</li>
      <li><b>신용 신호등</b> - CCC 만 벌어짐 → BB 까지 벌어짐 → BBB−AA 도 오름 순서로 위험이 번지는지 봅니다. 시기를 맞히는 신호가 아니라 위험을 걸러 내는 필터로 씁니다.</li>
-     <li><b>주가와 함께 보기</b> - 그래프의 실선은 등급차, 점선은 S&amp;P500·나스닥이며 선마다 자기 최고 = 위, 최저 = 아래로 폈습니다(최근 3년, 주별). 스프레드가 오르는데 주가가 같이 꺾이면 신용 경색이 주식으로 옮겨 온 것, 스프레드만 오르고 주가가 버티면 아직 일부 기업 문제입니다.</li>
+     <li><b>주가와 함께 보기</b> - 스프레드가 오르는데 주가가 같이 꺾이면 신용 경색이 주식으로 옮겨 온 것, 스프레드만 오르고 주가가 버티면 아직 일부 기업 문제임.</li>
     </ul>
    </div>
    <div class="eco-sec">사각지대 — 사모신용 · 레버리지론<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="eco-gc" id="ecoGgBd" style="--n:3"></div>
-   <div class="ixa-card"><div id="ecoChBd"></div></div>
+   <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0">1년 최고가 대비 하락률 · <b style="color:#c5cad8">왼쪽 눈금</b> = BKLN·SRLN(움직임 2배 확대) · <b style="color:#ef5350">오른쪽 눈금</b> = BIZD·S&amp;P500</div><div id="ecoChBd"></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmBd" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
     <ul>
-     <li><b>사각지대</b> - 지난 10년 동안 약한 기업의 대출이 공개 채권시장에서 사모신용·레버리지론으로 옮겨가, 위 스프레드만으로는 전체 위험이 다 보이지 않습니다. 채권 지수에 잡히지 않는 이 대출을 상장 ETF 로 간접으로 봅니다.</li>
-     <li><b>BDC (BIZD)</b> - 사모신용 대출을 들고 있는 상장 회사(BDC) 묶음입니다. S&amp;P500 보다 크게 빠지면 시장이 사모신용 부실을 의심한다는 뜻입니다.</li>
-     <li><b>BKLN</b> - 레버리지론(신용이 낮은 기업에 은행이 주선한 변동금리 대출) 묶음 ETF 입니다. 지수를 그대로 따라 담습니다.</li>
-     <li><b>SRLN</b> - 같은 레버리지론 묶음 ETF 인데, 블랙스톤이 대출을 골라 담는 방식입니다. BKLN 과 함께 빠지면 대출 시장 전체, SRLN 만 덜 빠지면 고른 대출은 버틴다는 뜻입니다.</li>
-     <li><b>레버리지론 ETF 읽는 법</b> - 평소엔 거의 움직이지 않아 몇 % 만 빠져도 대출 쪽 부실 신호입니다.</li>
-     <li><b>카드 숫자</b> - 주가 자체가 아니라 주가가 1년 최고가에서 몇 % 내려와 있는지입니다. 아래 3개월·1년은 주가 등락률입니다.</li>
-     <li><b>그래프</b> - 기간 처음 = 100 으로 맞춘 주별 주가입니다. 회색 점선 = S&amp;P500(비교).</li>
+     <li><b>사각지대</b> - 지난 10년 동안 약한 기업의 대출이 공개 채권시장에서 사모신용·레버리지론으로 옮겨가, 위 스프레드만으로는 전체 위험이 다 보이지 않습니다. 채권 지수에 잡히지 않는 이 대출을 상장 ETF 로 간접적으로 봅니다.</li>
+     <li><b>BDC (BIZD)</b> - 사모신용 대출을 들고 있는 상장 회사(BDC) 묶음입니다. S&amp;P500 보다 크게 빠지면 시장이 사모신용 부실을 의심.</li>
+     <li><b>BKLN</b> - 레버리지론(신용이 낮은 기업에 은행이 주선한 변동금리 대출) 묶음 ETF. 지수를 그대로 따라 담습니다.</li>
+     <li><b>SRLN</b> - 같은 레버리지론 묶음 ETF 인데, 블랙스톤이 대출을 골라 담는 방식. BKLN 과 함께 빠지면 대출 시장 전체, SRLN 만 덜 빠지면 고른 대출은 버틴다는 뜻.</li>
+     <li><b>레버리지 ETF 부실 신호 기준 −4%인 이유</b> - 레버리지론 ETF는 평소 가격이 거의 움직이지 않습니다. 대출 원금 근처에서 거래되고, 수익 대부분이 이자.<br>1년 고점에서 4% 넘게 빠진 경우: 대출 시장에 스트레스가 있던 때.<br>2015~16년 에너지 부실, 2018년 말, 2020년 코로나, 2022년입니다.</li>
     </ul>
    </div>
    <div class="eco-sec">사모신용 운용사 주가<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="eco-gc nar" id="ecoGgPc" style="--n:5"></div>
    <div class="ixa-card"><div id="ecoChPc"></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
     <ul>
      <li><b>사모신용 운용사</b> - 사모신용 돈을 굴리는 회사들로, 이 업계 건전성의 체감 지표입니다. 함께 S&amp;P500 보다 약하면 경고입니다.</li>
      <li><b>OWL</b> Blue Owl(사모신용 대출) · <b>ARES</b> Ares(사모신용 대형) · <b>APO</b> Apollo(사모신용·보험) · <b>BX</b> Blackstone(세계 최대 대체투자) · <b>KKR</b> KKR(사모펀드·사모신용)</li>
-     <li><b>그래프</b> - 기간 처음 = 100 으로 맞춘 주별 주가입니다. 회색 점선 = S&amp;P500(비교).</li>
+     <li><b>그래프</b> - 주마다 그때의 1년 최고가 대비 하락률입니다(0 = 1년 최고가). 그래프 끝 값 = 카드 큰 숫자. 회색 점선 = S&amp;P500(비교).</li>
     </ul>
    </div>
    <div class="eco-sec">은행 대출 기준 (SLOOS)<small>기준을 조인 은행 % − 푼 은행 % · 기업대출 · 분기</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="eco-gc" id="ecoGgSl" style="--n:2"></div>
    <div class="ixa-card"><div id="ecoLegSl" class="cpi-leg"></div><div id="ecoChSl"></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmSl" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
     <ul>
-     <li><b>은행 대출 기준 (SLOOS)</b> - 연준이 분기마다 은행에 묻는 조사입니다. 플러스가 커지면 돈줄을 조이는 것이고, 2022~23년에는 50% 근처까지 올랐습니다(2023년 3분기 대형·중견 약 51%, 최근 고점).</li>
-     <li><b>그래프</b> - 막대 = 대형·중견기업(빨강 = 조이는 은행이 더 많음, 초록 = 푸는 쪽), 점선 = 소기업.</li>
+     <li><b>방법</b> - 연준이 분기마다 미국 은행들에게 묻는 설문 결과입니다.</li>
+     <li><b>계산</b> - 대출 기준 강화 은행 % − 대출 기준 완화 은행 %</li>
+     <li><b>상승</b> - 대출 기준 강화로 은행이 기업에 돈 빌려주기를 까다롭게 한다는 뜻입니다. 기업 투자·고용이 줄기 쉬워 경기·주가에 나쁜 신호입니다.</li>
+     <li><b>하락</b> - 대출 기준 완화로 돈이 잘 돌아 경기에 좋은 신호입니다.</li>
     </ul>
    </div>
    <div class="pmi-src" id="ecoSrcRt"></div>
   </div><!-- /ecoRate -->
   <!-- 경제 › 환율 (2026-12-07, 금리/환율에서 나눔) -->
   <div id="ecoFx" class="trd-pane" style="display:none">
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>달러-원, 달러-엔 환율</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegX" class="cpi-leg"></div><div id="ecoChX"></div></div>
+   <div class="eco-sec" style="margin-top:4px;border-top:0;padding-top:2px">환율<small>1달러 = 원 · 엔 · 100엔 = 원 · 주별</small></div>
+   <div class="i2-now" id="ecoNowX"></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>달러-원, 달러-엔 환율</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoChX"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>원-엔 환율</b><span class="pmi-sub">100엔 = 원 · 달러-원 ÷ 달러-엔 × 100 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoChXJ"></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmX" style="margin-top:10px"></div>
    <div class="pmi-src" id="ecoSrcX"></div>
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
     <ul>
      <li><b>달러-원 환율</b> - 숫자가 오르면 원화 약세입니다. 원화가 약하면 외국인이 한국 주식을 팔기 쉽고, 수출 기업 이익에는 도움이 됩니다.</li>
      <li><b>달러-엔 환율</b> - 숫자가 오르면 엔화 약세입니다. 엔화가 약하면 일본 수출 기업과 경쟁하는 한국 자동차·조선·기계 업종에 부담이 되기 쉽습니다. 원·엔이 같이 움직이면 달러 쪽 이유, 따로 움직이면 각 나라 사정입니다.</li>
+     <li><b>원-엔 환율</b> - 100엔이 몇 원인지입니다(달러-원 ÷ 달러-엔 × 100). 오르면 엔화보다 원화가 약해진 것으로, 일본과 경쟁하는 수출 기업에는 유리합니다.</li>
     </ul>
    </div>
   </div><!-- /ecoFx -->
@@ -10191,7 +10201,8 @@ function cpiSvg(id, S, o){
      +`<text x="${L-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="12" fill="${ref?'#ffffff':'#d0d5e2'}"${ref?' font-weight="700"':''}>${+v.toFixed(2)}${o.u||''}</text>`; }
   /* 둘째 눈금 (2026-12-05) — 그래프 안 오른쪽에, 왼쪽 눈금 칸과 같은 자리 */
   if(o.ax2){ const n=Math.round((hi-lo)/o.step); for(let k=0;k<=n;k++){ const v2=o.ax2.lo+k*(o.ax2.hi-o.ax2.lo)/n, y=Y(lo+k*o.step);
-      s+=`<text x="${W-R-4}" y="${(y-3).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="${o.ax2.col}" paint-order="stroke" stroke="#13161f" stroke-width="3">${+v2.toFixed(1)}${o.ax2.u||''}</text>`; } }
+      s+=o.ax2out ? `<text x="${W-R+8}" y="${(y+4).toFixed(1)}" text-anchor="start" font-size="12" fill="${o.ax2.col}">${+v2.toFixed(1)}${o.ax2.u||''}</text>`   /* 오른쪽 바깥 눈금 (2026-12-07) */
+        : `<text x="${W-R-4}" y="${(y-3).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="${o.ax2.col}" paint-order="stroke" stroke="#13161f" stroke-width="3">${+v2.toFixed(1)}${o.ax2.u||''}</text>`; } }
   /* 분기마다 세로선 — 1월은 진하게 (기간이 3년 반을 넘으면 반년마다) */
   const stM=(T1-T0)/(30.4*86400000)>42?6:((T1-T0)/(30.4*86400000)<15?1:3);   /* 1년 남짓이면 매달 */
   const d0=new Date(T0); let m=new Date(Date.UTC(d0.getUTCFullYear(), Math.ceil(d0.getUTCMonth()/stM)*stM, 1));
@@ -10215,9 +10226,14 @@ function cpiSvg(id, S, o){
     if(e){ s+=`<circle cx="${cpiX(e[0]).toFixed(1)}" cy="${Y(e[1]).toFixed(1)}" r="3.3" fill="${se.col}"/>`; ends.push({se, x:cpiX(e[0]), y:Y(e[1]), v:se.raw?e[3]:e[1]}); }
   });
   /* 끝 값 — 오른쪽 바깥에 선 색 바탕 글자 (겹치면 위아래로 민다) */
-  ends.sort((a,b)=>a.y-b.y); let prev=-1e9;
-  ends.forEach(o2=>{ o2.ty=Math.max(o2.y, prev+19); prev=o2.ty; });
-  ends.forEach(o2=>{ const tx=o2.se.raw?o2.v.toLocaleString('en-US',{minimumFractionDigits:o2.se.dec,maximumFractionDigits:o2.se.dec}):o2.v.toFixed(o2.se.dec), w=tx.length*7.4+8, bx=W-R+6; 
+  ends.sort((a,b)=>a.y-b.y); let prev=-1e9, prevL=-1e9;
+  ends.forEach(o2=>{ if(o2.se.side==='L'){ o2.ty=Math.max(o2.y, prevL+19); prevL=o2.ty; } else { o2.ty=Math.max(o2.y, prev+19); prev=o2.ty; } });
+  /* side:'L' — 왼쪽 눈금에 속한 선은 끝 값을 왼쪽 눈금 자리에 표시 (2026-12-07) */
+  ends.filter(o2=>o2.se.side==='L').forEach(o2=>{ const tx=o2.v.toFixed(o2.se.dec), w=tx.length*7.4+8, bx=L-w-3;
+    s+=`<rect x="${bx.toFixed(1)}" y="${(o2.ty-9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="3" fill="${o2.se.col}"/>`
+     +`<path d="M${L-3},${(o2.ty-5).toFixed(1)} L${L+3},${o2.ty.toFixed(1)} L${L-3},${(o2.ty+5).toFixed(1)}Z" fill="${o2.se.col}"/>`
+     +`<text x="${(bx+w/2).toFixed(1)}" y="${(o2.ty+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0d1017">${tx}</text>`; });
+  ends.filter(o2=>o2.se.side!=='L').forEach(o2=>{ const tx=o2.se.raw?o2.v.toLocaleString('en-US',{minimumFractionDigits:o2.se.dec,maximumFractionDigits:o2.se.dec}):o2.v.toFixed(o2.se.dec), w=tx.length*7.4+8, bx=W-R+6; 
     s+=`<line x1="${o2.x.toFixed(1)}" x2="${bx}" y1="${o2.y.toFixed(1)}" y2="${o2.ty.toFixed(1)}" stroke="${o2.se.col}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>`
      +`<rect x="${bx}" y="${(o2.ty-9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="3" fill="${o2.se.col}"/>`
      +`<text x="${(bx+w/2).toFixed(1)}" y="${(o2.ty+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0d1017">${tx}</text>`; });
@@ -10631,9 +10647,19 @@ function ecoRender(){
       ; }
   if($('#ecoChX')){
     cpiSvg('ecoChX', S.X, {lo:0, hi:100, step:20, u:'', noAxis:1, empty:S.X.length?'':(ECO_FX.err||'환율 불러오는 중…')});
-    $('#ecoLegX').innerHTML=S.X.map(se=>{ const j=cpiLast(se.pts), e=se.pts[j], m1=cpiAgo(se.pts,j,30), y1=cpiAgo(se.pts,j,364), f=v=>v.toLocaleString('en-US',{minimumFractionDigits:se.dec,maximumFractionDigits:se.dec});
-      return ecoLegItem(se, f(e[3])+se.u, '1개월 전 대비 '+cpiSg(e[3]-m1[3],se.dec)+se.u+' · 1년 전 대비 '+cpiSg(e[3]-y1[3],se.dec)+se.u); }).join('')
-      +(S.X.length?`<span class="it"><span class="c">${S.X[0].pts[cpiLast(S.X[0].pts)][2]} 주 · 세로 눈금 없음 — 마우스를 올리면 날짜와 환율</span></span>`:''); }
+    /* 환율 카드 3칸 + 원-엔 그래프 (2026-12-07) — 그래프 아래 범례 글은 카드와 겹쳐서 뺌 */
+    const X=ECO_FX.pts, J=[];
+    if(X&&X.krw&&X.jpy){ const m=new Map(X.jpy.map(p=>[p[2],p[1]])); X.krw.forEach(p=>{ const y=m.get(p[2]); if(y) J.push([p[0], p[1]/y*100, p[2]]); }); }
+    const card=(nm,col,A,dec,unit,who)=>{ if(!A||!A.length) return ecoCard({nm, col, val:'-', unit:'', sub:ECO_FX.err||'불러오는 중…'});
+      const j=A.length-1, e=A[j], b=x=>cpiAgo(A,j,x)[1], r3=(e[1]/b(91)-1)*100, f=v=>v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+      const bd=r3>=1?{t:who+' 약세',c:'var(--up)'}:(r3<=-1?{t:who+' 강세',c:'var(--dn)'}:{t:'보합',c:'#c5cad8'});
+      return ecoCard({nm, col, badge:bd, val:f(e[1]), unit, sub:'1개월 '+cpiSg(e[1]-b(30),dec)+' · 3개월 '+cpiSg(r3,1)+'% · 1년 '+cpiSg(e[1]-b(364),dec)}); };
+    if($('#ecoNowX')) $('#ecoNowX').innerHTML=card('달러-원','#b48cff',X&&X.krw,0,'원','원화')+card('달러-엔','#5aa9ff',X&&X.jpy,2,'엔','엔화')+card('원-엔 (100엔)','#4fc3a1',J,1,'원','원화');
+    if($('#ecoChXJ')){ const SJ=J.length?[{k:'krjp', nm:'원-엔(100엔)', col:'#4fc3a1', dec:1, u:'원', pts:J.filter(p=>p[0]>=CPI_T0)}]:[];
+      if(SJ.length){ const V=SJ[0].pts.map(p=>p[1]), mn=Math.min(...V), mx=Math.max(...V), st=(mx-mn)>120?50:((mx-mn)>50?20:10);
+        cpiSvg('ecoChXJ', SJ, {lo:Math.floor((mn-st*0.3)/st)*st, hi:Math.ceil((mx+st*0.3)/st)*st, step:st, u:'', leg:true}); }
+      else cpiSvg('ecoChXJ', [], {lo:800, hi:1000, step:50, u:'', empty:ECO_FX.err||'환율 불러오는 중…'}); }
+  }
   /* 주가지수 — 화면마다 자기 그래프 구간에 맞춘다 (2026-12-05) */
   cpiStkDraw('jobStk', CPI_T0); cpiStkDraw('rateStk', CPI_T0);
   if($('#pmiStk')){ const m0=PMI_DATA.months[0]; cpiStkDraw('pmiStk', Math.max(CPI_T0, Date.UTC(+('20'+m0.slice(0,2)), +m0.slice(3,5)-1, 1))); }
@@ -10720,6 +10746,14 @@ async function ecoCrLoad(){
 function ecoSpread(P){ const v=P.map(p=>p[1]), mn=Math.min(...v), mx=Math.max(...v); return P.map(p=>[p[0], 10+80*(p[1]-mn)/((mx-mn)||1), p[2], p[1]]); }
 /* 시작 = 100 선 (주가지수 그래프와 같은 방식) */
 function ecoRel(P){ const a=P.filter(p=>p[0]>=CPI_T0); if(!a.length) return []; const b=a[0][1]; return a.map(p=>[p[0], p[1]/b*100, p[2], p[1]]); }
+/* 1년(52주) 최고가 대비 하락률 흐름 (2026-12-07) — 그래프 끝 값 = 카드 큰 숫자. 0 = 그 시점의 1년 최고가 */
+function ecoDD(P){ const out=[]; P.forEach((p,i)=>{ if(p[0]<CPI_T0) return; let hi=p[1]; for(let k=i;k>=0 && P[k][0]>p[0]-364*86400000;k--) if(P[k][1]>hi) hi=P[k][1];
+    out.push([p[0], (p[1]/hi-1)*100, p[2], p[1]]); }); return out; }
+function ecoDDDraw(id, S, emp){
+  let lo=-30, st=10;
+  if(S.length){ const mn=Math.min(...S.flatMap(se=>se.pts.map(p=>p[1]))); st=mn>-12?2:(mn>-30?5:(mn>-60?10:20)); lo=Math.floor((mn-st*0.3)/st)*st; }
+  cpiSvg(id, S, {lo, hi:0, step:st, ref:0, u:'%', leg:true, empty:S.length?'':emp});
+}
 function ecoRelDraw(id, S, emp){
   let lo=50, hi=150, st=25;
   if(S.length){ const V=S.flatMap(se=>se.pts.map(p=>p[1])), mn=Math.min(...V), mx=Math.max(...V), sp=mx-mn;
@@ -10766,11 +10800,12 @@ function ecoCrRender(){
   const inR=P=>P.filter(p=>p[0]>=CPI_T0);
   const S=[{k:'cr_cb', nm:'CCC−BB', col:'#ff6b81', raw:1, dec:0, u:'bp', pts:ecoSpread(inR(R.map(r=>[r.t, bp(r.cb), r.d.replace(/-/g,'.')])))},
            {k:'cr_ba', nm:'BBB−AA', col:'#5aa9ff', raw:1, dec:0, u:'bp', pts:ecoSpread(inR(R.map(r=>[r.t, bp(r.ba), r.d.replace(/-/g,'.')])))}];
-  if(CPI_ST.idx) [['sp','S&P500','#ef8a50'],['nq','나스닥','#3fb950']].forEach(([k,nm,col])=>{ const a=inR((CPI_ST.idx[k]||[]).map(p=>[p[0], p[3], p[2]])); if(a.length) S.push({k:'cr_'+k, nm, col, dash:1, raw:1, dec:0, u:'', pts:ecoSpread(a)}); });
+  if(CPI_ST.idx) [['sp','S&P500','#d0d4dc'],['nq','나스닥','#7c8394']].forEach(([k,nm,col])=>{ const a=inR((CPI_ST.idx[k]||[]).map(p=>[p[0], p[3], p[2]])); if(a.length) S.push({k:'cr_'+k, nm, col, dash:1, raw:1, dec:0, u:'', pts:ecoSpread(a)}); });
   cpiSvg('ecoChCr', S, {lo:0, hi:100, step:20, u:'', noAxis:1, leg:true, h:Math.round(CPI_H*1.3)});
   /* 사각지대 — BDC·레버리지론 ETF, 사모신용 운용사 (시작 = 100), S&P500 비교선 */
-  const spRef=()=>{ if(!CPI_ST.idx || !CPI_ST.idx.sp) return null; const a=ecoRel(CPI_ST.idx.sp.map(p=>[p[0], p[3], p[2]])); return a.length?{k:'ref_sp', nm:'S&P500', col:'#c5cad8', dash:1, dec:0, u:'', pts:a}:null; };
-  const grp=g=>{ const out=[]; if(ECO_CRL.pts) ECO_CRS.filter(d=>d.g===g && ECO_CRL.pts[d.k]).forEach(d=>{ const a=ecoRel(ECO_CRL.pts[d.k]); if(a.length) out.push({k:'cs_'+d.k, nm:d.nm, col:d.col, dec:2, u:'', pts:a}); });
+  /* 그래프도 카드와 같은 1년 최고가 대비 하락률로 (2026-12-07) */
+  const spRef=()=>{ if(!CPI_ST.idx || !CPI_ST.idx.sp) return null; const a=ecoDD(CPI_ST.idx.sp.map(p=>[p[0], p[3], p[2]])); return a.length?{k:'ref_sp', nm:'S&P500', col:'#c5cad8', dash:1, dec:1, u:'%', pts:a}:null; };
+  const grp=g=>{ const out=[]; if(ECO_CRL.pts) ECO_CRS.filter(d=>d.g===g && ECO_CRL.pts[d.k]).forEach(d=>{ const a=ecoDD(ECO_CRL.pts[d.k]); if(a.length) out.push({k:'cs_'+d.k, nm:d.nm, col:d.col, dec:1, u:'%', pts:a}); });
     const r=spRef(); if(out.length && r) out.push(r); return out; };
   const dsOf=k=>{ const d=ECO_CRS.find(x=>'cs_'+x.k===k); return d?d.ds:''; };
   const legG=(id,S2)=>{ const el=$('#'+id); if(!el) return; el.innerHTML=S2.map(se=>{ if(dsOf(se.k)) se=Object.assign({}, se, {nm:se.nm+` <span style="color:#aab0bf;font-weight:500;font-size:12px">${dsOf(se.k)}</span>`}); const j=cpiLast(se.pts); if(j<0) return ''; const e=se.pts[j], a=cpiAgo(se.pts,j,91), y=cpiAgo(se.pts,j,364);
@@ -10778,7 +10813,14 @@ function ecoCrRender(){
       +(S2.length?`<span class="it"><span class="c">값 = 기간 처음 대비 · 회색 점선 = S&amp;P500</span></span>`:''); };
   const emp=ECO_CRL.err||'주가 불러오는 중…';
   const SB=grp('bd'), SP=grp('pc');
-  ecoRelDraw('ecoChBd', SB, emp);
+  /* BDC 그래프 — 레버리지론(BKLN·SRLN)은 왼쪽 눈금, BIZD·S&P500 은 오른쪽 눈금. 왼쪽 눈금 폭을 오른쪽의 절반으로 해 대출 ETF 움직임을 2배로 크게 (2026-12-07) */
+  if(SB.length){ const isL=se=>se.k==='cs_BKLN'||se.k==='cs_SRLN', mnOf=A=>A.length?Math.min(...A.flatMap(se=>se.pts.map(p=>p[1]))):0;
+    const mR=Math.min(mnOf(SB.filter(se=>!isL(se))), 2*mnOf(SB.filter(isL)));
+    const st2=mR>-12?2:(mR>-30?5:(mR>-60?10:20)), lo2=Math.floor((mR-st2*0.3)/st2)*st2;
+    const S2=SB.map(se=>isL(se)?Object.assign({}, se, {side:'L', pts:se.pts.map(p=>[p[0], p[1], p[2], p[1]])})
+                               :Object.assign({}, se, {raw:1, pts:se.pts.map(p=>[p[0], p[1]/2, p[2], p[1]])}));
+    cpiSvg('ecoChBd', S2, {lo:lo2/2, hi:0, step:st2/2, ref:0, u:'%', leg:true, ax2out:1, ax2:{lo:lo2, hi:0, col:'#ef5350', u:'%'}}); }
+  else ecoDDDraw('ecoChBd', SB, emp);
   /* 사각지대 기둥 — 1년(52주) 최고가 대비 하락률 */
   const ggS=(g,id)=>{ const el=$('#'+id); if(!el) return; el.innerHTML=ECO_CRS.filter(d=>d.g===g).map(d=>{ const P=ECO_CRL.pts&&ECO_CRL.pts[d.k];
       if(!P||!P.length) return ecoGc({nm:d.nm, col:d.col, ds:d.ds, v:null, B:d.B, empty:emp});
@@ -10788,7 +10830,7 @@ function ecoCrRender(){
       const r3=(e[1]/ago(91)[1]-1)*100, r12=(e[1]/ago(364)[1]-1)*100, ddt=(dd<0.05?'0':'−'+dd.toFixed(1))+'%';
       return ecoGc({nm:d.nm, col:d.col, ds:d.ds, v:dd, B:d.B, fmt:x=>'−'+x+'%', lbl:ddt, sh:(dd<0.5?'0':'−'+Math.round(dd))+'%', rows:[['3개월',ecoChg(r3,1,'%')],['1년',ecoChg(r12,1,'%')]]}); }).join(''); };
   ggS('bd','ecoGgBd'); ggS('pc','ecoGgPc');
-  ecoRelDraw('ecoChPc', SP, emp);
+  ecoDDDraw('ecoChPc', SP, emp);
   /* 은행 대출 기준 SLOOS — 대형·중견(막대) · 소기업(점선) */
   const qt=m=>Date.UTC(+m.slice(0,4), +m.slice(5,7)-1, 15)+30*86400000;   /* 분기 가운데쯤 */
   const SL=[{k:'sl_lm', nm:'대형·중견기업', col:'#ef8a50', barCol:['#ef5350','#3fb950'], bar:0, q:1, dec:1, u:'%', pts:ECO_SL.map(r=>[qt(r[0]), r[1], ecoSlLbl(r[0])])},
@@ -10800,6 +10842,82 @@ function ecoCrRender(){
     const B=[-40,10,30,55,100], f=x=>(x>0?'+':'')+x+'%';
     $('#ecoGgSl').innerHTML=ecoGc({nm:'대형·중견기업', col:'#ef8a50', v:a[1], B, fmt:f, lbl:f(a[1]), rows:[['앞 분기',ecoChg(+(a[1]-b[1]).toFixed(1),1,'%p')]]})
       +ecoGc({nm:'소기업', col:'#f2c800', v:a[2], B, fmt:f, lbl:f(a[2]), rows:[['앞 분기',ecoChg(+(a[2]-b[2]).toFixed(1),1,'%p')]]}); }
+  try{ ecoCmRender(); }catch(e){ console.error('[eco cm]', e); }
+}
+/* 항목별 짧은 코멘트 (2026-12-07) — 그래프와 해설 사이. 앱이 숫자로 자동으로 씀: 제목 한 줄 + 두 줄 */
+function ecoCmRender(){
+  const put=(id,tl,l1,l2)=>{ const el=$('#'+id); if(el) el.innerHTML=`<div class="tl">${tl}</div><div>${l1}</div>${l2?`<div>${l2}</div>`:''}`; };
+  const sg=(x,d)=>(x>0?'+':'')+x.toFixed(d), zc=z=>`<b style="color:${ECO_GZ[z][1]}">${ECO_GZ[z][0]}</b>`;
+  const mo=d=>d.slice(0,4)+'.'+d.slice(5,7);
+  /* 금리 */
+  { const R=CPI_RT, n=R.length-1, a=R[n], t=Date.parse(a[0])-91*86400000; let m=R[0]; for(const r of R){ if(Date.parse(r[0])<=t) m=r; else break; }
+    const dir=d=>d>=0.15?'상승 중':(d<=-0.15?'하락 중':'보합'), d2=a[1]-m[1], d10=a[2]-m[2], sp=a[2]-a[1];
+    const dirs=dir(d2)===dir(d10)?`2년·10년 금리 3개월 동안 둘 다 ${dir(d2)}`:`3개월 동안 2년 금리 ${dir(d2)}, 10년 금리 ${dir(d10)}`;
+    const inv=R.slice(-52).some(r=>r[2]-r[1]<0);
+    const spT=sp<0?`<b style="color:var(--up)">역전(${sg(sp,2)}%p)</b> — 경기 침체 경고 구간`:(inv?`${sg(sp,2)}%p 로 역전이 풀린 지 1년이 안 됨 — 주의해서 볼 때`:(sp<0.5?`${sg(sp,2)}%p 로 플러스지만 좁은 편`:`${sg(sp,2)}%p 로 정상 범위`));
+    const last=(A,a0)=>{ const L=A[A.length-1], P=A.length>1?A[A.length-2][1]:a0; return `${L[1].toFixed(2)}%(${mo(L[0])} ${L[1]>P?'인상':'인하'})`; };
+    const fd=ECO_FED[ECO_FED.length-1][1], bk=ECO_BOK[ECO_BOK.length-1][1];
+    put('ecoCmR','금리',`${dirs} (2년 ${a[1].toFixed(2)}% · 10년 ${a[2].toFixed(2)}%), 장단기 금리차는 ${spT}`,
+      `기준금리 미국 ${last(ECO_FED,ECO_FED0)} · 한국 ${last(ECO_BOK,ECO_BOK0)} — 미국이 ${(fd-bk).toFixed(2)}%p ${fd>=bk?'높음':'낮음'}`); }
+  /* 사각지대 · 운용사 — 1년 최고가 대비 하락률 */
+  const P=ECO_CRL.pts;
+  const ddOf=k=>{ const a=P&&P[k]; if(!a||!a.length) return null; const e=a[a.length-1], hi=Math.max(...a.filter(p=>p[0]>e[0]-364*86400000).map(p=>p[1])), t=e[0]-91*86400000;
+    let m=a[0]; for(const p of a){ if(p[0]<=t) m=p; else break; } return {dd:Math.max(0,(1-e[1]/hi)*100), r3:(e[1]/m[1]-1)*100}; };
+  const wait=ECO_CRL.err||'주가 불러오는 중…';
+  let sp3=null; if(CPI_ST.idx&&CPI_ST.idx.sp&&CPI_ST.idx.sp.length){ const A=CPI_ST.idx.sp.map(p=>[p[0],p[3]]), j=A.length-1, b=cpiAgo(A,j,91); sp3=(A[j][1]/b[1]-1)*100; }
+  const spT=sp3==null?'S&amp;P500 불러오는 중':`S&amp;P500 ${sg(sp3,1)}%`;
+  { const D=ECO_CRS.filter(d=>d.g==='bd').map(d=>({d, x:ddOf(d.k)}));
+    if(D.some(o=>!o.x)) put('ecoCmBd','BDC · 레버리지론',wait);
+    else { const Z=D.map(o=>ecoZone(o.x.dd,o.d.B)), zb=Z[0], zl=Math.max(Z[1],Z[2]);
+      const [bz,bk,sr]=D.map(o=>o.x), pc=x=>`${sg(x,1)}%`;
+      /* 형식 (2026-12-07 수정): 1년(구간만) · 3개월(BIZD vs S&P, 차이를 숫자로) · BKLN·SRLN 동반 여부 · 판단 */
+      const l1=`<b>1년</b>(최고가 대비): `+D.map((o,i)=>`${o.d.nm}(${zc(Z[i])})`).join(' · ');
+      /* BIZD 를 S&P500 과 비교해 단계로 (2026-12-07) */
+      let lS=`<b>BIZD</b>: `;
+      if(sp3!=null){ const gp=bz.r3-sp3, g=Math.abs(gp).toFixed(1);
+        const stg=gp<=-5?'<b style="color:var(--up)">뚜렷이 약함</b> — 시장이 사모신용 부실을 의심하는 단계'
+          :(gp<=-3?'<b style="color:#ef8a50">조금 약함</b> — 사모신용 쪽을 지켜볼 단계'
+          :(gp<3?'<b style="color:#c5cad8">비슷</b> — 시장 전체 흐름을 따라가는 단계':'<b style="color:#3fb950">더 강함</b> — 사모신용 걱정이 적은 단계'));
+        lS+=`3개월 동안 S&amp;P500(${pc(sp3)})보다 ${g}%p ${gp<0?'더':'덜'} 빠져(${pc(bz.r3)}) ${stg}`; }
+      else lS+=`3개월 ${pc(bz.r3)} · ${spT}`;
+      const lT=`<b>레버리지론</b>: BKLN ${pc(bk.r3)} · SRLN ${pc(sr.r3)} → `+(bk.r3<0&&sr.r3<0?'둘 다 하락(동반 하락)'+(Math.min(bk.r3,sr.r3)<=-1?' — 대출 시장 전체가 약해지는 중':' — 다만 폭은 작음'):(bk.r3<0||sr.r3<0?`${bk.r3<0?'BKLN':'SRLN'} 만 하락`:'둘 다 보합·상승'));
+      const lV='<b>판단</b>: '+(zl>=2&&zb>=2?'<b style="color:var(--up)">부실 신호</b> — BIZD 와 레버리지론 ETF 가 함께 1년 고점보다 크게 빠졌습니다.'
+        :(zl>=2?'<b style="color:var(--up)">대출 쪽 부실 신호</b> — 평소 거의 안 움직이는 레버리지론 ETF 가 1년 고점보다 4% 넘게 빠졌습니다.'
+        :(zb>=2?'<b style="color:#ef8a50">사모신용 의심 단계</b> — BIZD 는 1년 고점보다 크게 빠졌지만, 레버리지론 ETF 는 아직 부실 기준(1년 고점 −4%)까지 빠지지 않았습니다.'
+        :(Math.max(zb,zl)===1?'<b style="color:#f2c800">경계</b> — 아직 부실 신호는 아니지만 방향을 지켜볼 때입니다.':'<b style="color:#3fb950">부실 신호 없음</b> — 모두 1년 고점 근처입니다.'))));
+      const el=$('#ecoCmBd'); if(el) el.innerHTML=`<div class="tl">BDC · 레버리지론</div><div>${l1}</div><div>${lS}</div><div>${lT}</div><div>${lV}</div>`; } }
+  { const D=ECO_CRS.filter(d=>d.g==='pc').map(d=>({d, x:ddOf(d.k)})).filter(o=>o.x);
+    if(!D.length) put('ecoCmPc','사모신용 운용사',wait);
+    else { const Z=D.map(o=>ecoZone(o.x.dd,o.d.B)), nBad=Z.filter(z=>z>=2).length;
+      /* 형식 (2026-12-07 수정): 위기 곳 수 · S&P 대비 5%p 이상 더 하락한 회사 · 판단 */
+      const bad=D.filter((o,i)=>Z[i]>=2), nm=A=>A.map(o=>`${o.d.nm}(${sg(o.x.r3,1)}%)`).join(', ');
+      const l1=`<b>위기</b>: ${nBad}곳`+(bad.length?' ('+bad.map(o=>o.d.nm).join('·')+')':'');
+      let l2='', l3='';
+      if(sp3!=null){ const wk=D.filter(o=>o.x.r3-sp3<=-5);
+        l2=`<b>S&amp;P500(${sg(sp3,1)}%) 대비</b>: `+(wk.length?`${nm(wk)} 는 5%p 이상 더 하락`:'5%p 이상 더 하락한 곳 없음');
+        l3='<b>판단</b>: '+(wk.length>=3?'사모신용 업계 걱정이 주가에 반영 중':(wk.length>=1?'일부 회사만 약함 — 업계 전체보다 그 회사 사정일 가능성':'업계만의 특별한 경고 없음')); }
+      else { l2=spT; l3='<b>판단</b>: '+(nBad>=3?'사모신용 업계 걱정이 주가에 반영 중':'S&amp;P500 자료가 오면 판단'); }
+      const el=$('#ecoCmPc'); if(el) el.innerHTML=`<div class="tl">사모신용 운용사</div><div>${l1}</div><div>${l2}</div><div>${l3}</div>`; } }
+  /* 은행 대출 기준 */
+  { const a=ECO_SL[ECO_SL.length-1], b=ECO_SL[ECO_SL.length-2], z=ecoZone(a[1],[-40,10,30,55,100]);
+    /* 형식 (2026-12-07 수정): 분기 - 상태 · 판단 */
+    const st=v=>v>=30?'대출 기준 강화 은행이 훨씬 많음':(v>=10?'대출 기준 강화 은행이 늘어나는 중':(v>=0?'대출 기준 강화 은행이 더 많지만 거의 중립':'대출 기준 완화 은행이 더 많음'));
+    const q=a[0].slice(2,4)+'년 '+(Math.floor((+a[0].slice(5,7)-1)/3)+1)+'분기';
+    put('ecoCmSl','은행 대출 기준',`<b>${q}</b> - ${st(a[1])}`,
+      `<b>판단</b>: ${zc(z)}. `+(z>=2?'은행의 대출 기준 강화(여신 축소) 신호가 뚜렷함 — 경기·주가에 부담':(z===1?'은행의 대출 기준 강화(여신 축소) 신호가 커지는 중':'은행의 대출 기준 강화(여신 축소) 신호는 약함'))); }
+  /* 환율 */
+  { const X=ECO_FX.pts;
+    if(!X||!X.krw) put('ecoCmX','환율',ECO_FX.err||'환율 불러오는 중…');
+    else { const ch=A=>{ const j=A.length-1, b=cpiAgo(A,j,91); return {v:A[j][1], r:(A[j][1]/b[1]-1)*100}; };
+      const k=ch(X.krw), y=X.jpy?ch(X.jpy):null, wk=r=>r>=1?'약세':(r<=-1?'강세':'보합');
+      const l1=`달러-원 ${Math.round(k.v).toLocaleString('en-US')}원(3개월 ${sg(k.r,1)}%, 원화 ${wk(k.r)})`+(y?` · 달러-엔 ${y.v.toFixed(1)}엔(${sg(y.r,1)}%, 엔화 ${wk(y.r)})`:'');
+      const same=y&&wk(k.r)===wk(y.r)&&wk(k.r)!=='보합';
+      const l2=(same?`원·엔이 함께 ${wk(k.r)} — 달러 쪽 이유가 큽니다.`:(y&&wk(k.r)!==wk(y.r)?'원화와 엔화가 따로 움직임 — 각 나라 사정이 큽니다.':'큰 방향성 없음.'))
+        +(k.r>=2?' 원화 약세는 외국인 매도 요인입니다.':(k.r<=-2?' 원화 강세는 외국인 매수에 우호적입니다.':''));
+      /* 원-엔 (2026-12-07) */
+      let l3=''; if(X.jpy){ const m=new Map(X.jpy.map(p=>[p[2],p[1]])), J=[]; X.krw.forEach(p=>{ const v=m.get(p[2]); if(v) J.push([p[0], p[1]/v*100, p[2]]); });
+        if(J.length>13){ const c=ch(J); l3=`원-엔 ${c.v.toFixed(1)}원/100엔(3개월 ${sg(c.r,1)}%) - `+(c.r>=1?'<b>상승</b>: 원화가 약해져 일본 수출(일본과 경쟁하는 수출)에 유리':(c.r<=-1?'<b>하락</b>: 원화가 강해져 일본 수출(일본과 경쟁하는 수출)에 불리':'<b>보합</b>: 큰 변화 없음')); } }
+      const el=$('#ecoCmX'); if(el) el.innerHTML=`<div class="tl">환율</div><div>${l1}</div>${l3?`<div>${l3}</div>`:''}<div>${l2}</div>`; } }
 }
 /* 고용 › 핵심 연령층 고용률(왼쪽 눈금) + 경제활동참가율(오른쪽 안 눈금, 왼쪽 칸에 맞춰 옮겨 그림) (2026-12-07) */
 function ecoEpRender(){
@@ -20554,7 +20672,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.07.-v9';
+const KG_APP_VER = '12.07.-v21';
 const KG_APP_BUILD = KG_APP_VER + ' 미국(반) 12월 5일 자료';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
