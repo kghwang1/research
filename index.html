@@ -680,6 +680,7 @@
 
   /* 추세 › 비차익 (2026-11-20) */
   .nb-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+  .per-sel{background:#000;border:1px solid #b4bac8;color:#fff;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer}   /* 추세 그래프 공통 기간 선택 (2026-12-07) */
   .nb-grp{font-size:12px;color:var(--sub);margin-left:6px}
   .nb-grp:first-child{margin-left:0}
   /* 버튼 색 통일 (2026-12-04): 선택 = 초록 바탕·흰 글자, 비선택 = 검정 바탕·밝은 회색 글자와 테두리 */
@@ -2822,17 +2823,11 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="ftrend-box">
     <div class="ftrend-title">매매추이</div>
     <div class="ftrend-head">
-      <select id="ftrendPeriod" style="background:#000;border:1px solid #b4bac8;color:#fff;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer">
-        <option value="7">1주일</option>
-        <option value="30" selected>1개월</option>
-        <option value="90">3개월</option>
-        <option value="180">6개월</option>
-        <option value="365">12개월</option>
-      </select>
       <div class="ftrend-toggle">
         <button class="ft-b ft-mkt" id="ftMkt" type="button" data-idx="kospi" title="누르면 코스피 ↔ 코스닥">코스피 ⇄</button>
         <button class="ft-b active" data-mode="net">순매수</button>
         <button class="ft-b" data-mode="cumul">누적</button>
+        <select id="ftrendPeriod" class="per-sel" title="기간"><option value="1" selected>1개월</option><option value="3">3개월</option><option value="6">6개월</option><option value="12">12개월</option><option value="24">2년</option><option value="36">3년</option></select>
       </div>
     </div>
     <canvas id="ftrendCanvas"></canvas>
@@ -2843,13 +2838,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- 외국인 선물 순매수 (2026-11-27) — 코스피200 선물 투자자별 일별 순매수(계약). 자료는 kg-nonarb 워커 ?fut=1 -->
   <div id="futBox">
    <div class="ftrend-title">외국인 선물<span id="futExp" style="font-weight:600"></span></div>
-   <div class="nb-ctl">
-    <span class="nb-grp">기간</span>
-    <button type="button" class="nb-b" data-fus="22">1개월</button>
-    <button type="button" class="nb-b" data-fus="60">3개월</button>
-    <button type="button" class="nb-b" data-fus="125">6개월</button>
-    <button type="button" class="nb-b on" data-fus="260">1년</button>
-   </div>
    <div class="ixa-card" id="fuCard"></div>
    <div class="pmi-src" id="fuSrc"></div>
   </div><!-- /futBox -->
@@ -2858,10 +2846,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ftrend-title">비차익</div>
    <div class="nb-ctl">
     <button type="button" class="nb-b nb-mkt" id="nbMkt" data-nbm="kospi" title="누르면 코스피 ↔ 코스닥">코스피 ⇄</button>
-    <span class="nb-grp">기간</span>
-    <button type="button" class="nb-b" data-nbs="60">3개월</button>
-    <button type="button" class="nb-b on" data-nbs="100">5개월</button>
-    <span class="nb-grp"></span>
     <button type="button" class="nb-b on" id="nbEx" title="선물·옵션 만기일에는 기계적인 프로그램 매매가 몰립니다">만기일 제외</button>
    </div>
    <div class="ixa-card" id="nbCard"></div>
@@ -10562,7 +10546,24 @@ ecoSpanMark();
 const NARB_KEY='kg_narb_v1', NARB_URL_KEY='kg_narb_url';
 let NARB_URL='https://kg-nonarb.kghwang1.workers.dev';
 try{ const u=localStorage.getItem(NARB_URL_KEY); if(u) NARB_URL=u; }catch(e){}
-const NARB_ST={mkt:'kospi', span:100, ex:true, data:null, stale:false, busy:false, at:0, err:''};
+/* ===== 추세 그래프 공통 기간 (2026-12-07) =====
+   매매추이의 기간 드롭다운(1·3·6·12개월·2년·3년, 값은 개월 수) 하나로 매매추이 · 외국인 선물 · 비차익 · 증시자금동향을 함께 바꾼다.
+   마지막 자료 날짜에서 달력으로 그만큼 거슬러 올라간 날 이후만 그린다. 받은 자료가 그보다 짧으면 있는 만큼만 그린다. */
+function trdPer(){ return (typeof ftrendPeriod!=='undefined' && ftrendPeriod) || 1; }
+function trdPerLabel(m){ return ({1:'1개월',3:'3개월',6:'6개월',12:'12개월',24:'2년',36:'3년'})[m] || (m+'개월'); }
+function trdFrom(last, m){ const d=new Date(String(last).slice(0,10)+'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()-m); return d.toISOString().slice(0,10); }
+function trdCut(rows, m, key){
+  key=key||'date'; if(!rows||!rows.length) return [];
+  const f=trdFrom(rows[rows.length-1][key], m), out=rows.filter(r=>String(r[key]).slice(0,10)>f);
+  return out.length>=2 ? out : rows.slice(-2);
+}
+/* 자료가 고른 기간보다 짧은지 (첫 줄이 기간 시작보다 10일 넘게 늦으면) */
+function trdShort(rows, m, key){
+  key=key||'date'; if(!rows||!rows.length) return false;
+  const f=trdFrom(rows[rows.length-1][key], m);
+  return (Date.parse(String(rows[0][key]).slice(0,10))-Date.parse(f))/86400000 > 10;
+}
+const NARB_ST={mkt:'kospi', ex:true,   /* 기간은 매매추이 드롭다운(ftrendPeriod)을 따른다 (2026-12-07) */ data:null, stale:false, busy:false, at:0, err:''};
 function narbFmt(v){ return (v==null||!isFinite(v))?'-':Math.round(v).toLocaleString('en-US'); }
 function narbSgn(v){ return v>0?'+':''; }
 function narbCol(v){ return v>0?'#ef5350':(v<0?'#2e9e4f':'#8b92a6'); }
@@ -10712,7 +10713,8 @@ function narbRender(){
     if(src) src.innerHTML=''; return;
   }
   const K=narbCalc(rowsAll, NARB_ST.ex);
-  const from=Math.max(0, rowsAll.length-NARB_ST.span), R=rowsAll.slice(from);
+  const f0=trdFrom(rowsAll[rowsAll.length-1].d, trdPer()); let from=rowsAll.findIndex(r=>r.d>f0); if(from<0 || from>rowsAll.length-2) from=Math.max(0, rowsAll.length-2);
+  const R=rowsAll.slice(from);
   const sub={ex:K.ex, c5:K.c5.slice(from), c20:K.c20.slice(from)};
   const n=R.length, last=n-1, lr=R[last];
   const li=a=>{ for(let i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return -1; };
@@ -10758,7 +10760,7 @@ async function narbBuild(force){
   NARB_ST.busy=true; NARB_ST.err='';
   if(!NARB_ST.data) narbRender();
   try{
-    const r=await fetch(NARB_URL.replace(/\/+$/,'')+'/?nonarb=1&pages=12',{cache:'no-store'});
+    const r=await fetch(NARB_URL.replace(/\/+$/,'')+'/?nonarb=1&days=750',{cache:'no-store'});
     const d=await r.json();
     if(d&&d.ok&&d.kospi&&d.kospi.length>=2){
       NARB_ST.data=d; NARB_ST.at=Date.now(); NARB_ST.stale=false;
@@ -10775,7 +10777,6 @@ async function narbBuild(force){
 }
 (function narbBind(){
   { const b=$('#nbMkt'); if(b) b.onclick=()=>{ NARB_ST.mkt=(NARB_ST.mkt==='kospi')?'kosdaq':'kospi'; b.dataset.nbm=NARB_ST.mkt; b.textContent=(NARB_ST.mkt==='kospi'?'코스피':'코스닥')+' ⇄'; b.classList.toggle('kd',NARB_ST.mkt==='kosdaq'); narbRender(); }; }   /* 코스피 ⇄ 코스닥 한 개 토글 (2026-12-04) */
-  $$('[data-nbs]').forEach(b=>b.onclick=()=>{ NARB_ST.span=+b.dataset.nbs; $$('[data-nbs]').forEach(x=>x.classList.toggle('on',x===b)); narbRender(); });
   const ex=$('#nbEx'); if(ex) ex.onclick=()=>{ NARB_ST.ex=!NARB_ST.ex; ex.classList.toggle('on',NARB_ST.ex); narbRender(); };
   const sv=$('#nbUrlSave'); if(sv) sv.onclick=()=>{
     const v=(($('#nbUrl')||{}).value||'').trim(); if(!/^https?:\/\//.test(v)){ toast('주소는 https:// 로 시작해야 합니다'); return; }
@@ -10787,7 +10788,7 @@ async function narbBuild(force){
    kg-nonarb 워커 ?fut=1 → rows:[{d, fgn, ind, ins, fgnAmt}] (순매수 계약, fgnAmt 백만원)
    그래프 ① 외국인 일별 순매수 막대(만기일은 테두리만) ② 기간 시작부터의 누적 — 외국인·개인·기관 */
 const FUT_KEY='kg_fut_v2';   /* v2: 1년치(260거래일)로 늘림 — 예전 30일 저장분은 버림 */
-const FUT_ST={span:260,   /* 기본 1년(2026-11-27) */ data:null, stale:false, busy:false, at:0, err:''};
+const FUT_ST={   /* 기간은 매매추이 드롭다운(ftrendPeriod)을 따른다 (2026-12-07) */ data:null, stale:false, busy:false, at:0, err:''};
 const FUT_META={};
 const FUT_SER=[{k:'fgn', nm:'외국인', col:'#ff8a65', w:2.6},{k:'ins', nm:'기관', col:'#ffd54f', w:1.7},{k:'ind', nm:'개인', col:'#64b5f6', w:1.7}];
 /* 외국인 선물 추정 잔고 (2026-12-03)
@@ -10982,7 +10983,7 @@ function futRender(){
     card.innerHTML=`<div class="nb-msg"><b>${FUT_ST.busy?'선물 일별 자료를 받는 중입니다…':'선물 일별 자료를 받지 못했습니다.'}</b>${FUT_ST.busy?'':'<br>'+(FUT_ST.err||'자료가 없습니다.')+'<br><br>비차익과 같은 <code>kg-nonarb</code> 워커를 씁니다. <code>worker-nonarb.js</code> v6 이상을 붙여넣어 Deploy 했는지 확인하세요. 워커 주소 뒤에 <code>/?fut=1</code> 을 붙여 열면 받은 자료가 보입니다.'}</div>`;
     if(src) src.innerHTML=''; return;
   }
-  const R=all.slice(-FUT_ST.span), n=R.length, last=R[n-1];
+  const R=trdCut(all, trdPer(), 'd'), n=R.length, last=R[n-1];
   const EX=Object.fromEntries(Object.entries(narbExpiryMap(all.map(r=>r.d))).filter(([,v])=>v!=='월물 만기'));   /* 선물은 분기 만기만 (2026-12-03) */
   const C={}; FUT_SER.forEach(d=>{ let a=0; C[d.k]=R.map(r=>(a+=r[d.k])); });
   const sum5=all.slice(-5).reduce((a,r)=>a+r.fgn,0), sumP=C.fgn[n-1];
@@ -10992,7 +10993,7 @@ function futRender(){
   const tag=[V.tag, V.col];
   FUT_EST=futEstMap(all); const anc=futAnchor(), estNow=FUT_EST[last.d];
   const cell=(k,v,u)=>`<span class="chg" style="color:${narbCol(v)}"><span class="k">${k}</span>${futFmt(v)}<small>${u||'계약'}</small></span>`;
-  const pLab=(n<FUT_ST.span)?n+'거래일':({22:'1개월',60:'3개월',125:'6개월',260:'1년'}[FUT_ST.span]||n+'거래일');   /* 자료가 기간보다 짧으면 실제 거래일 수로 */
+  const pLab=trdShort(all, trdPer(), 'd')?n+'거래일':trdPerLabel(trdPer());   /* 자료가 기간보다 짧으면 실제 거래일 수로 */
   card.innerHTML=`<div class="ixa-h"><b>외국인 코스피200 선물 순매수</b><span class="pmi-sub">${R[0].d} ~ ${last.d} (${n}거래일)</span></div>`
    +`<div class="hy-now">${cell('최근일',last.fgn)}${cell('5일 누적',sum5)}${cell(V.cm+' 누적',V.sE)}${cell(pLab+' 누적',sumP)}${estNow!=null?cell('추정 잔고',estNow):''}<span class="zn" style="color:${tag[1]}">${tag[0]}</span></div>`
    +`<div class="nb-h2">외국인 일별 순매수 (계약)</div>`
@@ -11022,14 +11023,13 @@ async function futBuild(force){
   if(!force && FUT_ST.data && !FUT_ST.stale && Date.now()-FUT_ST.at<30*60*1000) return;
   FUT_ST.busy=true; FUT_ST.err=''; if(!FUT_ST.data) futRender();
   try{
-    const d=await (await fetch(NARB_URL.replace(/\/+$/,'')+'/?fut=1&days=260',{cache:'no-store'})).json();
+    const d=await (await fetch(NARB_URL.replace(/\/+$/,'')+'/?fut=1&days=780',{cache:'no-store'})).json();
     if(d&&d.ok&&d.rows&&d.rows.length>=2){ FUT_ST.data=d; FUT_ST.at=Date.now(); FUT_ST.stale=false; try{ localStorage.setItem(FUT_KEY, JSON.stringify({ts:FUT_ST.at, data:d})); }catch(e){} }
     else { FUT_ST.err='워커는 응답했지만 선물 자료가 없습니다'+((d&&d.error)?' — '+d.error:'')+((d&&d.warnings&&d.warnings.length)?' ('+d.warnings.join(' / ')+')':'')+'.'; if(FUT_ST.data) FUT_ST.stale=true; }
   }catch(e){ FUT_ST.err='워커에 연결하지 못했습니다 ('+NARB_URL+').'; if(FUT_ST.data) FUT_ST.stale=true; }
   FUT_ST.busy=false; futRender();
 }
 (function futBind(){
-  $$('[data-fus]').forEach(b=>b.onclick=()=>{ FUT_ST.span=+b.dataset.fus; $$('[data-fus]').forEach(x=>x.classList.toggle('on',x===b)); futRender(); });
 })();
 /* ===== 추세 › 위험지표 (내부 이름 idx2, 2026-11-16) =====
    그래프 ① 선행 지표: 하이일드 스프레드(HY_DATA, 직접 적은 값) · MOVE
@@ -11786,7 +11786,8 @@ async function frankEnrich(){
 let FTREND_DATA = null;
 let ftrendMode = 'net'; // 'net' | 'cumul'
 let ftrendIdx = 'kospi'; // 'kospi' | 'kosdaq'
-let ftrendPeriod = 30; // 기간(일): 7 | 30 | 90 | 180 | 365
+let ftrendPeriod = 1; // 기간(개월): 1 | 3 | 6 | 12 | 24 | 36 (2026-12-07)
+function ftRows(){ return FTREND_DATA ? trdCut(FTREND_DATA, ftrendPeriod) : []; }
 const INVESTOR_KEYS = ['foreign','institution','individual'];
 const INVESTOR_LABEL = { foreign:'외국인', institution:'기관', individual:'개인' };
 
@@ -11804,7 +11805,7 @@ async function loadFtrend(){
   // 하루 1회 캐싱
   const today = new Date().toISOString().slice(0,10);
   try{
-    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v4') || 'null');
+    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v5') || 'null');
     if(cached && cached.date === today && cached.rows && cached.rows.length){
       FTREND_DATA = cached.rows;
       drawFtrendAll();
@@ -11820,12 +11821,12 @@ async function loadFtrend(){
     /* 2026-12-05: quote 워커 ?ftrend= 는 네이버 쪽 번호를 줄 번호로 써서 1개월 넘는 자료가 2005·2008·2012…년 것으로 섞여 왔다.
        kg-nonarb 워커(v16) ?ftrend= 를 먼저 쓰고, 안 되면 quote 워커 값 중 최근에 이어진 부분만 쓴다(ftrendClean) */
     let j = null;
-    try{ if(typeof NARB_URL!=='undefined' && NARB_URL){ const r0 = await fetch(NARB_URL.replace(/\/+$/,'') + '/?ftrend=1&days=370&_t=' + Date.now(), { cache:'no-store' }); const j0 = await r0.json(); if(j0 && j0.ok && j0.rows && j0.rows.length>40) j = j0; } }catch(e){}
-    if(!j){ const r = await fetch(SRV_URL + '/?ftrend=1&days=370&_t=' + Date.now(), { cache:'no-store' }); j = await r.json(); }
+    try{ if(typeof NARB_URL!=='undefined' && NARB_URL){ const r0 = await fetch(NARB_URL.replace(/\/+$/,'') + '/?ftrend=1&days=800&_t=' + Date.now(), { cache:'no-store' }); const j0 = await r0.json(); if(j0 && j0.ok && j0.rows && j0.rows.length>40) j = j0; } }catch(e){}
+    if(!j){ const r = await fetch(SRV_URL + '/?ftrend=1&days=800&_t=' + Date.now(), { cache:'no-store' }); j = await r.json(); }
     if(j && j.rows) j.rows = ftrendClean(j.rows);
     if(j.ok && j.rows && j.rows.length){
       FTREND_DATA = j.rows;
-      try{ localStorage.setItem('ftrend_cache_v4', JSON.stringify({ date: today, rows: j.rows })); }catch(e){}
+      try{ localStorage.setItem('ftrend_cache_v5', JSON.stringify({ date: today, rows: j.rows })); }catch(e){}
       drawFtrendAll();
       updateFtrendNote();
       updateValuationTabColor();
@@ -11898,21 +11899,27 @@ const FT_FILL_DN = '#263b5c';   // 순매도 막대 속 (옅은 푸른색)
 const TRD_PAD = { l:40, r:44 };
 let trdHoverDate = null;                  // 지금 짚고 있는 날짜 'YYYY-MM-DD' (없으면 null)
 const trdMs = d => Date.parse(String(d).slice(0,10) + 'T00:00:00Z');
-function trdAxis(){
-  const fr  = FTREND_DATA ? FTREND_DATA.slice(-ftrendPeriod) : [];
+/* m = 기간(개월) — 매매추이 드롭다운 하나(ftrendPeriod)가 추세의 모든 그래프에 쓰인다 (2026-12-07).
+   시작은 '끝 − m개월'과 그 그래프 자료의 첫날 중 늦은 날 */
+function trdAxis(m, who){
+  if(m == null) m = ftrendPeriod;
+  const fr  = FTREND_DATA || [];
   const dep = (typeof DEP_ROWS !== 'undefined' && DEP_ROWS) ? DEP_ROWS : [];
-  let t0 = null, t1 = null;
-  if(fr.length){ t0 = fr[0].date; t1 = fr[fr.length-1].date; }
+  let t1 = null, first = null;
+  if(fr.length){ t1 = fr[fr.length-1].date; if(who !== 'dep') first = fr[0].date; }
   if(dep.length){
     const dl = dep[dep.length-1].date;
     if(!t1 || dl > t1) t1 = dl;                                  // 끝은 두 자료 중 더 늦은 날
-    if(!t0) t0 = dep[Math.max(0, dep.length - ftrendPeriod)].date;
+    if(who === 'dep' || !first) first = dep[0].date;             // 시작은 그 그래프 자기 자료의 첫날보다 앞서지 않게
   }
-  if(!t0 || !t1) return null;
-  t0 = String(t0).slice(0,10); t1 = String(t1).slice(0,10);
+  if(!t1) return null;
+  t1 = String(t1).slice(0,10);
+  let t0 = trdFrom(t1, m); if(first && String(first).slice(0,10) > t0) t0 = String(first).slice(0,10);
   const a = trdMs(t0); let b = trdMs(t1); if(!(b > a)) b = a + 86400000;
   return { t0, t1, a, b };
 }
+/* 짚은 날짜가 이 축 안인지 — 기간이 다른 그래프에는 날짜선을 그리지 않는다 */
+function trdIn(ax, date){ const t=trdMs(date); return t>=ax.a-2*86400000 && t<=ax.b+2*86400000; }
 function trdX(ax, date, W){
   const cw = W - TRD_PAD.l - TRD_PAD.r;
   return TRD_PAD.l + Math.max(0, Math.min(1, (trdMs(date) - ax.a) / (ax.b - ax.a))) * cw;
@@ -11940,7 +11947,8 @@ function trdSnap(rows, ax, cx, W){
 /* 아래 날짜 눈금 — 처음 · 가운데 · 끝 (두 그래프가 똑같이) */
 function trdDateLabels(ctx, W, H, ax){
   const cw = W - TRD_PAD.l - TRD_PAD.r;
-  const lab = d => String(d).slice(5).replace('-','/');
+  const long = (ax.b - ax.a) > 300*86400000;                 // 1년 가까이 넘으면 연도까지 (YY/MM)
+  const lab = d => long ? String(d).slice(2,7).replace('-','/') : String(d).slice(5).replace('-','/');
   const mid = new Date((ax.a + ax.b) / 2).toISOString().slice(0,10);
   ctx.fillStyle = '#6e7681'; ctx.font = '9.5px monospace';
   ctx.textAlign = 'left';   ctx.fillText(lab(ax.t0), TRD_PAD.l, H-5);
@@ -11964,13 +11972,13 @@ function ftrendBind(){
     if(!FTREND_DATA) return;
     const rc=cv.getBoundingClientRect();
     const cx=(ev.touches&&ev.touches[0]?ev.touches[0].clientX:ev.clientX)-rc.left;
-    const d=trdSnap(FTREND_DATA.slice(-ftrendPeriod), trdAxis(), cx, rc.width);
+    const d=trdSnap(ftRows(), trdAxis(), cx, rc.width);
     if(d) trdSetHover(d);
   };
   /* 자료가 없을 때 그래프를 누르면 다시 받아온다 */
   cv.addEventListener('click', ()=>{
     if(FTREND_DATA && FTREND_DATA.length) return;
-    try{ localStorage.removeItem('ftrend_cache_v4'); }catch(e){}
+    try{ localStorage.removeItem('ftrend_cache_v5'); }catch(e){}
     const note=document.getElementById('ftrendNote');
     if(note) note.textContent='📡 다시 불러오는 중…';
     loadFtrend();
@@ -12019,7 +12027,7 @@ function drawFtrend(canvasId){
     return;
   }
   canvas._wTry = 0;
-  const rows = FTREND_DATA ? FTREND_DATA.slice(-ftrendPeriod) : [];
+  const rows = ftRows();
   const dpr = window.devicePixelRatio || 1;
   const W = canvas.clientWidth, H = 200;
   if(!rows.length){                       // 자료를 못 받았을 때 — 빈 칸 대신 안내를 그린다
@@ -12172,6 +12180,10 @@ function drawFtrend(canvasId){
   }
   // 날짜 (처음 · 가운데 · 끝 — 증시자금동향과 같게)
   if(AX) trdDateLabels(ctx, W, H, AX);
+  if(AX && trdShort(FTREND_DATA, ftrendPeriod)){            /* 고른 기간보다 받은 자료가 짧을 때 (2026-12-07) */
+    ctx.fillStyle='#8b949e'; ctx.font='9.5px monospace'; ctx.textAlign='left';
+    ctx.fillText('※ 자료는 '+String(rows[0].date).slice(2,10).replace(/-/g,'/')+' 부터 있습니다', PAD.l+2, PAD.t+10);
+  }
   else {
     ctx.fillStyle='#6e7681'; ctx.font='9.5px monospace';
     const lab=i=>String(rows[i].date||'').slice(5).replace('-','/');
@@ -12179,7 +12191,7 @@ function drawFtrend(canvasId){
     ctx.textAlign='right';  ctx.fillText(lab(n-1), W-PAD.r, H-5);
   }
   // 선택 지점 세로선 + 날짜 — 날짜는 증시자금동향과 공유한다
-  if(trdHoverDate && AX){
+  if(trdHoverDate && AX && trdIn(AX, trdHoverDate)){
     const hx=trdX(AX, trdHoverDate, W);
     ctx.strokeStyle='#ffffff55'; ctx.lineWidth=1; ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(hx,PAD.t); ctx.lineTo(hx,PAD.t+ch); ctx.stroke();
@@ -12235,7 +12247,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 앱 시작 시 캐시된 매매추이 데이터가 있으면 '추세' 탭 색상 즉시 반영
   try{
     const today = new Date().toISOString().slice(0,10);
-    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v4') || 'null');
+    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v5') || 'null');
     if(cached && cached.date === today && cached.rows && cached.rows.length){
       FTREND_DATA = cached.rows;
       updateValuationTabColor();
@@ -12272,6 +12284,9 @@ document.addEventListener('DOMContentLoaded', () => {
     periodSel.addEventListener('change', () => {
       ftrendPeriod = Number(periodSel.value);
       drawFtrendAll();
+      try{ if(typeof DEP_ROWS!=='undefined' && DEP_ROWS.length) drawDepositAbs(); }catch(e){}
+      try{ futRender(); }catch(e){}
+      try{ narbRender(); }catch(e){}
     });
   }
   // 외국인 투자종목 시장 토글
@@ -12940,7 +12955,7 @@ async function loadDeposit(){
   }catch(e){ if(note) note.textContent='불러오기 실패: '+(e.message||e); }
 }
 
-/* 그릴 줄 — 매매추이와 같은 기간(시작 날짜 이후) */
+/* 그릴 줄 — 매매추이 기간 선택의 시작 날짜 이후 */
 function depDrawRows(ax){
   if(!DEP_ROWS.length) return [];
   const v = ax ? DEP_ROWS.filter(x=>x.date>=ax.t0) : DEP_VIEW;
@@ -12951,7 +12966,7 @@ function drawDeposit(){
      세로 범위는 보이는 구간의 최저~최고에 맞춰 잡아 변화가 눌리지 않게 한다.
      기간·폭·날짜 축은 위 '외국인 기관 매매추이' 와 같다 (2026-10-21). */
   const cv=$('#depCanvas'); if(!cv||!DEP_ROWS.length) return;
-  const ax=trdAxis();
+  const ax=trdAxis(ftrendPeriod, 'dep');
   const V=depDrawRows(ax); if(!V.length) return;
   const dpr=window.devicePixelRatio||1;
   const W=cv.clientWidth, H=cv.clientHeight;
@@ -13015,13 +13030,13 @@ function drawDeposit(){
   }
 
   /* 받은 자료가 선택한 기간보다 짧으면 알린다 — 빈 구간이 '값이 없는 것'으로 오해되지 않도록 */
-  if(ax && V.length && String(V[0].date) > ax.t0 && (trdMs(V[0].date) - ax.a) > 4*86400000){
+  if(ax && V.length && trdShort(DEP_ROWS, ftrendPeriod)){
     ctx.fillStyle='#8b949e'; ctx.font='9.5px monospace'; ctx.textAlign='left';
-    ctx.fillText('※ 자료는 '+String(V[0].date).slice(5).replace('-','/')+' 부터 있습니다', PAD.l+2, PAD.t+ch-4);
+    ctx.fillText('※ 자료는 '+String(V[0].date).slice(2,10).replace(/-/g,'/')+' 부터 있습니다', PAD.l+2, PAD.t+ch-4);
   }
 
   // 선택 지점 세로선 — 날짜는 매매추이와 공유한다
-  if(trdHoverDate && ax){
+  if(trdHoverDate && ax && trdIn(ax, trdHoverDate)){
     const x=trdX(ax, trdHoverDate, W);
     ctx.strokeStyle='#ffffff55'; ctx.lineWidth=1; ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(x,PAD.t); ctx.lineTo(x,PAD.t+ch); ctx.stroke();
@@ -13050,7 +13065,7 @@ function drawDeposit(){
    짚은 날짜선은 매매추이·위 그래프와 함께 움직인다. */
 function drawDepositAbs(){
   const cv=$('#depAbsCanvas'); if(!cv||!DEP_ROWS.length) return;
-  const ax=trdAxis();
+  const ax=trdAxis(ftrendPeriod, 'dep');
   const V=depDrawRows(ax); if(!V.length) return;
   const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
   if(!W||!H) return;
@@ -13089,7 +13104,7 @@ function drawDepositAbs(){
   if(ax) trdDateLabels(ctx, W, H, ax);
   /* 짚은 날짜 */
   let hr=null;
-  if(trdHoverDate && ax){
+  if(trdHoverDate && ax && trdIn(ax, trdHoverDate)){
     const x=trdX(ax, trdHoverDate, W);
     ctx.strokeStyle='#ffffff55'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,PAD.t); ctx.lineTo(x,PAD.t+ch); ctx.stroke();
     const hI=trdNearest(V, trdHoverDate, 4);
@@ -13315,7 +13330,7 @@ function depBindOne(cv){
   if(!cv||cv._bound) return; cv._bound=true;
   const on=ev=>{
     if(!DEP_ROWS.length) return;
-    const ax=trdAxis(); if(!ax) return;
+    const ax=trdAxis(ftrendPeriod, 'dep'); if(!ax) return;
     const rc=cv.getBoundingClientRect();
     const cx=(ev.touches&&ev.touches[0]?ev.touches[0].clientX:ev.clientX)-rc.left;
     const d=trdSnap(depDrawRows(ax), ax, cx, rc.width);
@@ -20230,7 +20245,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.06.-v5';
+const KG_APP_VER = '12.07.-v2';
 const KG_APP_BUILD = KG_APP_VER + ' 미국(반) 12월 5일 자료';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
