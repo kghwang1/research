@@ -10554,7 +10554,7 @@ function ecoDrawPC(id, S, h){   /* 비농업 고용(막대) + 실업수당 청�
     const st2=Math.max(5, Math.ceil((cmx-Math.floor(cmn/10)*10)/n/5)*5), lo2=Math.floor(cmn/10)*10-Math.floor((n*st2-(cmx-Math.floor(cmn/10)*10))/2/5)*5, hi2=lo2+n*st2;
     const mp=v=>r.lo+(v-lo2)/(hi2-lo2)*(r.hi-r.lo);
     const ic=Object.assign({}, S.C[0], {raw:1, pts:S.C[0].pts.map(p=>[p[0], mp(p[1]), p[2], p[1]])});
-    cpiSvg(id, S.P.concat([ic]), {lo:r.lo, hi:r.hi, step:100, ref:0, u:'', leg:true, h, ax2:{lo:lo2, hi:hi2, col:ic.col}});
+    cpiSvg(id, S.P.concat([ic]), {lo:r.lo, hi:r.hi, step:100, ref:0, u:'', leg:true, h, ax2out:1, ax2:{lo:lo2, hi:hi2, col:ic.col}});   /* 오른쪽 눈금은 그래프 밖 (2026-12-08) */
 }
 /* 경제종합 (v20) — 체크한 그래프만 그린다. 모든 그래프가 같은 기간(CPI_T0~)이고 십자선이 함께 움직인다 */
 const EA_KEY='kg_eco_all_sel', EA_DEF=['hy','pmi','rs','cpi'];
@@ -11000,7 +11000,7 @@ function ecoEpRender(){
   const lo2=Math.round((mid-st2*n/2)*2)/2, hi2=lo2+st2*n, to=v=>v==null?null:lo+(v-lo2)*(hi-lo)/(hi2-lo2);
   const S=[{k:'ep', nm:'핵심 연령층 고용률', col:'#4fc3a1', mon:1, raw:1, dec:1, u:'%', pts:A.map(p=>[p[0], p[1], p[2], p[1]])},
            {k:'lf', nm:'경제활동참가율', col:'#ef8a50', dash:1, mon:1, raw:1, dec:1, u:'%', pts:B.map(p=>[p[0], to(p[1]), p[2], p[1]])}];
-  cpiSvg('ecoChE', S, {lo, hi, step:0.5, u:'%', leg:true, ax2:{lo:lo2, hi:hi2, col:'#ef8a50', u:'%'}});
+  cpiSvg('ecoChE', S, {lo, hi, step:0.5, u:'%', leg:true, ax2out:1, ax2:{lo:lo2, hi:hi2, col:'#ef8a50', u:'%'}});
   const lg=(se,ix)=>{ const R=ECO_EP.filter(r=>r[ix]!=null), a=R[R.length-1], m3=R[Math.max(0,R.length-4)], y1=ECO_EP.find(r=>r[0]===cpiYm(a[0],-12));
     return ecoLegItem(se, a[ix].toFixed(1)+'%', cpiMon(a[0])+' · 3개월 '+cpiSg(a[ix]-m3[ix],1)+'%p'+(y1&&y1[ix]!=null?' · 1년 '+cpiSg(a[ix]-y1[ix],1)+'%p':'')); };
   $('#ecoLegE').innerHTML=lg(S[0],1)+lg(S[1],2);
@@ -20765,7 +20765,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.08.-v3';
+const KG_APP_VER = '12.08.-v4';
 const KG_APP_BUILD = KG_APP_VER + ' 미국(반) 12월 5일 자료';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
