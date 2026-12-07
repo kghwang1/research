@@ -379,6 +379,16 @@
   .ea-card .ixa-h b{font-size:13.5px;color:#d6dae3}
   .ea-empty{padding:30px 10px;text-align:center;color:#8b92a6;font-size:13px;border:1px dashed #3a4152;border-radius:8px}
   .eco-sp button{font-size:12px;font-weight:700;padding:2px 9px;border-radius:5px;border:1px solid #3a4152;background:#1a1e29;color:#aab0bf;cursor:pointer;line-height:1.5}
+  #economy svg{touch-action:pan-y;user-select:none;-webkit-user-select:none}   /* 그래프 좌우 끌기 (2026-12-08) */
+  body.eco-drag, body.eco-drag *{cursor:grabbing!important}
+  .ea-ev{margin-bottom:10px}   /* 주가 큰 변동 사건 카드 (2026-12-08) */
+  .ea-ev ol{list-style:none;margin:0;padding:8px 12px 10px;display:grid;gap:5px}
+  .ea-ev li{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.45}
+  .ea-ev .n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#f2c800;color:#0d1017;font-weight:800;font-size:12px;align-items:center;justify-content:center}
+  .ea-ev .d{font-weight:800;color:#f2c800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ea-ev .t{color:#e6e9f0}
+  .ea-ev .v{white-space:nowrap;font-variant-numeric:tabular-nums;color:#c5cad8}
+  @media(max-width:700px){ .ea-ev li{grid-template-columns:auto auto 1fr;font-size:12.5px} .ea-ev .v{grid-column:2 / 4} }
   .eco-sp button.on{background:#f2c800;border-color:#f2c800;color:#0d1017}
   .eco-sum{background:#0d1017;color:#d0d5e2;border:1px solid #6b7385;border-radius:10px;padding:12px 14px;margin:0 0 10px;font-size:14.5px;line-height:1.75}
   .eco-sum b{color:#f0f2f6}
@@ -2999,7 +3009,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="pnl-wrap">
   <!-- 경제 › 경제종합 (2026-12-05 v20) — 위: 주가지수(코스피·S&P500·나스닥) + 기간 버튼, 아래: 왼쪽 체크 메뉴 · 오른쪽 고른 그래프 (모두 같은 기간, 십자선 함께) -->
   <div id="ecoAll" class="trd-pane" style="display:none">
-   <div class="ixa-card ea-stk" id="eaStkCard"><div class="ixa-h i2-h"><div class="eco-hrow"><b>주가지수 (시작 = 100)</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span><button class="ea-tg on" id="eaTg" title="왼쪽 그래프 메뉴 보이기/감추기">그래프</button></div><span class="pmi-sub">코스피 · S&amp;P500 · 나스닥 · <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="eaStk"></div></div>
+   <div class="ixa-card ea-ev" id="eaEvCard"><div class="ixa-h i2-h"><b>주가가 크게 움직였던 때 (최근 7년)</b><span class="pmi-sub">주봉 종가 기준 · 번호 = 아래 주가 그래프의 화살표</span></div><div id="eaEv"></div></div>
+   <div class="ixa-card ea-stk" id="eaStkCard"><div class="ixa-h i2-h"><div class="eco-hrow"><b>주가지수 (시작 = 100)</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span><button class="ea-tg on" id="eaTg" title="왼쪽 그래프 메뉴 보이기/감추기">그래프</button></div><span class="pmi-sub">코스피 · S&amp;P500 · 나스닥 · <span class="eco-spl">최근 3년</span> · 주별</span></div><div id="eaStk"></div></div>
    <div class="ea-wrap" id="eaWrap">
     <div class="ea-menu" id="eaMenu">
      <label class="ea-all"><input type="checkbox" data-eaall="1"><span>All</span></label>
@@ -3034,7 +3045,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdIdx2" class="trd-pane" style="display:none">
    <div class="i2-now" id="i2Now"></div>
    <div class="ixa-card">
-    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
@@ -3053,7 +3064,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdPmi" class="trd-pane" style="display:none">
    <div class="i2-now" id="pmiVal"></div>
    <div class="ixv-note" id="pmiNote"></div>
-   <div class="eco-ttl eco-hrow" id="pmiTtl"><span id="pmiTtlT">제조업PMI<span style="font-size:12px;font-weight:600;color:#c5cad8"> (Manufacturing Purchasing Managers&#39; Index)</span><span class="pmi-sub" style="font-weight:600"> : 제조업체의 구매·공급 담당자 대상 설문</span></span><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div>
+   <div class="eco-ttl eco-hrow" id="pmiTtl"><span id="pmiTtlT">제조업PMI<span style="font-size:12px;font-weight:600;color:#c5cad8"> (Manufacturing Purchasing Managers&#39; Index)</span><span class="pmi-sub" style="font-weight:600"> : 제조업체의 구매·공급 담당자 대상 설문</span></span><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div>
    <div class="ixa-grid" id="pmiGrid" style="grid-template-columns:1fr"></div>
    <!-- 경제 › 경기 — 미국 소매판매 (2026-12-05) -->
    <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 소매판매<span style="font-size:12px;font-weight:600;color:#c5cad8"> (U.S. Retail Sales)</span></b><span class="pmi-sub" style="font-weight:600"> : 소매·음식점 매출 합계</span></div><div id="ecoLegR" class="cpi-leg"></div><div id="ecoChR"></div></div>
@@ -3097,7 +3108,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- CPI — 위: 그래프 3개(미·한 CPI / 미 2년·10년 금리 / 미·한 4개 지수, 같은 날짜축·십자선 함께 움직임), 아래: 해설 (2026-11-25) -->
   <div id="trdCpi" class="trd-pane" style="display:none">
    <div class="i2-now" id="ecoNowC"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
    <div class="pmi-src" id="cpiSrc"></div>
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
@@ -3125,7 +3136,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="ecoJob" class="trd-pane" style="display:none">
    <div class="eco-sum" id="ecoJobSum"></div>
    <div class="i2-now" id="ecoNowJ"></div>
-   <div class="ixa-card" ><div class="ixa-h i2-h"><div class="eco-hrow"><b>실업률</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 · 한국 · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 미국 2025년 10월은 셧다운으로 미집계</span></div><div id="cpiLegU" class="cpi-leg" style="display:none"></div><div id="cpiChU"></div></div>
+   <div class="ixa-card" ><div class="ixa-h i2-h"><div class="eco-hrow"><b>실업률</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 · 한국 · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 미국 2025년 10월은 셧다운으로 미집계</span></div><div id="cpiLegU" class="cpi-leg" style="display:none"></div><div id="cpiChU"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 핵심 연령층 고용률 · 경제활동참가율</b><span class="pmi-sub">25~54세 고용률(왼쪽 눈금) · 경제활동참가율 16세 이상(오른쪽 안 눈금) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegE" class="cpi-leg"></div><div id="ecoChE"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구</b><span class="pmi-sub">비농업 고용 한 달 증감(막대, 천 명, 왼쪽 눈금) · 신규 실업수당 청구(선, 천 건, 오른쪽 안 눈금) · 계절조정 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegP" class="cpi-leg" style="display:none"></div><div id="ecoChP"></div></div>
    <div class="pmi-src" id="ecoSrcJ"></div>
@@ -3149,7 +3160,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <!-- 금리 화면 (2026-12-07 정리): 항목마다 제목 → 카드(테두리 = 신호 색) → 그래프 → 해설 -->
    <div class="eco-sec">기준금리 · 국채 금리<small>카드 테두리 = 지난번 대비 방향 (빨강 오름 · 초록 내림 · 회색 그대로)</small></div>
    <div class="i2-now" id="ecoNowR"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmR" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
@@ -3221,7 +3232,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="ecoFx" class="trd-pane" style="display:none">
    <div class="eco-sec" style="margin-top:4px;border-top:0;padding-top:2px">환율<small>1달러 = 원 · 엔 · 100엔 = 원 · 주별</small></div>
    <div class="i2-now" id="ecoNowX"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>달러-원, 달러-엔 환율</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoChX"></div></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>달러-원, 달러-엔 환율</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoChX"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>원-엔 환율</b><span class="pmi-sub">100엔 = 원 · 달러-원 ÷ 달러-엔 × 100 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoChXJ"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmX" style="margin-top:10px"></div>
    <div class="pmi-src" id="ecoSrcX"></div>
@@ -10148,11 +10159,21 @@ const CPI_W=640, CPI_H=250, CPI_L=46, CPI_R=60, CPI_T=12, CPI_B=28;
 /* 경제 화면 기간 (2026-12-05 v19) — 1·3·5년, 기본 3년. 모든 경제 그래프(PMI·주가지수 포함)가 같은 기간을 쓴다.
    시작 = 오늘이 속한 달의 1일에서 N년 전 */
 const ECO_SPAN_KEY='kg_eco_span';
-let ECO_SPAN=3; try{ const v=+localStorage.getItem(ECO_SPAN_KEY); if([1,3,5].includes(v)) ECO_SPAN=v; }catch(e){}
-function ecoSpanT0(n){ const d=new Date(); return Date.UTC(d.getUTCFullYear()-n, d.getUTCMonth(), 1); }
+let ECO_SPAN=3; try{ const r=localStorage.getItem(ECO_SPAN_KEY), v=+r; if(r!==null && [0,1,3,5].includes(v)) ECO_SPAN=v; }catch(e){}
+/* 0 = 3개월 (2026-12-08, 1달에서 바꿈) — 오늘에서 석 달 전부터 */
+function ecoSpanT0(n){ const d=new Date(); return n===0 ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth()-3, d.getUTCDate()) : Date.UTC(d.getUTCFullYear()-n, d.getUTCMonth(), 1); }
+function ecoSpanTxt(){ return ECO_SPAN===0?'3개월':ECO_SPAN+'년'; }
+/* 마우스·손가락으로 좌우로 끌어 지난 기간 보기 (2026-12-08)
+   ECO_PAN = 최신에서 과거로 옮긴 시간(ms). 창 = [기간 시작 − PAN, 자료 끝 − PAN]. 자료가 있는 2021-11 앞으로는 못 감 */
+let ECO_PAN=0;
+const CPI_TMIN=Date.UTC(2021,10,1);
 let CPI_T0=ecoSpanT0(ECO_SPAN);
 function cpiClip(se){ return Object.assign({}, se, {pts:se.pts.filter(p=>p[0]>=CPI_T0)}); }
 let CPI_T1=Date.parse(CPI_RT[CPI_RT.length-1][0]);
+let CPI_TEND=CPI_T1;   /* 자료의 마지막 날 — 창의 오른쪽 끝은 CPI_TEND − ECO_PAN */
+function ecoPanMax(){ return Math.max(0, ecoSpanT0(ECO_SPAN)-CPI_TMIN); }
+function ecoWin(){ ECO_PAN=Math.min(Math.max(0,ECO_PAN), ecoPanMax()); CPI_T0=ecoSpanT0(ECO_SPAN)-ECO_PAN; CPI_T1=CPI_TEND-ECO_PAN; }
+function ecoEnd(t){ if(t>CPI_TEND){ CPI_TEND=t; ecoWin(); } }
 const CPI_IDX=[   /* S&P500(빨강)·나스닥(초록)만 (2026-12-05, 코스피·코스닥 뺌) */
   {k:'sp', sym:'^GSPC', nm:'S&P500', col:'#ef8a50'},
   {k:'nq', sym:'^IXIC', nm:'나스닥', col:'#3fb950'},
@@ -10164,13 +10185,13 @@ function cpiStk(t0, t1, keys){
   return keys.map(k=>CPI_IDX.find(d=>d.k===k)).filter(Boolean).map(d=>{   /* keys 순서대로 (범례 순서) */ const a=(CPI_ST.idx[d.k]||[]).filter(p=>p[0]>=t0-6*86400000 && (!t1 || p[0]<=t1+6*86400000)); if(!a.length) return null;
     const b=a[0][3]; return {k:d.k, nm:d.nm, col:d.col, dec:0, u:'', pts:a.map(p=>[p[0], p[3]/b*100, p[2], p[3]])}; }).filter(Boolean);
 }
-function cpiStkDraw(id, t0, t1, h, keys){
+function cpiStkDraw(id, t0, t1, h, keys, marks){
   if(!$('#'+id)) return;
   const S=cpiStk(t0, t1, keys); let lo=50, hi=200, st=50;
   if(S.length){ const V=S.flatMap(se=>se.pts.map(p=>p[1])), mn=Math.min(...V), mx=Math.max(...V), sp=mx-mn;
     st=sp<40?5:(sp<90?10:(sp<250?25:(sp<450?50:100)));   /* 구간이 짧으면 눈금을 촘촘히 */
     lo=Math.floor((mn-st*0.3)/st)*st; hi=Math.ceil((mx+st*0.3)/st)*st; }
-  cpiSvg(id, S, {t0, t1, lo, hi, step:st, ref:100, leg:true, h, empty:S.length?'':(CPI_ST.err||'주가 불러오는 중…')});
+  cpiSvg(id, S, {t0, t1, lo, hi, step:st, ref:100, leg:true, h, marks, empty:S.length?'':(CPI_ST.err||'주가 불러오는 중…')});
 }
 const CPI_ST={idx:null, at:0, busy:false, err:''};
 const CPI_CH={};
@@ -10194,7 +10215,7 @@ function cpiSvg(id, S, o){
   const Y=v=>T+(H-T-B)*(hi-Math.min(Math.max(v,lo),hi))/(hi-lo);
   /* 차트마다 시작일을 달리 쓸 수 있다(o.t0, 기본 CPI_T0) — 십자선은 같은 날짜로 함께 움직인다 (2026-12-05) */
   const T0=o.t0||CPI_T0, T1=o.t1||CPI_T1, cpiX=t=>L+(W-L-R)*(t-T0)/(T1-T0||1);
-  S=S.map(se=>Object.assign({}, se, {pts:se.pts.filter(p=>p[0]>=T0)}));   /* 기간 밖 점은 그리지 않는다 (v19) */
+  S=S.map(se=>Object.assign({}, se, {pts:se.pts.filter(p=>p[0]>=T0 && p[0]<=T1)}));   /* 기간 밖 점은 그리지 않는다 (v19) — 오른쪽 끝도 (끌어 옮기기, 2026-12-08) */
   let s=`<svg class="pmi-svg" viewBox="0 0 ${W} ${H}" role="img">`;
   if(!o.noAxis) for(let k=0, v=lo; v<=hi+1e-9; k++, v=lo+k*o.step){ const y=Y(v).toFixed(1), ref=o.ref!=null && Math.abs(v-o.ref)<1e-9;
     s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${ref?'#8b92a6':'#262b3a'}" stroke-width="${ref?1.3:1}"${ref?' stroke-dasharray="6 4"':''}/>`
@@ -10205,12 +10226,20 @@ function cpiSvg(id, S, o){
         : `<text x="${W-R-4}" y="${(y-3).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="${o.ax2.col}" paint-order="stroke" stroke="#13161f" stroke-width="3">${+v2.toFixed(1)}${o.ax2.u||''}</text>`; } }
   /* 분기마다 세로선 — 1월은 진하게 (기간이 3년 반을 넘으면 반년마다) */
   const stM=(T1-T0)/(30.4*86400000)>42?6:((T1-T0)/(30.4*86400000)<15?1:3);   /* 1년 남짓이면 매달 */
+  if(T1-T0<100*86400000){   /* 3개월 보기 — 2주마다(월요일) 눈금, 달이 바뀌면 진하게 (2026-12-08) */
+    let w=new Date(T0); w=new Date(Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate()+((8-w.getUTCDay())%7)));
+    while(w.getTime()<=T1){ const x=cpiX(w.getTime()).toFixed(1), f=w.getUTCDate()<=7, ds=(w.getUTCMonth()+1)+'.'+w.getUTCDate();
+      s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="${f?'#4a5266':'#2f3546'}" stroke-width="1"${f?'':' stroke-dasharray="3 3"'}/>`
+       +`<text x="${x}" y="${H-9}" text-anchor="middle" font-size="11.5" fill="${f?'#e6e9f0':'#aab0bf'}"${f?' font-weight="700"':''}>${ds}</text>`;
+      w=new Date(w.getTime()+(T1-T0>45*86400000?14:7)*86400000); } }
+  else {
   const d0=new Date(T0); let m=new Date(Date.UTC(d0.getUTCFullYear(), Math.ceil(d0.getUTCMonth()/stM)*stM, 1));
   while(m.getTime()<T0) m=new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth()+stM, 1));   /* 시작일 앞 눈금은 그리지 않는다 */
   while(m.getTime()<=T1){ const x=cpiX(m.getTime()).toFixed(1), jan=m.getUTCMonth()===0, ds=m.toISOString().slice(2,7).replace('-','.');
     s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="${jan?'#4a5266':'#2f3546'}" stroke-width="1"${jan?'':' stroke-dasharray="3 3"'}/>`
      +`<text x="${x}" y="${H-9}" text-anchor="middle" font-size="11.5" fill="${jan?'#e6e9f0':'#aab0bf'}"${jan?' font-weight="700"':''}>${ds}</text>`;
     m=new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth()+stM, 1)); }
+  }
   const ends=[];
   /* 막대 — 기준값(se.bar)에서 위아래로, 막대 계열이 여럿이면 한 달 안에 나란히 */
   const BS=S.filter(se=>se.bar!=null), mw=(W-L-R)/((T1-T0)/(30.4*86400000))*(se0=>se0&&se0.wk?7/30.4:(se0&&se0.q?2.4:1))(BS[0]);   /* q: 분기 막대 (2026-12-07) */
@@ -10225,6 +10254,12 @@ function cpiSvg(id, S, o){
     const e=[...se.pts].reverse().find(p=>p[1]!=null);
     if(e){ s+=`<circle cx="${cpiX(e[0]).toFixed(1)}" cy="${Y(e[1]).toFixed(1)}" r="3.3" fill="${se.col}"/>`; ends.push({se, x:cpiX(e[0]), y:Y(e[1]), v:se.raw?e[3]:e[1]}); }
   });
+  /* 사건 화살표 (2026-12-08) — o.marks:[{t, n, col}] 첫째 선의 그 시점 값 위에 ▼ 와 번호 */
+  if(o.marks && S.length) o.marks.forEach(mk=>{ if(mk.t<T0 || mk.t>T1) return; const P=S[0].pts; let q=null; for(const p of P){ if(p[0]<=mk.t+3*86400000) q=p; else break; } if(!q || q[1]==null) return;
+    const x=cpiX(q[0]), y=Y(q[1]), c=mk.col||'#f2c800', ty=Math.max(T+14, y-30);
+    s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${(ty+4).toFixed(1)}" y2="${(y-9).toFixed(1)}" stroke="${c}" stroke-width="2"/>`
+     +`<path d="M${(x-5).toFixed(1)},${(y-11).toFixed(1)} L${(x+5).toFixed(1)},${(y-11).toFixed(1)} L${x.toFixed(1)},${(y-3).toFixed(1)}Z" fill="${c}"/>`
+     +`<circle cx="${x.toFixed(1)}" cy="${(ty-4).toFixed(1)}" r="8" fill="${c}"/><text x="${x.toFixed(1)}" y="${(ty).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0d1017">${mk.n}</text>`; });
   /* 끝 값 — 오른쪽 바깥에 선 색 바탕 글자 (겹치면 위아래로 민다) */
   ends.sort((a,b)=>a.y-b.y); let prev=-1e9, prevL=-1e9;
   ends.forEach(o2=>{ if(o2.se.side==='L'){ o2.ty=Math.max(o2.y, prevL+19); prevL=o2.ty; } else { o2.ty=Math.max(o2.y, prev+19); prev=o2.ty; } });
@@ -10390,8 +10425,8 @@ function cpiFredApply(S){
   if(d10.length>200){ const wk=new Map();
     d10.forEach(r=>{ wk.set(Math.floor((Date.parse(r[0])/86400000+3)/7), [r[0], d2.get(r[0]), r[1]]); });
     CPI_RT=[...wk.values()];
-    const tl=Date.parse(CPI_RT[CPI_RT.length-1][0]); if(tl>CPI_T1) CPI_T1=tl; }
-  const tm=(CPI_UN?CPI_UN.us.concat(CPI_UN.kr):[]).reduce((m,p)=>Math.max(m,p[0]),0); if(tm>CPI_T1) CPI_T1=tm;
+    const tl=Date.parse(CPI_RT[CPI_RT.length-1][0]); ecoEnd(tl); }
+  const tm=(CPI_UN?CPI_UN.us.concat(CPI_UN.kr):[]).reduce((m,p)=>Math.max(m,p[0]),0); ecoEnd(tm);
 }
 async function cpiFredLoad(){
   if(CPI_FRED.busy) return false;
@@ -10420,7 +10455,7 @@ function cpiLegU(U){
     let i=j-1; while(i>0 && se.pts[i][1]==null) i--;
     const y=se.pts.slice(0,j).reverse().find(p=>p[1]!=null && p[0]<=e[0]-330*86400000);
     return `<span class="it"><i style="background:${se.col}"></i><span class="nm" style="color:${se.col}">${se.nm}</span><span class="v" style="color:${se.col}">${e[1].toFixed(1)}%</span>`
-      +`<span class="c">${cpiMon(e[2].replace('.','-'))} · 전달 대비 ${cpiSg(e[1]-se.pts[i][1],1)}%p${y?` · 1년 전 대비 ${cpiSg(e[1]-y[1],1)}%p`:''}</span></span>`; }).join('')
+      +`<span class="c">${cpiMon(e[2].replace('.','-'))}${i>=0&&i<j&&se.pts[i][1]!=null?` · 전달 대비 ${cpiSg(e[1]-se.pts[i][1],1)}%p`:''}${y?` · 1년 전 대비 ${cpiSg(e[1]-y[1],1)}%p`:''}</span></span>`; }).join('')
     +`<span class="it"><span class="c">둘 다 계절조정 값 · 미국 2025년 10월은 셧다운으로 미집계</span></span>`;
 }
 async function cpiBuild(){
@@ -10437,7 +10472,7 @@ async function cpiBuild(){
       }catch(e){ return null; } }));
     if(got.some(Boolean)){ const o={}; CPI_IDX.forEach((d,i)=>{ if(got[i]) o[d.k]=got[i]; });
       CPI_ST.idx=o; CPI_ST.at=Date.now(); CPI_ST.err='';
-      const tl=Math.max(...Object.values(o).map(p=>p[p.length-1][0])); if(tl>CPI_T1) CPI_T1=tl; }
+      const tl=Math.max(...Object.values(o).map(p=>p[p.length-1][0])); ecoEnd(tl); }
     else CPI_ST.err='주가를 불러오지 못했습니다 (시황 중계서버 응답 없음)';
   }catch(e){ CPI_ST.err='주가를 불러오지 못했습니다'; console.warn('[cpi]', e); }
   CPI_ST.busy=false;
@@ -10527,6 +10562,40 @@ let EA_MENU=true; try{ EA_MENU=localStorage.getItem('kg_eco_all_menu')!=='0'; }c
 let EA_SEL=EA_DEF.slice(); try{ const a=JSON.parse(localStorage.getItem(EA_KEY)||'null'); if(Array.isArray(a)) EA_SEL=a; }catch(e){}
 /* 소매판매를 새로 넣으면서(2026-12-05) 이미 고른 목록에도 한 번 끼워 준다 — PMI 를 보고 있었다면 그 바로 뒤에 */
 try{ if(!localStorage.getItem('kg_eco_rs_added')){ if(!EA_SEL.includes('rs')){ const i=EA_SEL.indexOf('pmi'); EA_SEL.splice(i>=0?i+1:EA_SEL.length,0,'rs'); localStorage.setItem(EA_KEY, JSON.stringify(EA_SEL)); } localStorage.setItem('kg_eco_rs_added','1'); } }catch(e){}
+/* ===== 경제종합 › 주가가 크게 움직였던 때 (2026-12-08) =====
+   사건 6개 — 기간(시작 주·끝 주)만 적어 두고, 등락률은 주봉 종가로 앱이 계산한다(숫자를 직접 적지 않음).
+   7년치가 필요해 코스피·S&P500 주봉을 10년 범위로 따로 받는다(실패하면 경제 화면의 5년치 주가로 계산, 없으면 '-').
+   사건 근거(언론 보도): 26.03 이란 전쟁 — 3/4 코스피 −12.06% 역대 최대 하락 · 26.11 — 11/5 S&P500 −4.4%(AI주 매도), 11/25 코스피 −6.16%(미국 대한국 관세안·AI) */
+const ECO_EV=[
+  {d:'20.03', t:'코로나19 팬데믹', a:'2020-02-14', b:'2020-03-20'},
+  {d:'22.01~09', t:'미 연준 급격한 금리 인상', a:'2021-12-31', b:'2022-09-30'},
+  {d:'25.04', t:'미국 상호관세 발표', a:'2025-03-28', b:'2025-04-04'},
+  {d:'26.03', t:'미국·이란 전쟁', a:'2026-02-27', b:'2026-03-13'},
+  {d:'26.06', t:'반도체 급락 (삼성전자·SK하이닉스)', a:'2026-06-19', b:'2026-06-26'},   /* 6/23 코스피 −9.99%, 6/26 −5.81% */
+  {d:'26.11', t:'AI주 매도 · 미국 관세 영향', a:'2026-10-30', b:'2026-11-27'}];
+const ECO_EVD={pts:null, busy:false, at:0};
+async function eaEvLoad(){
+  if(ECO_EVD.busy || ECO_EVD.pts || !SRV_URL) return; ECO_EVD.busy=true;
+  const one=async sym=>{ try{ const r=await fetch(SRV_URL+'/?yahooChart='+encodeURIComponent(sym)+'&range=10y&interval=1wk'); const j=await r.json();
+      const a=(j&&j.ok&&Array.isArray(j.ohlcv)?j.ohlcv:[]).filter(x=>x&&x.date&&isFinite(x.close)&&x.close>0); return a.length>=10?a.map(x=>[x.date, +x.close]):null; }catch(e){ return null; } };
+  try{ const [ks,sp]=await Promise.all([one('^KS11'), one('^GSPC')]); ECO_EVD.pts={ks, sp}; ECO_EVD.at=Date.now(); }catch(e){}
+  ECO_EVD.busy=false; try{ eaEvRender(); }catch(e){ console.error(e); }
+}
+/* 주봉 [날짜, 종가] 에서 a 주(그 날짜가 들어 있는 주)의 종가 → b 주의 종가 등락률 */
+function eaEvChg(P, a, b){
+  if(!P||!P.length) return null; const wk=d=>Date.parse(d)-6*86400000;   /* 주봉 날짜는 그 주 첫날 */
+  let A=null, B=null; for(const p of P){ const t=Date.parse(p[0]); if(t>=wk(a) && t<=Date.parse(a) ) A=p; if(t>=wk(b) && t<=Date.parse(b)) B=p; }
+  if(!A){ for(const p of P){ if(p[0]<=a) A=p; } } if(!B){ for(const p of P){ if(p[0]<=b) B=p; } }
+  if(!A||!B||A===B||A[0]>a||B[0]<a) return null; return (B[1]/A[1]-1)*100; }
+function eaEvSrc(k){ if(ECO_EVD.pts && ECO_EVD.pts[k]) return ECO_EVD.pts[k]; const c=CPI_ST.idx && CPI_ST.idx[k]; return c?c.map(p=>[p[2].replace(/\./g,'-'), p[3]]):null; }
+function eaEvRender(){
+  const box=$('#eaEv'); if(!box) return;
+  const f=v=>v==null?'<span style="color:#8b92a6">-</span>':`<b style="color:${v<0?'var(--dn)':'var(--up)'}">${v>0?'+':''}${v.toFixed(1)}%</b>`;
+  const ks=eaEvSrc('ks'), sp=eaEvSrc('sp');
+  box.innerHTML='<ol>'+ECO_EV.map((e,i)=>`<li><span class="n">${i+1}</span><span class="d">${e.d}</span><span class="t">${e.t}</span><span class="v">코스피 ${f(eaEvChg(ks,e.a,e.b))} / S&amp;P ${f(eaEvChg(sp,e.a,e.b))}</span></li>`).join('')+'</ol>'
+    +(!ks&&!sp?'<div class="pmi-sub" style="padding:0 12px 8px">주가 불러오는 중…</div>':'');
+}
+function eaEvMarks(){ return ECO_EV.map((e,i)=>({t:Date.parse(e.b), n:i+1})); }
 function ecoAllRender(){
   if(!$('#ecoAll') || $('#ecoAll').style.display==='none') return;
   $$('#eaMenu input[data-ea]').forEach(c=>{ c.checked=EA_SEL.includes(c.dataset.ea); c.parentNode.classList.toggle('on', c.checked); });
@@ -10535,7 +10604,8 @@ function ecoAllRender(){
   $('#eaWrap').classList.toggle('nomenu', !EA_MENU); $('#eaTg').classList.toggle('on', EA_MENU);
   { const a=$('#eaMenu input[data-eaall]'); if(a){ a.checked=$$('#eaMenu input[data-ea]').length===EA_SEL.length; a.parentNode.classList.toggle('on', a.checked); } }
   requestAnimationFrame(()=>{ const c=$('#eaStkCard'); if(c && c.offsetHeight) document.documentElement.style.setProperty('--ea-stk-h', c.offsetHeight+'px'); });   /* 메뉴는 고정된 주가 그래프 바로 아래에 */
-  cpiStkDraw('eaStk', CPI_T0, null, null, ['ks','sp','nq']);
+  cpiStkDraw('eaStk', CPI_T0, null, null, ['ks','sp','nq'], eaEvMarks());   /* 사건 화살표 (2026-12-08) */
+  try{ eaEvRender(); eaEvLoad(); }catch(e){ console.error('[경제종합 사건]', e); }
   const on=k=>EA_SEL.includes(k);
   const run=(k,f)=>{ if(!on(k)) return; try{ f(); }catch(e){ console.error('[경제종합]', k, e); } };
   run('hy', ()=>{ const b=$('#ea_hy'); b.innerHTML=i2Svg(i2Series(),['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn]},{k:'move',line:100}]); i2Hover(b, I2_META_LAST); });
@@ -10954,10 +11024,9 @@ function setEcoView(v){
 }
 $$('.eco-bar .tf').forEach(b=>b.onclick=()=>{ setEcoView(b.dataset.ev); window.scrollTo(0,0); });
 /* 기간 버튼 1·3·5년 (v19) — 다섯 화면이 같은 기간을 쓰고, 마지막 선택을 기억한다 */
-function ecoSpanMark(){ $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent='최근 '+ECO_SPAN+'년'); }
-function setEcoSpan(n){
-  if(![1,3,5].includes(n)) return;
-  ECO_SPAN=n; CPI_T0=ecoSpanT0(n); try{ localStorage.setItem(ECO_SPAN_KEY, String(n)); }catch(e){}
+function ecoSpanLbl(){ if(!ECO_PAN) return '최근 '+ecoSpanTxt(); const f=t=>{ const d=new Date(t); return String(d.getUTCFullYear()).slice(2)+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+(ECO_SPAN===0?'.'+String(d.getUTCDate()).padStart(2,'0'):''); }; return f(CPI_T0)+' ~ '+f(CPI_T1); }
+function ecoSpanMark(){ $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
+function ecoRedraw(){
   ecoSpanMark();
   const sec=$('#economy'); if(!sec || !sec.classList.contains('on')) return;
   try{ i2Render(); }catch(e){ console.error(e); }
@@ -10965,6 +11034,29 @@ function setEcoSpan(n){
   try{ cpiRender(); }catch(e){ console.error(e); }   /* cpiRender 가 ecoRender 도 부른다 */
   try{ ecoAllRender(); }catch(e){ console.error(e); }
 }
+function setEcoSpan(n){
+  if(![0,1,3,5].includes(n)) return;
+  ECO_SPAN=n; ECO_PAN=0; ecoWin(); try{ localStorage.setItem(ECO_SPAN_KEY, String(n)); }catch(e){}   /* 기간 버튼을 누르면 최근으로 돌아온다 */
+  ecoRedraw();
+}
+/* 끌어 옮기기 — 그래프를 오른쪽으로 끌면 지난 기간, 왼쪽으로 끌면 최근 쪽. 두 번 누르면 최근으로 (2026-12-08) */
+let ECO_DRAG=null, ECO_RAF=0;
+document.addEventListener('pointerdown', e=>{
+  if(e.pointerType==='mouse' && e.button!==0) return;
+  const svg=e.target.closest && e.target.closest('#economy svg'); if(!svg) return;
+  const w=svg.getBoundingClientRect().width; if(!w) return;
+  ECO_DRAG={x:e.clientX, y:e.clientY, pan:ECO_PAN, pw:w*(CPI_W-CPI_L-CPI_R)/CPI_W, span:CPI_T1-CPI_T0, moved:false};
+}, true);
+window.addEventListener('pointermove', e=>{
+  const D=ECO_DRAG; if(!D) return; const dx=e.clientX-D.x;
+  if(!D.moved){ if(Math.abs(dx)<6) return; if(Math.abs(e.clientY-D.y)>Math.abs(dx)){ ECO_DRAG=null; return; } D.moved=true; document.body.classList.add('eco-drag'); }
+  const p=Math.min(ecoPanMax(), Math.max(0, D.pan + dx/D.pw*D.span));
+  if(Math.abs(p-ECO_PAN)<3600000) return; ECO_PAN=p;
+  if(!ECO_RAF) ECO_RAF=requestAnimationFrame(()=>{ ECO_RAF=0; ecoWin(); ecoRedraw(); });
+});
+const ecoDragEnd=()=>{ if(ECO_DRAG && ECO_DRAG.moved){ document.body.classList.remove('eco-drag'); try{ cpiHideAll(); }catch(e){} } ECO_DRAG=null; };
+window.addEventListener('pointerup', ecoDragEnd); window.addEventListener('pointercancel', ecoDragEnd);
+document.addEventListener('dblclick', e=>{ if(!(e.target.closest && e.target.closest('#economy svg')) || !ECO_PAN) return; ECO_PAN=0; ecoWin(); ecoRedraw(); });
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-esp]'); if(b) setEcoSpan(+b.dataset.esp); });
 ecoSpanMark();
 /* ===== 추세 › 비차익 (2026-11-20) =====
@@ -11477,13 +11569,14 @@ let FG_LIVE=null, FG_AT=0, I2_BUSY=false;
 /* 위험지표는 6개월을 그린다 (2026-11-18) — 6개월 저장값(2026-11-18 받음)과 6개월 실시간 값 */
 const I2_SEED6={move:[[1779111000,86.07],[1779197400,85.32],[1779283800,81.53],[1779370200,79.72],[1779456600,78.43],[1779802200,74.95],[1779888600,70.9],[1779975000,69.74],[1780061400,70.22],[1780320600,73.33],[1780407000,73.43],[1780493400,73.58],[1780579800,71.16],[1780666200,75.2],[1780925400,76.98],[1781011800,77.03],[1781098200,73.95],[1781184600,69.45],[1781271000,69.36],[1781530200,69.38],[1781616600,67.28],[1781703000,70.66],[1781789400,65.39],[1782135000,70.02],[1782221400,68.78],[1782307800,69.06],[1782394200,67.1],[1782480600,66.79],[1782739800,68.14],[1782826200,71.96],[1782912600,68.56],[1782999000,65.4],[1783344600,65.76],[1783431000,70.25],[1783517400,72.41],[1783603800,68.89],[1783690200,69.55],[1783949400,77.77],[1784035800,75.03],[1784122200,68.48],[1784208600,68.16],[1784295000,70.88],[1784554200,72.66],[1784640600,74.67],[1784727000,76.31],[1784813400,80.08],[1784899800,76.82],[1785159000,77.21],[1785245400,76.09],[1785331800,74.18],[1785418200,77.09],[1785504600,83.02],[1785763800,80.48],[1785850200,77.56],[1785936600,73.58],[1786023000,76.12],[1786109400,72.03],[1786368600,75.46],[1786455000,77.92],[1786541400,72.09],[1786627800,69.23],[1786714200,69.58],[1786973400,75.63],[1787059800,74.98],[1787146200,71.26],[1787232600,73.18],[1787319000,73.4],[1787578200,73.98],[1787664600,71.92],[1787751000,69.44],[1787837400,69.86],[1787923800,70.97],[1788183000,75.32],[1788269400,77.88],[1788355800,79.71],[1788442200,74.68],[1788528600,73.1],[1788874200,76.14],[1788960600,76.74],[1789047000,82.09],[1789133400,82.21],[1789392600,83.9],[1789479000,83.71],[1789565400,80.73],[1789651800,76.22],[1789738200,80.64],[1789997400,81.2],[1790083800,78.56],[1790170200,95.45],[1790256600,104.58],[1790343000,96],[1790602200,101.82],[1790688600,106.6],[1790775000,110.45],[1790861400,108.13],[1790947800,107.29],[1791207000,113.6],[1791293400,105.2],[1791379800,102.56],[1791466200,100.7],[1791552600,98.47],[1791898200,101.09],[1791984600,99.06],[1792071000,102.49],[1792157400,101.1],[1792416600,101.3],[1792503000,101.7],[1792589400,95.94],[1792675800,106.84],[1792762200,103.31],[1793021400,102.19],[1793107800,97.87],[1793194200,94.55],[1793280600,93.54],[1793367000,100.2],[1793629800,100.36],[1793716200,99.97],[1793802600,93.88],[1793889000,97.92],[1793975400,92.77],[1794234600,85.98],[1794321000,92.43],[1794493800,98.43],[1794580200,98.79],[1794839400,101.28],[1794925800,101.88]], vix:[[1779087600,17.82],[1779174000,18.06],[1779260400,17.44],[1779346800,16.76],[1779433200,16.7],[1779692400,16.59],[1779778800,17.01],[1779865200,16.29],[1779951600,15.74],[1780038000,15.32],[1780297200,16.05],[1780383600,15.77],[1780470000,16.06],[1780556400,15.4],[1780642800,21.51],[1780902000,18.92],[1780988400,19.87],[1781074800,22.22],[1781161200,19.44],[1781247600,17.68],[1781506800,16.2],[1781593200,16.41],[1781679600,18.44],[1781766000,16.4],[1782111600,17.28],[1782198000,19.49],[1782284400,18.63],[1782370800,18.89],[1782457200,18.41],[1782716400,17.65],[1782802800,16.45],[1782889200,16.59],[1782975600,16.15],[1783321200,15.57],[1783407600,16.13],[1783494000,16.9],[1783580400,15.84],[1783666800,15.03],[1783926000,17.16],[1784012400,16.5],[1784098800,15.67],[1784185200,16.73],[1784271600,18.77],[1784530800,18.65],[1784617200,17.05],[1784703600,16.64],[1784790000,18.7],[1784876400,18.58],[1785135600,18.67],[1785222000,18.21],[1785308400,20.66],[1785394800,17.09],[1785481200,15.99],[1785740400,15.86],[1785826800,16.5],[1785913200,15.81],[1785999600,15.15],[1786086000,14.9],[1786345200,15.46],[1786431600,15.28],[1786518000,14.55],[1786604400,14.63],[1786690800,14.25],[1786950000,15.19],[1787036400,15.84],[1787122800,14.89],[1787209200,16.01],[1787295600,15.13],[1787554800,15.85],[1787641200,15.45],[1787727600,15.21],[1787814000,14.51],[1787900400,14.43],[1788159600,14.92],[1788246000,16.34],[1788332400,15.2],[1788418800,14.32],[1788505200,14.53],[1788764400,15.3],[1788850800,15.72],[1788937200,16.46],[1789023600,17.84],[1789110000,15.84],[1789369200,17.1],[1789455600,17.2],[1789542000,17.71],[1789628400,15.44],[1789714800,14.81],[1789974000,14.87],[1790060400,14.21],[1790146800,15.18],[1790233200,15.67],[1790319600,14.87],[1790578800,16.07],[1790665200,16.04],[1790751600,16.34],[1790838000,16.39],[1790924400,15.31],[1791183600,15.52],[1791270000,15.01],[1791356400,15.08],[1791442800,15.41],[1791529200,14.84],[1791788400,15.21],[1791874800,15.27],[1791961200,16.87],[1792047600,16.46],[1792134000,19.99],[1792393200,18.44],[1792479600,17.31],[1792566000,16.68],[1792652400,19.03],[1792738800,19.45],[1792998000,18.39],[1793084400,17.52],[1793170800,16.91],[1793257200,17.2],[1793343600,19.42],[1793606400,21.15],[1793692800,20.83],[1793779200,16.61],[1793865600,28.18],[1793952000,25.64],[1794211200,19.92],[1794297600,19.46],[1794384000,17.49],[1794470400,18.7],[1794556800,19.3],[1794816000,22.91],[1794902400,25.46]], fg:[[1778803200,63.2],[1779062400,62.1],[1779148800,59.3],[1779235200,60.5],[1779321600,57.5],[1779408000,58.2],[1779753600,59.8],[1779840000,60.6],[1779926400,60.7],[1780012800,60.5],[1780272000,59.5],[1780358400,57],[1780444800,54.6],[1780531200,54.6],[1780617600,41.9],[1780876800,39.4],[1780963200,33.8],[1781049600,27.3],[1781136000,29.7],[1781222400,33.5],[1781481600,40.1],[1781568000,39.5],[1781654400,32.9],[1781740800,37.3],[1782086400,33.9],[1782172800,28.5],[1782259200,26.5],[1782345600,25.4],[1782432000,24.7],[1782691200,26.9],[1782777600,30],[1782864000,31.6],[1782950400,32.5],[1783296000,41.7],[1783382400,39.8],[1783468800,38.6],[1783555200,44.7],[1783641600,46.8],[1783900800,40.9],[1783987200,41.1],[1784073600,44.4],[1784160000,41.9],[1784246400,37],[1784505600,36],[1784592000,42.8],[1784678400,44.4],[1784764800,40.9],[1784851200,40.8],[1785110400,38.2],[1785196800,37.1],[1785283200,25.6],[1785369600,38.1],[1785456000,39.6],[1785715200,46.1],[1785801600,59],[1785888000,60.2],[1785974400,59.7],[1786060800,65.1],[1786320000,64.4],[1786406400,60.1],[1786492800,61.7],[1786579200,66.1],[1786665600,64.3],[1786924800,59.1],[1787011200,54.6],[1787097600,56.6],[1787184000,51.4],[1787270400,54.7],[1787529600,55],[1787616000,59.6],[1787702400,53.9],[1787788800,57.3],[1787875200,53.7],[1788134400,49.2],[1788220800,44.9],[1788307200,46.1],[1788393600,47.5],[1788480000,45.2],[1788825600,39.1],[1788912000,38.2],[1788998400,31.9],[1789084800,33.1],[1789344000,32.1],[1789430400,29.3],[1789516800,27],[1789603200,29.5],[1789689600,28.5],[1789948800,33.9],[1790035200,35.2],[1790121600,33.7],[1790208000,34.5],[1790294400,36.9],[1790553600,32.4],[1790640000,31.1],[1790726400,30.3],[1790812800,29.2],[1790899200,38.2],[1791158400,43.1],[1791244800,47],[1791331200,44.7],[1791417600,39.2],[1791504000,43.5],[1791763200,45.2],[1791849600,45.6],[1791936000,28.8],[1792022400,32],[1792108800,18.2],[1792368000,19.5],[1792454400,28.7],[1792540800,30.3],[1792627200,20],[1792713600,16.7],[1792972800,29.8],[1793059200,32.9],[1793145600,34.4],[1793232000,30.8],[1793318400,26.3],[1793577600,19.4],[1793664000,23.5],[1793750400,34.2],[1793836800,20],[1793923200,24.4],[1794182400,31.5],[1794268800,37.4],[1794355200,35.9],[1794441600,40.3],[1794528000,37.4],[1794787200,31.1],[1794959982,25.2]]};
 const I2_LIVE6={}, I2_AT6={};
-function i2Series(){
+function i2Series(full){
   const hy=HY6.map(p=>['20'+p[0].slice(0,2)+'-'+p[0].slice(2,4)+'-'+p[0].slice(4,6), p[1]]);
   const day=t=>new Date(t*1000).toISOString().slice(0,10);
   const vol=k=>(I2_LIVE6[k]||I2_SEED6[k]).map(p=>[day(p[0]), p[1]]);
   const fm={}; (I2_LIVE6.fg||I2_SEED6.fg).forEach(p=>{ fm[day(p[0])]=p[1]; });    // 같은 날 값이 둘이면 뒤의 것
   const fg=Object.keys(fm).sort().map(d=>[d, fm[d]]);
-  const from=new Date(CPI_T0).toISOString().slice(0,10), cut=P=>{ const Q=P.filter(p=>p[0]>=from); return Q.length>=5?Q:P; };   /* 기간 버튼 (v19) */
+  const from=new Date(CPI_T0).toISOString().slice(0,10), to=new Date(CPI_T1+86400000).toISOString().slice(0,10);
+  const cut=P=>{ if(full) return P; const Q=P.filter(p=>p[0]>=from && p[0]<=to); if(Q.length>=2) return Q; const R=P.filter(p=>p[0]<=to).slice(-5); return R.length>=2?R:P.slice(0,5); };   /* 기간 버튼 (v19) · 끌어 옮기기 창 (2026-12-08) */
   return {hy:cut(hy), move:cut(vol('move')), vix:cut(vol('vix')), fg:cut(fg)};
 }
 function i2Stat(P, full){
@@ -11659,9 +11752,9 @@ function i2Summary(T){
 }
 function i2Render(){
   const box=$('#i2ChartA'); if(!box) return;
-  const S=i2Series(), K=['hy','move','vix','fg'], T={}; K.forEach(k=>T[k]=i2Stat(S[k]));
+  const S=i2Series(), K=['hy','move','vix','fg'], T={}, SF=i2Series(1); K.forEach(k=>T[k]=i2Stat(SF[k]));   /* 카드는 늘 최신 값 (2026-12-08) */
   const col=x=>x>0?'var(--up)':(x<0?'var(--dn)':'var(--sub)'), ar=x=>x>0?'▲':(x<0?'▼':'');
-  const rg=ks=>'최근 '+ECO_SPAN+'년 · 마지막 '+ks.map(k=>I2_DEF[k].sh+' '+T[k].date.slice(5).replace('-','.')).join(' / ');
+  const rg=ks=>ecoSpanLbl()+' · 마지막 '+ks.map(k=>I2_DEF[k].sh+' '+T[k].date.slice(5).replace('-','.')).join(' / ');
   $('#i2RangeA').textContent=rg(['hy','move']); $('#i2RangeB').textContent=rg(['vix','fg']);
   $('#i2ZoneA').innerHTML=yZoneLegend(['hy','move']); $('#i2ZoneB').innerHTML=yZoneLegend(['vix','fg']);
   /* 하이일드·MOVE·VIX 카드를 누르면 STUDY 의 해당 부메뉴로 (2026-11-25) */
@@ -20672,7 +20765,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.07.-v21';
+const KG_APP_VER = '12.08.-v3';
 const KG_APP_BUILD = KG_APP_VER + ' 미국(반) 12월 5일 자료';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
