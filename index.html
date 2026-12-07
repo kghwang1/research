@@ -384,6 +384,11 @@
   .eco-sum b{color:#f0f2f6}
   .eco-sum .up{color:var(--up);font-weight:700} .eco-sum .dn{color:var(--dn);font-weight:700} .eco-sum .fl{color:#aab0bf;font-weight:700}
   .eco-sum .tl{font-size:15.5px;font-weight:800;margin-bottom:4px;color:#f2c800}
+  /* 금리 › 신용 스프레드 · 사각지대 (2026-12-07) */
+  .eco-sec{font-size:16px;font-weight:800;color:#f2c800;margin:18px 0 8px;padding-top:12px;border-top:1px solid #3a4152}
+  .eco-sec small{font-size:12.5px;font-weight:500;color:#aab0bf;margin-left:8px}
+  .ecr-st{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:6px;font-size:13.5px}
+  .ecr-st .d{font-weight:800;white-space:nowrap} .ecr-st .off{opacity:.45}
   .ftrend-box{background:#12151c;border:1px solid #1e2430;border-radius:12px;padding:10px 0;margin:10px 0}
   .ftrend-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
   .ftrend-title{flex-shrink:0}
@@ -2917,7 +2922,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <button class="tf" data-ev="biz">PMI/USRS</button>
    <button class="tf" data-ev="cpi">물가</button>
    <button class="tf" data-ev="job">고용/실업</button>
-   <button class="tf" data-ev="rate">금리/환율</button>
+   <button class="tf" data-ev="rate">금리</button>
+   <button class="tf" data-ev="fx">환율</button>
   </div>
   <div class="pnl-wrap">
   <!-- 경제 › 경제종합 (2026-12-05 v20) — 위: 주가지수(코스피·S&P500·나스닥) + 기간 버튼, 아래: 왼쪽 체크 메뉴 · 오른쪽 고른 그래프 (모두 같은 기간, 십자선 함께) -->
@@ -3049,12 +3055,16 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sum" id="ecoJobSum"></div>
    <div class="i2-now" id="ecoNowJ"></div>
    <div class="ixa-card" ><div class="ixa-h i2-h"><div class="eco-hrow"><b>실업률</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 · 한국 · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 미국 2025년 10월은 셧다운으로 미집계</span></div><div id="cpiLegU" class="cpi-leg" style="display:none"></div><div id="cpiChU"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 핵심 연령층 고용률 · 경제활동참가율</b><span class="pmi-sub">25~54세 고용률(왼쪽 눈금) · 경제활동참가율 16세 이상(오른쪽 안 눈금) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegE" class="cpi-leg"></div><div id="ecoChE"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구</b><span class="pmi-sub">비농업 고용 한 달 증감(막대, 천 명, 왼쪽 눈금) · 신규 실업수당 청구(선, 천 건, 오른쪽 안 눈금) · 계절조정 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegP" class="cpi-leg" style="display:none"></div><div id="ecoChP"></div></div>
    <div class="pmi-src" id="ecoSrcJ"></div>
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
     <ul>
      <li><b>실업률</b> - 일할 뜻이 있는 사람 가운데 일자리가 없는 사람의 비율입니다. 미국은 노동통계국, 한국은 국가데이터처가 매달 발표합니다.</li>
+     <li><b>핵심 연령층 고용률</b> - 25~54세 인구 가운데 일하는 사람의 비율입니다. 은퇴·학업 영향을 거의 받지 않아 일자리 사정을 가장 깨끗하게 보여 줍니다.</li>
+     <li><b>경제활동참가율</b> - 16세 이상 인구 가운데 일하거나 일을 찾는 사람의 비율입니다. 고령화로 은퇴자가 늘면 경기와 상관없이 조금씩 내려갑니다.</li>
+     <li><b>실업률과 함께 보기</b> - 실업률이 내려가는데 핵심 연령층 고용률도 오르면 진짜 개선, 고용률이 그대로거나 내리면 일을 찾는 사람이 줄어서 생긴 착시입니다.</li>
      <li><b>비농업 고용</b> - 농업을 뺀 미국 일자리가 한 달에 몇 개 늘었는지입니다. 매달 첫 금요일 고용보고서에 실업률과 함께 나오며, 지난 두 달 값도 함께 고칩니다.</li>
      <li><b>신규 실업수당 청구</b> - 한 주 동안 처음 실업수당을 신청한 사람 수입니다. 매주 목요일 노동부가 발표해 고용 변화를 가장 빨리 보여 줍니다.</li>
      <li><b>읽는 법</b> - 일자리 증가가 줄고, 실업수당 청구가 몇 주 계속 늘고, 실업률이 오르면 경기가 식는 신호입니다. 반대면 경기가 탄탄하다는 뜻입니다.</li>
@@ -3068,7 +3078,14 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowR"></div>
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>달러-원, 달러-엔 환율</b><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegX" class="cpi-leg"></div><div id="ecoChX"></div></div>
+   <div class="eco-sec">신용 스프레드 — 등급 간 위험 수당<small>회사채 금리 − 국채 금리, 등급끼리의 차이</small></div>
+   <div class="i2-now" id="ecoNowCr"></div>
+   <div class="eco-sum" id="ecoCrSig"></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><b>신용 스프레드 등급차와 주가</b><span class="pmi-sub">CCC−BB · BBB−AA · S&amp;P500 · 나스닥 · 주별 · 선마다 자기 최고=위·최저=아래 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegCr" class="cpi-leg"></div><div id="ecoChCr"></div></div>
+   <div class="eco-sec">사각지대 — 사모신용 · 레버리지론<small>채권 지수에 잡히지 않는 약한 기업 대출을 간접으로 본다</small></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><b>BDC · 레버리지론 ETF</b><span class="pmi-sub">BIZD(BDC) · BKLN · SRLN(레버리지론) · S&amp;P500(비교) · 시작 = 100 · 주별</span></div><div id="ecoLegBd" class="cpi-leg"></div><div id="ecoChBd"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>사모신용 운용사 주가</b><span class="pmi-sub">OWL · ARES · APO · BX · KKR · S&amp;P500(비교) · 시작 = 100 · 주별</span></div><div id="ecoLegPc" class="cpi-leg"></div><div id="ecoChPc"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>은행 대출 기준 (SLOOS)</b><span class="pmi-sub">기준을 조인 은행 % − 푼 은행 % · 기업대출 · 분기</span></div><div id="ecoLegSl" class="cpi-leg"></div><div id="ecoChSl"></div></div>
    <div class="pmi-src" id="ecoSrcRt"></div>
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
@@ -3077,11 +3094,31 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>한·미 금리차</b> - 미국 금리가 한국보다 많이 높으면 돈이 달러 쪽으로 가기 쉬워 원화가 약해지고 외국인 매도 요인이 됩니다.</li>
      <li><b>2년물·10년물</b> - 2년물은 앞으로의 기준금리 예상, 10년물은 성장과 물가 예상을 담습니다. 10년물이 오르면 미래 이익의 현재 가치가 줄어 성장주에 특히 부담입니다.</li>
      <li><b>장단기 금리차</b> - 10년물 − 2년물입니다. 마이너스(역전)가 오래 이어지면 경기 침체 신호로 읽혀 왔고, 역전이 풀리며 다시 플러스로 올라오는 때를 특히 주의해서 봅니다.</li>
+     <li><b>신용 스프레드</b> - 회사채 금리가 같은 만기 국채보다 얼마나 높은지입니다. 부도 위험이 크다고 보면 벌어집니다. 100bp = 1%p.</li>
+     <li><b>CCC−BB 등급차</b> - 정크 중 가장 약한 CCC 와 정크 상위 BB 의 차이입니다. 약한 기업만 아플 때 먼저 벌어지고, 1,000bp 근처면 2015·2020 위기 때 수준입니다.</li>
+     <li><b>BBB−AA 등급차</b> - 투자등급 안의 차이입니다. 이것까지 오르면 위험이 우량 기업 쪽으로 번진다는 뜻이라 경기 침체 신호로 격이 올라갑니다.</li>
+     <li><b>신용 신호등</b> - CCC 만 벌어짐 → BB 까지 벌어짐 → BBB−AA 도 오름 순서로 위험이 번지는지 봅니다. 시기를 맞히는 신호가 아니라 위험을 걸러 내는 필터로 씁니다.</li>
+     <li><b>주가와 함께 보기</b> - 스프레드가 오르는데 주가가 같이 꺾이면 신용 경색이 주식으로 옮겨 온 것, 스프레드만 오르고 주가가 버티면 아직 일부 기업 문제입니다.</li>
+     <li><b>사각지대</b> - 지난 10년 동안 약한 기업의 대출이 공개 채권시장에서 사모신용·레버리지론으로 옮겨가, 위 스프레드만으로는 전체 위험이 다 보이지 않습니다.</li>
+     <li><b>BDC (BIZD)</b> - 사모신용 대출을 들고 있는 상장 회사들입니다. S&amp;P500 보다 크게 빠지면 시장이 사모신용 부실을 의심한다는 뜻입니다.</li>
+     <li><b>레버리지론 ETF (BKLN·SRLN)</b> - 변동금리 기업대출 묶음입니다. 평소엔 거의 움직이지 않아 몇 % 만 빠져도 대출 쪽 부실 신호입니다.</li>
+     <li><b>사모신용 운용사 (OWL·ARES·APO·BX·KKR)</b> - 이 업계 건전성의 체감 지표입니다. 함께 S&amp;P500 보다 약하면 경고입니다.</li>
+     <li><b>은행 대출 기준 (SLOOS)</b> - 연준이 분기마다 은행에 묻는 조사입니다. 플러스가 커지면 돈줄을 조이는 것이고, 2022~23년에는 50% 근처까지 올랐습니다.</li>
+    </ul>
+   </div>
+  </div><!-- /ecoRate -->
+  <!-- 경제 › 환율 (2026-12-07, 금리/환율에서 나눔) -->
+  <div id="ecoFx" class="trd-pane" style="display:none">
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>달러-원, 달러-엔 환율</b><span class="eco-sp"><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegX" class="cpi-leg"></div><div id="ecoChX"></div></div>
+   <div class="pmi-src" id="ecoSrcX"></div>
+   <div class="pmi-box cpi-read">
+    <h3 style="font-size:15px">[해설]</h3>
+    <ul>
      <li><b>달러-원 환율</b> - 숫자가 오르면 원화 약세입니다. 원화가 약하면 외국인이 한국 주식을 팔기 쉽고, 수출 기업 이익에는 도움이 됩니다.</li>
      <li><b>달러-엔 환율</b> - 숫자가 오르면 엔화 약세입니다. 엔화가 약하면 일본 수출 기업과 경쟁하는 한국 자동차·조선·기계 업종에 부담이 되기 쉽습니다. 원·엔이 같이 움직이면 달러 쪽 이유, 따로 움직이면 각 나라 사정입니다.</li>
     </ul>
    </div>
-  </div><!-- /ecoRate -->
+  </div><!-- /ecoFx -->
  </div>
  </section>
 
@@ -10060,7 +10097,7 @@ function cpiSvg(id, S, o){
     m=new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth()+stM, 1)); }
   const ends=[];
   /* 막대 — 기준값(se.bar)에서 위아래로, 막대 계열이 여럿이면 한 달 안에 나란히 */
-  const BS=S.filter(se=>se.bar!=null), mw=(W-L-R)/((T1-T0)/(30.4*86400000))*(se0=>se0&&se0.wk?7/30.4:1)(BS[0]);
+  const BS=S.filter(se=>se.bar!=null), mw=(W-L-R)/((T1-T0)/(30.4*86400000))*(se0=>se0&&se0.wk?7/30.4:(se0&&se0.q?2.4:1))(BS[0]);   /* q: 분기 막대 (2026-12-07) */
   BS.forEach((se,bi)=>{ const bw=Math.max(2, mw*0.8/BS.length), off=(bi-(BS.length-1)/2)*bw, yb=Y(se.bar); se._off=off;
     se.pts.forEach(p=>{ if(p[1]==null) return; const x=cpiX(p[0])+off, y=Y(p[1]), up=p[1]>=se.bar;
       const fc=se.barCol?(up?se.barCol[0]:se.barCol[1]):se.col;   /* barCol: [기준 위 색, 아래 색] (2026-12-05) */
@@ -10201,6 +10238,9 @@ function cpiRender(){
    미국: 노동통계국 계절조정 실업률(FRED UNRATE·BLS 발표). 2025-10 은 셧다운으로 미집계. 일부 달은 발표 당시 값이라 연간 개정 뒤 값과 0.1%p 다를 수 있음
    한국: 통계청 경제활동인구조사 계절조정 실업률 — 2026-09 까지 OECD 계절조정치(FRED LRHUTTTTKRM156S), 2026-10 은 국가데이터처 발표 2.5% */
 const CPI_UN_US=[['2021-12',3.9],['2022-01',4.0],['2022-02',3.9],['2022-03',3.7],['2022-04',3.7],['2022-05',3.6],['2022-06',3.6],['2022-07',3.5],['2022-08',3.6],['2022-09',3.5],['2022-10',3.6],['2022-11',3.6],['2022-12',3.5],['2023-01',3.5],['2023-02',3.6],['2023-03',3.5],['2023-04',3.4],['2023-05',3.6],['2023-06',3.6],['2023-07',3.5],['2023-08',3.7],['2023-09',3.7],['2023-10',3.9],['2023-11',3.7],['2023-12',3.8],['2024-01',3.7],['2024-02',3.9],['2024-03',3.9],['2024-04',3.9],['2024-05',3.9],['2024-06',4.1],['2024-07',4.2],['2024-08',4.2],['2024-09',4.1],['2024-10',4.1],['2024-11',4.2],['2024-12',4.1],['2025-01',4.0],['2025-02',4.2],['2025-03',4.2],['2025-04',4.2],['2025-05',4.2],['2025-06',4.1],['2025-07',4.3],['2025-08',4.3],['2025-09',4.4],['2025-10',null],['2025-11',4.5],['2025-12',4.4],['2026-01',4.3],['2026-02',4.4],['2026-03',4.3],['2026-04',4.3],['2026-05',4.3],['2026-06',4.2],['2026-07',4.1],['2026-08',4.1],['2026-09',4.2],['2026-10',4.1],['2026-11',4.0]], CPI_UN_KR=[['2021-12',3.2],['2022-01',3.2],['2022-02',2.9],['2022-03',2.8],['2022-04',2.8],['2022-05',2.9],['2022-06',2.9],['2022-07',3.0],['2022-08',2.8],['2022-09',2.9],['2022-10',2.9],['2022-11',2.8],['2022-12',2.7],['2023-01',2.7],['2023-02',2.7],['2023-03',2.7],['2023-04',2.6],['2023-05',2.5],['2023-06',2.6],['2023-07',2.9],['2023-08',2.7],['2023-09',2.8],['2023-10',2.6],['2023-11',2.8],['2023-12',2.8],['2024-01',2.8],['2024-02',2.7],['2024-03',2.8],['2024-04',2.8],['2024-05',2.8],['2024-06',2.8],['2024-07',2.7],['2024-08',2.6],['2024-09',2.6],['2024-10',2.8],['2024-11',2.8],['2024-12',3.1],['2025-01',2.8],['2025-02',2.8],['2025-03',2.8],['2025-04',2.7],['2025-05',2.7],['2025-06',2.7],['2025-07',2.7],['2025-08',2.8],['2025-09',2.7],['2025-10',2.7],['2025-11',2.8],['2025-12',3.3],['2026-01',3.0],['2026-02',2.9],['2026-03',2.7],['2026-04',2.8],['2026-05',2.8],['2026-06',2.7],['2026-07',2.8],['2026-08',2.7],['2026-09',2.6],['2026-10',2.5]];
+/* 미국 핵심 연령층(25~54세) 고용률 · 경제활동참가율 (2026-12-07) — [연-월, 고용률 %, 참가율 %]
+   FRED LNS12300060 · CIVPART, 계절조정. 2026-12-07 받음, 2026-11 까지. 2025-10 은 셧다운으로 미집계(null) */
+const ECO_EP=[['2021-12',79.2,62.0],['2022-01',79.2,62.2],['2022-02',79.5,62.3],['2022-03',80.0,62.4],['2022-04',79.9,62.2],['2022-05',80.0,62.3],['2022-06',79.8,62.2],['2022-07',79.9,62.1],['2022-08',80.2,62.3],['2022-09',80.2,62.2],['2022-10',79.9,62.2],['2022-11',79.8,62.1],['2022-12',80.2,62.3],['2023-01',80.3,62.4],['2023-02',80.5,62.5],['2023-03',80.7,62.6],['2023-04',80.7,62.6],['2023-05',80.7,62.6],['2023-06',80.8,62.6],['2023-07',80.9,62.6],['2023-08',80.8,62.8],['2023-09',80.8,62.7],['2023-10',80.7,62.6],['2023-11',80.8,62.8],['2023-12',80.5,62.5],['2024-01',80.6,62.5],['2024-02',80.7,62.6],['2024-03',80.7,62.7],['2024-04',80.8,62.6],['2024-05',80.8,62.6],['2024-06',80.7,62.6],['2024-07',80.9,62.7],['2024-08',80.9,62.7],['2024-09',80.9,62.7],['2024-10',80.6,62.5],['2024-11',80.5,62.4],['2024-12',80.5,62.5],['2025-01',80.7,62.6],['2025-02',80.5,62.5],['2025-03',80.4,62.5],['2025-04',80.7,62.6],['2025-05',80.5,62.4],['2025-06',80.7,62.3],['2025-07',80.4,62.2],['2025-08',80.7,62.3],['2025-09',80.7,62.5],['2025-10',null,null],['2025-11',80.6,62.5],['2025-12',80.7,62.4],['2026-01',80.8,62.1],['2026-02',80.7,62.0],['2026-03',80.7,61.9],['2026-04',80.7,61.8],['2026-05',80.8,61.8],['2026-06',80.2,61.5],['2026-07',80.4,61.4],['2026-08',80.4,61.6],['2026-09',80.7,61.8],['2026-10',80.7,61.9],['2026-11',80.7,61.8]];
 let CPI_UN={us:CPI_UN_US.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')]), kr:CPI_UN_KR.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])};
 const CPI_FRED={busy:false, at:0, err:''};
 const FRED_KEY='kg_fred_v1', FRED_URL_KEY='kg_fred_url';
@@ -10474,7 +10514,8 @@ function ecoRender(){
       : '고용이 <b>뚜렷이 식고</b> 있어 경기 둔화 신호입니다. <b>금리 인하 압력이 커지는</b> 흐름입니다.';
     $('#ecoJobSum').innerHTML=`<div class="tl">최근 고용 변화 (미국)</div>${line1}<br>${line2}<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 아래 그래프의 숫자로 자동 판단한 것입니다 · 실업률은 3개월 전, 고용은 앞 3개월, 청구는 앞 4주와 비교</div>`;
   }
-  $('#ecoSrcJ') && ($('#ecoSrcJ').innerHTML='출처: 실업률 — 미국 노동통계국·한국 국가데이터처(계절조정) · 비농업 고용 — 노동통계국(FRED PAYEMS, 2026년 9~11월은 2026-12-04 고용보고서 값) · 신규 실업수당 청구 — 미국 노동부(FRED ICSA) · 값은 직접 적어 둔 것');
+  try{ ecoEpRender(); }catch(e){ console.error('[eco ep]', e); }
+  $('#ecoSrcJ') && ($('#ecoSrcJ').innerHTML='출처: 실업률 — 미국 노동통계국·한국 국가데이터처(계절조정) · 핵심 연령층 고용률·경제활동참가율 — 노동통계국(FRED LNS12300060·CIVPART, '+cpiMon(ECO_EP[ECO_EP.length-1][0])+'('+ECO_EP[ECO_EP.length-1][0].slice(0,4)+'년)까지) · 비농업 고용 — 노동통계국(FRED PAYEMS, 2026년 9~11월은 2026-12-04 고용보고서 값) · 신규 실업수당 청구 — 미국 노동부(FRED ICSA) · 값은 직접 적어 둔 것');
   if($('#ecoChF')){ const r=ecoRange(S.F,0.5,0.25); cpiSvg('ecoChF', S.F, {lo:Math.max(0,Math.min(2,r.lo)), hi:Math.max(6,r.hi), step:r.hi-r.lo>5?1:0.5, u:'%', leg:true});
     const u=ecoLastPt(S.F[0]), k=ecoLastPt(S.F[1]);
     const lf=ECO_FED[ECO_FED.length-1], lk=ECO_BOK[ECO_BOK.length-1];
@@ -10492,7 +10533,9 @@ function ecoRender(){
   cpiStkDraw('jobStk', CPI_T0); cpiStkDraw('rateStk', CPI_T0);
   if($('#pmiStk')){ const m0=PMI_DATA.months[0]; cpiStkDraw('pmiStk', Math.max(CPI_T0, Date.UTC(+('20'+m0.slice(0,2)), +m0.slice(3,5)-1, 1))); }
   if(I2_RANGE) cpiStkDraw('i2Stk', I2_RANGE.t0, I2_RANGE.t1);
-  $('#ecoSrcRt') && ($('#ecoSrcRt').innerHTML='출처: 미국 기준금리 — 연준 FOMC 결정(목표 범위, FRED DFEDTARU 와 대조) · 한국 기준금리 — 한국은행 금융통화위원회 결정 · 국채 금리 — FRED DGS2·DGS10(주마다 마지막 거래일) · 환율 — 시황 중계서버(야후 KRW=X·JPY=X 주봉)');
+  try{ ecoCrRender(); }catch(e){ console.error('[eco cr]', e); }   /* 금리 › 신용 스프레드 · 사각지대 (2026-12-07) */
+  $('#ecoSrcRt') && ($('#ecoSrcRt').innerHTML='출처: 미국 기준금리 — 연준 FOMC 결정(목표 범위, FRED DFEDTARU 와 대조) · 한국 기준금리 — 한국은행 금융통화위원회 결정 · 국채 금리 — FRED DGS2·DGS10(주마다 마지막 거래일) · 신용 스프레드 — ICE BofA 등급별 OAS(FRED BAMLC0A2CAA·BAMLC0A4CBBB·BAMLH0A1HYBB·BAMLH0A3HYC, 주간 평균, 직접 적어 둔 값으로 '+ECO_CR[ECO_CR.length-1][0].replace(/-/g,'.')+' 주까지 · FRED 는 이 자료를 3년치만 줌) · 주가·ETF — 시황 중계서버(야후 주봉) · 대출 기준 — 연준 SLOOS(FRED DRTSCILM·DRTSCIS, '+ecoSlLbl(ECO_SL[ECO_SL.length-1][0])+'까지)');
+  $('#ecoSrcX') && ($('#ecoSrcX').innerHTML='출처: 환율 — 시황 중계서버(야후 KRW=X·JPY=X 주봉)');
 }
 async function ecoFxLoad(){
   if(ECO_FX.busy || (ECO_FX.pts && Date.now()-ECO_FX.at<30*60*1000) || !SRV_URL) return;
@@ -10509,20 +10552,133 @@ async function ecoFxLoad(){
   ecoRender();
   ecoAllRender();
 }
+/* ===== 경제 › 금리 › 신용 스프레드 · 사각지대 (2026-12-07) =====
+   ECO_CR: [주(금요일), AA, BBB, BB, CCC] — ICE BofA OAS(%), FRED BAMLC0A2CAA·BAMLC0A4CBBB·BAMLH0A1HYBB·BAMLH0A3HYC 주간 평균.
+           FRED 가 Cloudflare 를 막아 직접 적어 둔다 — 주간 예약 작업 '경제 자료 주간 갱신'이 이어 붙인다. FRED 는 ICE 자료를 3년치만 준다.
+   ECO_SL: [조사 분기 첫 달, 대형·중견기업 %, 소기업 %] — 연준 SLOOS 기업대출 기준 강화 비율(순), FRED DRTSCILM·DRTSCIS
+   ETF·운용사 주가는 시황 중계서버(?yahooChart=..&range=5y&interval=1wk)에서 받는다 */
+const ECO_CR=[['2023-12-08',0.56,1.39,2.33,9.60],['2023-12-15',0.54,1.34,2.26,9.35],['2023-12-22',0.55,1.32,2.11,8.85],['2023-12-29',0.55,1.30,2.04,8.59],['2024-01-05',0.58,1.32,2.22,9.37],['2024-01-12',0.57,1.29,2.17,9.44],['2024-01-19',0.54,1.25,2.18,9.35],['2024-01-26',0.53,1.23,2.09,9.16],['2024-02-02',0.55,1.25,2.13,9.33],['2024-02-09',0.55,1.24,2.08,9.40],['2024-02-16',0.53,1.21,2.01,9.26],['2024-02-23',0.51,1.18,1.96,9.17],['2024-03-01',0.54,1.22,2.01,8.83],['2024-03-08',0.55,1.24,2.04,8.70],['2024-03-15',0.52,1.19,1.97,8.55],['2024-03-22',0.48,1.15,1.87,8.45],['2024-03-29',0.50,1.16,1.89,8.56],['2024-04-05',0.50,1.15,1.92,8.73],['2024-04-12',0.48,1.12,1.88,8.75],['2024-04-19',0.51,1.17,2.05,9.11],['2024-04-26',0.49,1.14,1.91,8.99],['2024-05-03',0.49,1.13,1.87,9.07],['2024-05-10',0.48,1.11,1.81,9.14],['2024-05-17',0.49,1.12,1.84,9.11],['2024-05-24',0.49,1.10,1.81,9.00],['2024-05-31',0.48,1.09,1.85,9.13],['2024-06-07',0.51,1.12,1.88,9.30],['2024-06-14',0.52,1.13,1.89,9.21],['2024-06-21',0.56,1.18,1.93,9.35],['2024-06-28',0.56,1.18,1.86,9.41],['2024-07-05',0.54,1.16,1.88,9.56],['2024-07-12',0.53,1.14,1.85,9.50],['2024-07-19',0.53,1.15,1.77,9.33],['2024-07-26',0.54,1.16,1.74,9.30],['2024-08-02',0.57,1.22,2.00,9.49],['2024-08-09',0.64,1.31,2.23,10.07],['2024-08-16',0.59,1.25,2.07,9.72],['2024-08-23',0.55,1.21,1.90,9.54],['2024-08-30',0.54,1.19,1.85,9.40],['2024-09-06',0.56,1.22,1.94,9.48],['2024-09-13',0.57,1.24,2.08,9.25],['2024-09-20',0.54,1.19,1.94,8.67],['2024-09-27',0.51,1.15,1.91,8.59],['2024-10-04',0.51,1.14,1.88,8.00],['2024-10-11',0.48,1.08,1.83,7.89],['2024-10-18',0.46,1.05,1.80,7.75],['2024-10-25',0.48,1.07,1.82,7.69],['2024-11-01',0.48,1.07,1.75,7.54],['2024-11-08',0.46,1.02,1.70,7.37],['2024-11-15',0.44,0.99,1.60,7.21],['2024-11-22',0.46,1.00,1.63,7.16],['2024-11-29',0.47,1.01,1.64,7.21],['2024-12-06',0.47,1.01,1.63,7.31],['2024-12-13',0.46,0.99,1.63,7.18],['2024-12-20',0.46,1.00,1.75,7.24],['2024-12-27',0.47,1.01,1.82,7.30],['2025-01-03',0.48,1.02,1.84,7.40],['2025-01-10',0.48,1.03,1.75,7.32],['2025-01-17',0.47,1.03,1.72,7.20],['2025-01-24',0.46,1.01,1.60,6.96],['2025-01-31',0.46,1.01,1.65,7.07],['2025-02-07',0.47,1.03,1.65,7.11],['2025-02-14',0.46,1.02,1.60,7.10],['2025-02-21',0.45,0.99,1.63,7.21],['2025-02-28',0.49,1.04,1.77,7.39],['2025-03-07',0.51,1.10,1.87,7.82],['2025-03-14',0.56,1.16,2.06,8.47],['2025-03-21',0.53,1.14,1.98,8.55],['2025-03-28',0.52,1.14,2.00,8.55],['2025-04-04',0.60,1.26,2.42,9.79],['2025-04-11',0.70,1.47,2.93,11.02],['2025-04-18',0.64,1.41,2.66,10.52],['2025-04-25',0.60,1.36,2.46,10.08],['2025-05-02',0.59,1.35,2.39,9.77],['2025-05-09',0.57,1.31,2.23,9.47],['2025-05-16',0.50,1.19,1.85,8.75],['2025-05-23',0.49,1.16,1.95,8.96],['2025-05-30',0.49,1.15,1.95,8.94],['2025-06-06',0.49,1.13,1.86,9.21],['2025-06-13',0.48,1.09,1.78,9.26],['2025-06-20',0.49,1.10,1.83,9.11],['2025-06-27',0.50,1.11,1.76,8.95],['2025-07-04',0.47,1.04,1.65,8.71],['2025-07-11',0.46,1.03,1.73,8.57],['2025-07-18',0.45,1.02,1.75,8.54],['2025-07-25',0.44,1.00,1.68,8.37],['2025-08-01',0.44,1.00,1.75,8.38],['2025-08-08',0.46,1.02,1.84,8.39],['2025-08-15',0.43,0.98,1.79,8.20],['2025-08-22',0.42,0.97,1.78,8.20],['2025-08-29',0.44,0.99,1.73,7.91],['2025-09-05',0.45,1.02,1.81,8.04],['2025-09-12',0.44,0.99,1.78,7.99],['2025-09-19',0.42,0.95,1.71,8.00],['2025-09-26',0.43,0.95,1.70,7.96],['2025-10-03',0.43,0.96,1.77,8.08],['2025-10-10',0.44,0.97,1.85,8.29],['2025-10-17',0.46,1.01,1.97,8.59],['2025-10-24',0.45,1.00,1.86,8.49],['2025-10-31',0.44,0.98,1.73,8.35],['2025-11-07',0.48,1.04,1.92,8.91],['2025-11-14',0.48,1.05,1.84,8.96],['2025-11-21',0.49,1.07,1.94,9.18],['2025-11-28',0.48,1.06,1.82,9.16],['2025-12-05',0.48,1.03,1.76,8.86],['2025-12-12',0.47,1.00,1.77,8.77],['2025-12-19',0.49,1.03,1.81,8.87],['2025-12-26',0.48,1.01,1.72,8.77],['2026-01-02',0.49,1.01,1.71,8.81],['2026-01-09',0.49,1.00,1.68,8.72],['2026-01-16',0.47,0.98,1.64,8.60],['2026-01-23',0.45,0.95,1.61,8.52],['2026-01-30',0.45,0.94,1.66,8.49],['2026-02-06',0.46,0.95,1.73,8.81],['2026-02-13',0.49,0.98,1.72,8.93],['2026-02-20',0.49,1.00,1.73,8.92],['2026-02-27',0.51,1.03,1.80,9.23],['2026-03-06',0.53,1.06,1.84,9.50],['2026-03-13',0.56,1.10,1.95,9.60],['2026-03-20',0.57,1.13,2.02,9.71],['2026-03-27',0.55,1.11,2.01,9.85],['2026-04-03',0.55,1.11,2.04,9.94],['2026-04-10',0.51,1.06,1.82,9.62],['2026-04-17',0.49,1.02,1.75,9.29],['2026-04-24',0.50,1.00,1.75,9.15],['2026-05-01',0.51,1.01,1.73,9.08],['2026-05-08',0.51,0.99,1.70,9.13],['2026-05-15',0.49,0.96,1.69,9.31],['2026-05-22',0.47,0.94,1.68,9.42],['2026-05-29',0.46,0.93,1.61,9.37],['2026-06-05',0.48,0.93,1.64,9.46],['2026-06-12',0.49,0.93,1.67,9.52],['2026-06-19',0.50,0.93,1.59,9.43],['2026-06-26',0.51,0.94,1.65,9.62],['2026-07-03',0.52,0.94,1.65,9.69],['2026-07-10',0.53,0.94,1.59,9.70],['2026-07-17',0.56,0.97,1.61,9.72],['2026-07-24',0.57,0.97,1.62,9.85],['2026-07-31',0.60,1.00,1.73,10.12],['2026-08-07',0.57,0.97,1.63,10.20],['2026-08-14',0.58,0.98,1.59,10.19],['2026-08-21',0.60,1.00,1.61,10.29],['2026-08-28',0.59,0.99,1.55,10.33],['2026-09-04',0.60,0.99,1.53,10.50],['2026-09-11',0.60,0.98,1.55,10.64],['2026-09-18',0.58,0.96,1.57,10.80],['2026-09-25',0.58,0.96,1.62,10.97],['2026-10-02',0.60,1.03,1.92,11.80],['2026-10-09',0.58,1.02,1.90,12.32],['2026-10-16',0.60,1.04,1.96,12.75],['2026-10-23',0.64,1.10,2.03,13.28],['2026-10-30',0.65,1.11,1.94,13.25],['2026-11-06',0.69,1.16,2.06,13.14],['2026-11-13',0.65,1.12,1.91,13.20],['2026-11-20',0.68,1.16,2.09,13.51],['2026-11-27',0.71,1.22,2.24,14.07],['2026-12-04',0.68,1.19,2.07,13.55]];
+const ECO_SL=[['2021-01',5.5,11.4],['2021-04',-15.1,-12.9],['2021-07',-32.4,-25.7],['2021-10',-18.2,-11.1],['2022-01',-14.5,-9.4],['2022-04',-1.5,0.0],['2022-07',24.2,22.2],['2022-10',39.1,31.8],['2023-01',44.8,43.8],['2023-04',46.0,46.7],['2023-07',50.8,49.2],['2023-10',33.9,30.4],['2024-01',14.5,18.6],['2024-04',15.6,19.7],['2024-07',7.9,8.2],['2024-10',0.0,13.3],['2025-01',6.2,11.1],['2025-04',18.5,15.9],['2025-07',9.5,8.2],['2025-10',6.5,8.3],['2026-01',5.3,8.9],['2026-04',8.1,6.6],['2026-07',0.0,1.8],['2026-10',1.7,5.1]];
+const ECO_CRS=[   /* 사각지대 — g: 'bd' BDC·레버리지론 ETF, 'pc' 사모신용 운용사 */
+  {k:'BIZD', nm:'BIZD', col:'#ef5350', g:'bd'}, {k:'BKLN', nm:'BKLN', col:'#5aa9ff', g:'bd'}, {k:'SRLN', nm:'SRLN', col:'#4fc3a1', g:'bd'},
+  {k:'OWL', nm:'OWL', col:'#ef5350', g:'pc'}, {k:'ARES', nm:'ARES', col:'#f2c800', g:'pc'}, {k:'APO', nm:'APO', col:'#5aa9ff', g:'pc'},
+  {k:'BX', nm:'BX', col:'#4fc3a1', g:'pc'}, {k:'KKR', nm:'KKR', col:'#b48cff', g:'pc'}];
+const ECO_CRL={pts:null, at:0, busy:false, err:''};
+function ecoSlLbl(m){ return m.slice(0,4)+'년 '+(Math.floor((+m.slice(5,7)-1)/3)+1)+'분기'; }
+async function ecoCrLoad(){
+  if(ECO_CRL.busy || (ECO_CRL.pts && Date.now()-ECO_CRL.at<30*60*1000) || !SRV_URL) return;
+  ECO_CRL.busy=true;
+  const one=async sym=>{ try{ const r=await fetch(SRV_URL+'/?yahooChart='+encodeURIComponent(sym)+'&range=5y&interval=1wk'); const j=await r.json();
+      const a=(j&&j.ok&&Array.isArray(j.ohlcv)?j.ohlcv:[]).filter(x=>x&&x.date>='2021-10-01'&&isFinite(x.close)&&x.close>0);
+      return a.length>=10 ? a.map(x=>[Date.parse(x.date), +x.close, x.date.replace(/-/g,'.')]) : null; }catch(e){ return null; } };
+  try{ const got=await Promise.all(ECO_CRS.map(d=>one(d.k)));
+    if(got.some(Boolean)){ const o={}; ECO_CRS.forEach((d,i)=>{ if(got[i]) o[d.k]=got[i]; }); ECO_CRL.pts=o; ECO_CRL.at=Date.now(); ECO_CRL.err=''; }
+    else ECO_CRL.err='주가를 불러오지 못했습니다 (시황 중계서버 응답 없음)';
+  }catch(e){ ECO_CRL.err='주가를 불러오지 못했습니다'; console.warn('[eco cr]', e); }
+  ECO_CRL.busy=false;
+  try{ ecoCrRender(); }catch(e){ console.error(e); }
+}
+/* 자기 최저 10 ~ 최고 90 으로 편 선 (환율 그래프와 같은 방식) — 십자선·끝값은 원래 값(p[3]) */
+function ecoSpread(P){ const v=P.map(p=>p[1]), mn=Math.min(...v), mx=Math.max(...v); return P.map(p=>[p[0], 10+80*(p[1]-mn)/((mx-mn)||1), p[2], p[1]]); }
+/* 시작 = 100 선 (주가지수 그래프와 같은 방식) */
+function ecoRel(P){ const a=P.filter(p=>p[0]>=CPI_T0); if(!a.length) return []; const b=a[0][1]; return a.map(p=>[p[0], p[1]/b*100, p[2], p[1]]); }
+function ecoRelDraw(id, S, emp){
+  let lo=50, hi=150, st=25;
+  if(S.length){ const V=S.flatMap(se=>se.pts.map(p=>p[1])), mn=Math.min(...V), mx=Math.max(...V), sp=mx-mn;
+    st=sp<40?5:(sp<90?10:(sp<250?25:(sp<450?50:100))); lo=Math.floor((mn-st*0.3)/st)*st; hi=Math.ceil((mx+st*0.3)/st)*st; }
+  cpiSvg(id, S, {lo, hi, step:st, ref:100, leg:true, empty:S.length?'':emp});
+}
+function ecoCrRender(){
+  if(!$('#ecoChCr')) return;
+  const bp=v=>Math.round(v*100);
+  const R=ECO_CR.map(r=>({t:Date.parse(r[0]), d:r[0], aa:r[1], bbb:r[2], bb:r[3], ccc:r[4], cb:r[4]-r[3], ba:r[2]-r[1]}));
+  const n=R.length-1, now=R[n], m3=R[Math.max(0,n-13)], w1=R[Math.max(0,n-1)];
+  /* 위 카드 4칸 */
+  const card=(nm,col,v,d3,badge,sub)=>ecoCard({nm, col, badge, val:v.toLocaleString('en-US'), unit:'bp', sub:(sub?sub+' · ':'')+'3개월 '+ecoChg(d3,0,'bp')});
+  const lvCB=v=>v>=1000?{t:'위기 수준',c:'var(--up)'}:(v>=700?{t:'경계',c:'#ef8a50'}:{t:'평상',c:'var(--dn)'});
+  const lvBA=v=>v>=150?{t:'위기 수준',c:'var(--up)'}:(v>=100?{t:'경계',c:'#ef8a50'}:{t:'평온',c:'var(--dn)'});
+  const dirB=d=>d>=25?{t:'확대',c:'var(--up)'}:(d<=-25?{t:'축소',c:'var(--dn)'}:{t:'보합',c:'#c5cad8'});
+  $('#ecoNowCr').innerHTML=card('CCC−BB 등급차','#ff6b81',bp(now.cb),bp(now.cb-m3.cb),lvCB(bp(now.cb)),'전주 '+ecoChg(bp(now.cb-w1.cb),0,'bp'))
+    +card('BBB−AA 등급차','#5aa9ff',bp(now.ba),bp(now.ba-m3.ba),lvBA(bp(now.ba)),'전주 '+ecoChg(bp(now.ba-w1.ba),0,'bp'))
+    +card('CCC 스프레드','#ef5350',bp(now.ccc),bp(now.ccc-m3.ccc),dirB(bp(now.ccc-m3.ccc)))
+    +card('BB 스프레드','#f2c800',bp(now.bb),bp(now.bb-m3.bb),dirB(bp(now.bb-m3.bb)));
+  /* 신용 신호등 — 앱이 숫자로 자동 판단 (3개월 = 13주 전과 비교) */
+  const CB=bp(now.cb), dCB=bp(now.cb-m3.cb), BB=bp(now.bb), dBB=bp(now.bb-m3.bb), BA=bp(now.ba), dBA=bp(now.ba-m3.ba);
+  const s2=(dBB>=75 || BB>=300), s3=s2 && (dBA>=25 || BA>=100), s1=(dCB>=150 || CB>=900);
+  const st=s3?3:(s2?2:(s1?1:0));
+  const rows=[[0,'#3fb950','평온','등급 간 차이가 작고 안정적입니다.'],
+    [1,'#f2c800','약한 고리','CCC 만 벌어지고 BB·BBB 는 조용 — 약한 기업만 걸러지는 국면입니다. 지수보다 종목의 재무 건전성을 봅니다.'],
+    [2,'#ef8a50','번지는 중','BB 까지 벌어집니다 — 위험이 번지는 초기 단계입니다. 비중 축소를 검토합니다.'],
+    [3,'#ef5350','경기 경고','BBB−AA 도 오릅니다 — 우량 기업까지 번져 경기 침체 쪽 신호입니다. 방어 태세를 갖춥니다.']];
+  const cur=rows[st];
+  $('#ecoCrSig').innerHTML=`<div class="tl">신용 신호등 — 지금 <span style="color:${cur[1]}">${cur[2]}</span> 단계</div>`
+    +`CCC−BB ${CB.toLocaleString('en-US')}bp(3개월 ${dCB>=0?'+':''}${dCB}) · BB ${BB}bp(${dBB>=0?'+':''}${dBB}) · BBB−AA ${BA}bp(${dBA>=0?'+':''}${dBA})`
+    +((st<2 && dBB>=40)?`<br><b>BB 도 3개월 ${dBB}bp 올랐습니다</b> — 위험이 BB 쪽으로 번지는지 지켜볼 때입니다.`:'')
+    +`<div class="ecr-st">`+rows.map(r=>`<span class="d${r[0]===st?'':' off'}" style="color:${r[1]}">${r[0]===st?'● ':'○ '}${r[2]}</span><span class="${r[0]===st?'':'off'}">${r[3]}</span>`).join('')+`</div>`
+    +`<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 아래 숫자로 자동 판단 · 약한 고리: CCC−BB 3개월 +150bp 이상 또는 900bp 이상 · 번지는 중: BB 3개월 +75bp 이상 또는 300bp 이상 · 경기 경고: 거기에 BBB−AA 3개월 +25bp 이상 또는 100bp 이상</div>`;
+  /* 등급차 + 주가 — 선마다 자기 최고·최저 */
+  const inR=P=>P.filter(p=>p[0]>=CPI_T0);
+  const S=[{k:'cr_cb', nm:'CCC−BB', col:'#ff6b81', raw:1, dec:0, u:'bp', pts:ecoSpread(inR(R.map(r=>[r.t, bp(r.cb), r.d.replace(/-/g,'.')])))},
+           {k:'cr_ba', nm:'BBB−AA', col:'#5aa9ff', raw:1, dec:0, u:'bp', pts:ecoSpread(inR(R.map(r=>[r.t, bp(r.ba), r.d.replace(/-/g,'.')])))}];
+  if(CPI_ST.idx) [['sp','S&P500','#ef8a50'],['nq','나스닥','#3fb950']].forEach(([k,nm,col])=>{ const a=inR((CPI_ST.idx[k]||[]).map(p=>[p[0], p[3], p[2]])); if(a.length) S.push({k:'cr_'+k, nm, col, dash:1, raw:1, dec:0, u:'', pts:ecoSpread(a)}); });
+  cpiSvg('ecoChCr', S, {lo:0, hi:100, step:20, u:'', noAxis:1, leg:true, h:Math.round(CPI_H*1.3)});
+  $('#ecoLegCr').innerHTML=S.map(se=>{ const j=cpiLast(se.pts); if(j<0) return ''; const e=se.pts[j], a=cpiAgo(se.pts,j,91);
+      const f=v=>v.toLocaleString('en-US',{maximumFractionDigits:0});
+      return ecoLegItem(se, f(e[3])+se.u, '3개월 '+(se.u==='bp' ? cpiSg(e[3]-a[3],0)+'bp' : cpiSg((e[3]/a[3]-1)*100,1)+'%')); }).join('')
+    +`<span class="it"><span class="c">${CPI_ST.idx?'':(CPI_ST.err||'주가 불러오는 중… · ')}세로 눈금 없음 — 마우스를 올리면 실제 값</span></span>`;
+  /* 사각지대 — BDC·레버리지론 ETF, 사모신용 운용사 (시작 = 100), S&P500 비교선 */
+  const spRef=()=>{ if(!CPI_ST.idx || !CPI_ST.idx.sp) return null; const a=ecoRel(CPI_ST.idx.sp.map(p=>[p[0], p[3], p[2]])); return a.length?{k:'ref_sp', nm:'S&P500', col:'#c5cad8', dash:1, dec:0, u:'', pts:a}:null; };
+  const grp=g=>{ const out=[]; if(ECO_CRL.pts) ECO_CRS.filter(d=>d.g===g && ECO_CRL.pts[d.k]).forEach(d=>{ const a=ecoRel(ECO_CRL.pts[d.k]); if(a.length) out.push({k:'cs_'+d.k, nm:d.nm, col:d.col, dec:2, u:'', pts:a}); });
+    const r=spRef(); if(out.length && r) out.push(r); return out; };
+  const legG=(id,S2)=>{ const el=$('#'+id); if(!el) return; el.innerHTML=S2.map(se=>{ const j=cpiLast(se.pts); if(j<0) return ''; const e=se.pts[j], a=cpiAgo(se.pts,j,91), y=cpiAgo(se.pts,j,364);
+      return ecoLegItem(se, (e[1]-100>=0?'+':'')+(e[1]-100).toFixed(1)+'%', '3개월 '+cpiSg((e[3]/a[3]-1)*100,1)+'% · 1년 '+cpiSg((e[3]/y[3]-1)*100,1)+'%'); }).join('')
+      +(S2.length?`<span class="it"><span class="c">값 = 기간 처음 대비 · 회색 점선 = S&amp;P500</span></span>`:''); };
+  const emp=ECO_CRL.err||'주가 불러오는 중…';
+  const SB=grp('bd'), SP=grp('pc');
+  ecoRelDraw('ecoChBd', SB, emp); legG('ecoLegBd', SB);
+  ecoRelDraw('ecoChPc', SP, emp); legG('ecoLegPc', SP);
+  /* 은행 대출 기준 SLOOS — 대형·중견(막대) · 소기업(점선) */
+  const qt=m=>Date.UTC(+m.slice(0,4), +m.slice(5,7)-1, 15)+30*86400000;   /* 분기 가운데쯤 */
+  const SL=[{k:'sl_lm', nm:'대형·중견기업', col:'#ef8a50', barCol:['#ef5350','#3fb950'], bar:0, q:1, dec:1, u:'%', pts:ECO_SL.map(r=>[qt(r[0]), r[1], ecoSlLbl(r[0])])},
+            {k:'sl_s', nm:'소기업', col:'#f2c800', dash:1, dec:1, u:'%', pts:ECO_SL.map(r=>[qt(r[0]), r[2], ecoSlLbl(r[0])])}].map(cpiClip);
+  { const V=SL.flatMap(se=>se.pts.map(p=>p[1])), lo=Math.min(-20, Math.floor(Math.min(...V)/20)*20), hi=Math.max(40, Math.ceil(Math.max(...V)/20)*20);
+    cpiSvg('ecoChSl', SL, {lo, hi, step:20, ref:0, u:'%', leg:true}); }
+  { const a=ECO_SL[ECO_SL.length-1], b=ECO_SL[ECO_SL.length-2];
+    $('#ecoLegSl').innerHTML=ecoLegItem(SL[0], (a[1]>0?'+':'')+a[1].toFixed(1)+'%', ecoSlLbl(a[0])+' · 앞 분기 '+cpiSg(a[1]-b[1],1)+'%p')
+      +ecoLegItem(SL[1], (a[2]>0?'+':'')+a[2].toFixed(1)+'%', '앞 분기 '+cpiSg(a[2]-b[2],1)+'%p')
+      +`<span class="it"><span class="c">빨간 막대(플러스) = 조이는 은행이 더 많음 · 초록(마이너스) = 푸는 쪽</span></span>`; }
+}
+/* 고용 › 핵심 연령층 고용률(왼쪽 눈금) + 경제활동참가율(오른쪽 안 눈금, 왼쪽 칸에 맞춰 옮겨 그림) (2026-12-07) */
+function ecoEpRender(){
+  if(!$('#ecoChE')) return;
+  const P=k=>ECO_EP.map(r=>[cpiMid(r[0]), r[k], r[0].replace('-','.')]).filter(p=>p[0]>=CPI_T0);
+  const A=P(1), B=P(2), va=A.map(p=>p[1]).filter(v=>v!=null), vb=B.map(p=>p[1]).filter(v=>v!=null);
+  const lo=Math.floor((Math.min(...va)-0.2)*2)/2, hi=Math.ceil((Math.max(...va)+0.2)*2)/2, n=Math.round((hi-lo)/0.5);
+  /* 오른쪽 눈금: 같은 칸 수, 칸 크기는 0.5 단위 */
+  const st2=Math.max(0.5, Math.ceil(((Math.max(...vb)-Math.min(...vb))+0.4)/n*2)/2), mid=(Math.min(...vb)+Math.max(...vb))/2;
+  const lo2=Math.round((mid-st2*n/2)*2)/2, hi2=lo2+st2*n, to=v=>v==null?null:lo+(v-lo2)*(hi-lo)/(hi2-lo2);
+  const S=[{k:'ep', nm:'핵심 연령층 고용률', col:'#4fc3a1', mon:1, raw:1, dec:1, u:'%', pts:A.map(p=>[p[0], p[1], p[2], p[1]])},
+           {k:'lf', nm:'경제활동참가율', col:'#ef8a50', dash:1, mon:1, raw:1, dec:1, u:'%', pts:B.map(p=>[p[0], to(p[1]), p[2], p[1]])}];
+  cpiSvg('ecoChE', S, {lo, hi, step:0.5, u:'%', leg:true, ax2:{lo:lo2, hi:hi2, col:'#ef8a50', u:'%'}});
+  const lg=(se,ix)=>{ const R=ECO_EP.filter(r=>r[ix]!=null), a=R[R.length-1], m3=R[Math.max(0,R.length-4)], y1=ECO_EP.find(r=>r[0]===cpiYm(a[0],-12));
+    return ecoLegItem(se, a[ix].toFixed(1)+'%', cpiMon(a[0])+' · 3개월 '+cpiSg(a[ix]-m3[ix],1)+'%p'+(y1&&y1[ix]!=null?' · 1년 '+cpiSg(a[ix]-y1[ix],1)+'%p':'')); };
+  $('#ecoLegE').innerHTML=lg(S[0],1)+lg(S[1],2);
+}
 function setEcoView(v){
-  v=(['all','risk','biz','cpi','job','rate'].includes(v))?v:'all';
+  v=(['all','risk','biz','cpi','job','rate','fx'].includes(v))?v:'all';
   try{ localStorage.setItem(ECO_KEY, v); }catch(e){}
   $$('.eco-bar .tf').forEach(b=>b.classList.toggle('on', b.dataset.ev===v));
   const show=(id,on)=>{ const el=$('#'+id); if(el) el.style.display=on?'':'none'; };
-  show('ecoAll', v==='all'); show('trdIdx2', v==='risk'); show('trdPmi', v==='biz'); show('trdCpi', v==='cpi'); show('ecoJob', v==='job'); show('ecoRate', v==='rate');
+  show('ecoAll', v==='all'); show('trdIdx2', v==='risk'); show('trdPmi', v==='biz'); show('trdCpi', v==='cpi'); show('ecoJob', v==='job'); show('ecoRate', v==='rate'); show('ecoFx', v==='fx');
   const sec=$('#economy'); if(!sec || !sec.classList.contains('on')) return;   /* 경제 화면이 열려 있을 때만 그래프를 불러온다 */
   try{
     if(v==='all'){ pmiBuild(); ecoAllRender(); idx2Build(); cpiBuild(); ecoFxLoad(); }   /* 경제종합 — 위험지표·주가·환율을 받아 그린다 (v20) */
     if(v==='risk'){ idx2Build(); cpiBuild(); }   /* cpiBuild: 주가지수(S&P500·나스닥)를 받아 경제 화면 주가 그래프를 그린다 */
     if(v==='biz'){ pmiBuild(); ecoRender(); cpiBuild(); }
     if(v==='cpi' || v==='job') cpiBuild();
-    if(v==='job' || v==='rate') ecoRender();
-    if(v==='rate') ecoFxLoad();
+    if(v==='job' || v==='rate' || v==='fx') ecoRender();
+    if(v==='rate'){ cpiBuild(); ecoCrLoad(); }   /* 신용 스프레드 그래프의 S&P500·나스닥, 사각지대 ETF·운용사 주가 (2026-12-07) */
+    if(v==='fx') ecoFxLoad();
   }catch(e){ console.error(e); }
 }
 $$('.eco-bar .tf').forEach(b=>b.onclick=()=>{ setEcoView(b.dataset.ev); window.scrollTo(0,0); });
@@ -20245,7 +20401,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.07.-v2';
+const KG_APP_VER = '12.07.-v4';
 const KG_APP_BUILD = KG_APP_VER + ' 미국(반) 12월 5일 자료';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
