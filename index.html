@@ -826,6 +826,14 @@
   .hm-c:hover{outline:2px solid #fff;outline-offset:-2px;z-index:2}
   .hm-c .n{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
   .hm-c .r{font-weight:700;opacity:.95}
+  /* 홈 히트맵 두 장 (2026-12-08) */
+  .hm-home{margin-top:2px}
+  .hm-hcol{min-width:0}
+  .hm-hh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#f2c800;margin:0 0 4px;cursor:pointer}
+  .hm-hh span:not(.hm-go){font-size:12.5px;font-weight:800}
+  .hm-hh .hm-go{margin-left:auto;color:var(--sub);font-size:15px}
+  .hm-map.hm-mini{min-height:170px}
+  .hm-mini .hm-sh{font-size:10px;height:13px;line-height:13px}
   .pmi-box h3{margin:0 0 6px;font-size:14px;color:#f2c800}
   .pmi-box p,.pmi-box li{font-size:13px;line-height:1.7;color:var(--ink)}
   .pmi-box p{margin:0 0 4px}
@@ -1632,6 +1640,13 @@ function krDigits(x){
  <!-- ===== MARKET (시황) ===== -->
  <section class="on" id="market">
 
+  <!-- 증권사 앱 바로가기 — 주가 그래프 위로 옮김 (2026-12-08) -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px" class="broker-cards">
+    <a class="rv-card" href="intent://#Intent;package=com.miraeasset.trade;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.miraeasset.trade;end" style="padding:6px 8px;background:#1a332a;text-align:center;justify-content:center"><span class="tt" style="font-size:12px">미래에셋</span></a>
+    <a class="rv-card" href="intent://#Intent;package=com.kiwoom.heromts;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.kiwoom.heromts;end" style="padding:6px 8px;background:#1a332a;text-align:center;justify-content:center"><span class="tt" style="font-size:12px">키움증권</span></a>
+    <a class="rv-card" href="intent://#Intent;package=com.shinhaninvest.nsmts;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.shinhaninvest.nsmts;end" style="padding:6px 8px;background:#1a332a;text-align:center;justify-content:center"><span class="tt" style="font-size:12px">신한증권</span></a>
+  </div>
+
   <!-- 코스피·코스닥·선물 흐름 비교 -->
   <div class="idx3-pair">
     <div class="idx3-col">
@@ -1646,11 +1661,12 @@ function krDigits(x){
 
   <div class="card-grid mk-pinned" id="gridPin"></div>
 
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px" class="broker-cards">
-    <a class="rv-card" href="intent://#Intent;package=com.miraeasset.trade;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.miraeasset.trade;end" style="padding:6px 8px;background:#1a332a;text-align:center;justify-content:center"><span class="tt" style="font-size:12px">미래에셋</span></a>
-    <a class="rv-card" href="intent://#Intent;package=com.kiwoom.heromts;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.kiwoom.heromts;end" style="padding:6px 8px;background:#1a332a;text-align:center;justify-content:center"><span class="tt" style="font-size:12px">키움증권</span></a>
-    <a class="rv-card" href="intent://#Intent;package=com.shinhaninvest.nsmts;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.shinhaninvest.nsmts;end" style="padding:6px 8px;background:#1a332a;text-align:center;justify-content:center"><span class="tt" style="font-size:12px">신한증권</span></a>
+  <!-- 홈 히트맵 (2026-12-08) — 코스피·코스닥 카드와 같은 너비로 나란히. 왼쪽 코스피, 오른쪽 S&P(미국 시총 상위 100). 칸을 누르면 종목분석, 제목을 누르면 추세 › 히트맵 -->
+  <div class="card-grid hm-home">
+   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('kr')" title="크게 보기 — 추세 › 히트맵">코스피 맵 <span id="hmHomeKRr"></span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeKR"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
+   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('us')" title="크게 보기 — 추세 › 히트맵">S&amp;P 맵 <span id="hmHomeUSr"></span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeUS"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
   </div>
+
 
   <div class="sec-title">미리보기</div>
   <div class="card-grid" id="gridPV"></div>
@@ -9986,11 +10002,11 @@ async function hmBuild(force){
   }finally{ HM_BUSY=false; }
   if(mk===HM_MK && HM_DATA[mk]) hmRender();
 }
-function hmRender(){
-  const box=$('#hmMap'), D=HM_DATA[HM_MK]; if(!box||!D) return;
-  const us=HM_MK==='us', items=D.items.filter(it=>it.m>0);
-  const W=box.clientWidth; if(!W) return;
-  const H=Math.round(W<=700 ? W*1.35 : Math.min(760, Math.max(420, W*0.6)));
+/* 지도 한 장 그리기 — box: 담을 칸, mk: 'kr'|'us', mini: 홈 화면용 작은 지도 (2026-12-08) */
+function hmDraw(box, D, mk, mini){
+  const us=mk==='us', items=D.items.filter(it=>it.m>0);
+  const W=box.clientWidth; if(!W) return null;
+  const H=mini ? Math.round(Math.max(170, Math.min(420, W*0.95))) : Math.round(W<=700 ? W*1.35 : Math.min(760, Math.max(420, W*0.6)));
   box.style.height=H+'px';
   /* 업종별 묶기 */
   const g=new Map();
@@ -10000,18 +10016,23 @@ function hmRender(){
   const f1=v=>v.toFixed(1);
   let html='';
   sr.forEach(R=>{
-    const S=R.o.S, sRate=S.rm?S.rv/S.rm:null, hd=(R.h>40 && R.w>46)?15:0;
+    const S=R.o.S, sRate=S.rm?S.rv/S.rm:null, hd=(mini ? (R.h>70 && R.w>80) : (R.h>40 && R.w>46))?15:0;
     html+=`<div class="hm-sec" style="left:${f1(R.x)}px;top:${f1(R.y)}px;width:${f1(R.w)}px;height:${f1(R.h)}px">${hd?`<div class="hm-sh" title="${esc(S.s)} ${hmPct(sRate)}">${esc(S.s)} <span style="color:${sRate>0?'#ff6b6b':sRate<0?'#6ea8ff':'#c5cad8'}">${hmPct(sRate)}</span></div>`:''}</div>`;
     const cells=hmLayout(S.list.sort((a,b)=>b.m-a.m).map(it=>({v:it.m,it})), R.x+1, R.y+hd+1, Math.max(0,R.w-2), Math.max(0,R.h-hd-2));
     cells.forEach(c=>{
-      const it=c.o.it, w=c.w, h=c.h, fs=Math.max(9, Math.min(24, Math.sqrt(w*h)/5.5));
+      const it=c.o.it, w=c.w, h=c.h, fs=mini ? Math.max(8, Math.min(16, Math.sqrt(w*h)/5)) : Math.max(9, Math.min(24, Math.sqrt(w*h)/5.5));
       const nm=it.n||it.c, showN=w>=fs*2.4 && h>=fs*1.3, showR=showN && h>=fs*2.7;
       const lab=showN?`<span class="n" style="font-size:${f1(fs)}px">${esc(us?it.c:nm)}</span>${showR?`<span class="r" style="font-size:${f1(fs*0.78)}px">${hmPct(it.r)}</span>`:''}`:'';
       html+=`<div class="hm-c" data-c="${esc(it.c)}" style="left:${f1(c.x)}px;top:${f1(c.y)}px;width:${f1(w)}px;height:${f1(h)}px;background:${hmColor(it.r)}" title="${esc(nm)}${us?' ('+esc(it.c)+')':''} ${hmPct(it.r)} · 시총 ${hmCap(it.m,us)} · ${esc(it.s||'')}">${lab}</div>`;
     });
   });
   box.innerHTML=html;
-  box.querySelectorAll('.hm-c').forEach(el=>el.onclick=()=>hmOpen(el.dataset.c));
+  box.querySelectorAll('.hm-c').forEach(el=>el.onclick=e=>{ e.stopPropagation(); hmOpen(el.dataset.c, mk); });
+  return items;
+}
+function hmRender(){
+  const box=$('#hmMap'), D=HM_DATA[HM_MK]; if(!box||!D) return;
+  const us=HM_MK==='us', items=hmDraw(box, D, HM_MK, false); if(!items) return;
   /* 요약 */
   let up=0, dn=0, eq=0, wv=0, wm=0;
   items.forEach(it=>{ if(it.r==null) return; if(it.r>0) up++; else if(it.r<0) dn++; else eq++; wv+=it.m*it.r; wm+=it.m; });
@@ -10026,16 +10047,43 @@ function hmRender(){
   let kst=''; try{ const d=new Date(D.fetchedAt); kst=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ kst=t; }
   $('#hmSrc').textContent='출처: '+(D.src||'')+' · 받은 때 '+kst+((D.warnings&&D.warnings.length)?' · '+D.warnings.join(' · '):'');
 }
-function hmOpen(c){
-  const D=HM_DATA[HM_MK]; if(!D||typeof openChartView!=='function') return;
-  const us=HM_MK==='us', it=D.items.find(x=>x.c===c); if(!it) return;
+function hmOpen(c, mk){
+  mk=mk||HM_MK;
+  const D=HM_DATA[mk]; if(!D||typeof openChartView!=='function') return;
+  const us=mk==='us', it=D.items.find(x=>x.c===c); if(!it) return;
   const key=x=>us?('US:'+x.c):x.c;
   const rows=D.items.slice().sort((a,b)=>(b.m||0)-(a.m||0)).map(x=>[key(x), us?x.c:(x.n||x.c)]);
   openChartView('invpf', key(it), us?it.c:(it.n||it.c), rows);
 }
 $$('#trdHmap .hm-b[data-mk]').forEach(b=>b.onclick=()=>{ HM_MK=b.dataset.mk; try{ localStorage.setItem('kg_hmap_mk', HM_MK); }catch(e){} hmBuild(); });
 { const b=$('#hmRe'); if(b) b.onclick=()=>hmBuild(true); }
-{ let tm=null; window.addEventListener('resize', ()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const p=$('#trdHmap'); if(p && p.style.display!=='none' && p.offsetParent) hmRender(); }, 200); }); }
+/* 홈(시황) 화면 — 코스피·코스닥 카드 아래 작은 히트맵 두 장: 왼쪽 코스피, 오른쪽 S&P(미국 상위 100) (2026-12-08) */
+async function hmFetch(mk){
+  for(const base of [HMAP_URL, ...HMAP_URLS.filter(u=>u!==HMAP_URL)]){
+    try{ const r=await fetch(base.replace(/\/+$/,'')+'/?hmap='+mk); const j=await r.json(); if(j && j.ok && Array.isArray(j.items) && j.items.length){ HMAP_URL=base; HM_DATA[mk]=j; HM_AT[mk]=Date.now(); return j; } }catch(e){}
+  }
+  return null;
+}
+function hmHomePaint(mk){
+  const box=$(mk==='us'?'#hmHomeUS':'#hmHomeKR'), hd=$(mk==='us'?'#hmHomeUSr':'#hmHomeKRr'), D=HM_DATA[mk];
+  if(!box) return;
+  if(!D){ box.innerHTML='<div class="hm-msg" style="padding:14px 6px;font-size:12px">자료 없음</div>'; return; }
+  const items=hmDraw(box, D, mk, true); if(!items) return;
+  let wv=0, wm=0; items.forEach(it=>{ if(it.r!=null){ wv+=it.m*it.r; wm+=it.m; } });
+  const wr=wm?wv/wm:null;
+  if(hd){ hd.textContent=hmPct(wr); hd.style.color=wr>0?'#ff6b6b':wr<0?'#6ea8ff':'#c5cad8'; }
+}
+async function hmHome(force){
+  const sec=$('#market'); if(!sec || !$('#hmHomeKR')) return;
+  for(const mk of ['kr','us']){
+    if(force || !HM_DATA[mk] || Date.now()-(HM_AT[mk]||0) > 120000) await hmFetch(mk);
+    hmHomePaint(mk);
+  }
+}
+window.hmGoTrend=mk=>{ HM_MK=mk; try{ localStorage.setItem('kg_hmap_mk', mk); }catch(e){} if(typeof goSub==='function') goSub('trend'); setTimeout(()=>{ if(typeof setTrendView==='function') setTrendView('hmap'); window.scrollTo(0,0); }, 50); };
+setTimeout(()=>hmHome(), 1200);
+setInterval(()=>{ const sec=$('#market'); if(document.visibilityState==='visible' && sec && sec.classList.contains('on')) hmHome(); }, 180000);
+{ let tm=null; window.addEventListener('resize', ()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const p=$('#trdHmap'); if(p && p.style.display!=='none' && p.offsetParent) hmRender(); ['kr','us'].forEach(mk=>{ if(HM_DATA[mk]) hmHomePaint(mk); }); }, 200); }); }
 /* ===== 추세 › 제조업 PMI (2026-11-03) =====
    그래프는 최근 5년(61개월), 월별 표는 최근 13개월. 갱신할 때 61칸을 유지한다.
    값은 직접 적어 둔다 — 매달 첫 영업일 발표 뒤 months 에 한 칸, 각 v 에 값을 하나씩 더한다.
@@ -21024,7 +21072,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.08.-v11';
+const KG_APP_VER = '12.08.-v12';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
@@ -22673,6 +22721,7 @@ function goSub(which){
     const sc=$('#market'); if(sc) sc.classList.add('on');
     window.scrollTo(0,0);
     if(typeof renderMarket==='function') renderMarket();
+    setTimeout(()=>{ try{ if(typeof hmHome==='function') hmHome(); }catch(e){} }, 0);   /* 홈 히트맵 (2026-12-08) — 숨겨져 있던 동안 폭이 0 이라 다시 그린다 */
     return;
   }
 /* 종목분석(챠트·분석·장기투자·보고서) 중 지금 열려 있는 화면이 보고 있는 포트를 돌려준다.
