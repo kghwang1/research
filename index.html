@@ -9930,7 +9930,8 @@ function setTrendView(v){
 /* ===== 추세 › 히트맵 (2026-12-08) =====
    칸 크기 = 시가총액, 색 = 등락률, 업종별 묶음. 자료는 kg-hmap 워커 ?hmap=kr|us
    (한국: KRX 업종분류 + 네이버 장중 등락률, 미국: 나스닥 스크리너). 칸을 누르면 종목분석(챠트)으로. */
-let HMAP_URL='https://kg-hmap.kghwang1.workers.dev';
+let HMAP_URL='https://worker-hmaps.kghwang1.workers.dev';   /* Cloudflare 워커 이름 worker-hmaps (2026-12-08). 안 되면 kg-hmap 주소도 차례로 시도 */
+const HMAP_URLS=['https://worker-hmaps.kghwang1.workers.dev','https://kg-hmap.kghwang1.workers.dev'];
 let HM_MK='kr'; try{ const v=localStorage.getItem('kg_hmap_mk'); if(v==='us') HM_MK='us'; }catch(e){}
 const HM_DATA={}, HM_AT={}; let HM_BUSY=false;
 /* 스퀘어리파이 트리맵 — items 는 v 큰 순서, 돌려주는 칸은 {o,x,y,w,h} */
@@ -9972,12 +9973,15 @@ async function hmBuild(force){
   const mk=HM_MK, box=$('#hmMap');
   if(!D && box) box.innerHTML='<div class="hm-msg">불러오는 중…</div>';
   try{
-    const r=await fetch(HMAP_URL.replace(/\/+$/,'')+'/?hmap='+mk);
-    const d=await r.json();
+    let d=null, lastErr=null;
+    for(const base of [HMAP_URL, ...HMAP_URLS.filter(u=>u!==HMAP_URL)]){
+      try{ const r=await fetch(base.replace(/\/+$/,'')+'/?hmap='+mk); const j=await r.json(); if(j && j.ok){ d=j; HMAP_URL=base; break; } d=d||j; }catch(e){ lastErr=e; }
+    }
+    if(!d && lastErr) throw lastErr;
     if(!d || !d.ok || !Array.isArray(d.items) || !d.items.length) throw new Error((d&&(d.error||(d.warnings||[]).join(' · ')))||'자료 없음');
     HM_DATA[mk]=d; HM_AT[mk]=Date.now();
   }catch(e){
-    if(!HM_DATA[mk] && box && mk===HM_MK) box.innerHTML='<div class="hm-msg">히트맵 자료를 받지 못했습니다.<br>kg-hmap 워커를 아직 올리지 않았거나 응답이 없습니다.<br><span style="font-size:11.5px">('+esc(String(e&&e.message||e))+')</span></div>';
+    if(!HM_DATA[mk] && box && mk===HM_MK) box.innerHTML='<div class="hm-msg">히트맵 자료를 받지 못했습니다.<br>히트맵 워커(worker-hmaps)가 응답하지 않습니다.<br><span style="font-size:11.5px">('+esc(String(e&&e.message||e))+')</span></div>';
     console.error('hmap', e);
   }finally{ HM_BUSY=false; }
   if(mk===HM_MK && HM_DATA[mk]) hmRender();
@@ -21020,7 +21024,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.08.-v10';
+const KG_APP_VER = '12.08.-v11';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
