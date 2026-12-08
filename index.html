@@ -806,6 +806,26 @@
   .pmi-tbl td:first-child{color:#c5cad8;font-weight:500}
   .pmi-tbl td.soft::after{content:'*';color:var(--dim)}
   .pmi-box{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 12px;margin:10px 0}
+  /* 추세 › 히트맵 (2026-12-08) */
+  .hm-top{display:flex;align-items:center;gap:8px;margin:4px 0 6px}
+  .hm-ttl{font-size:15px;font-weight:800;color:#f2c800;flex:1;min-width:0}
+  .hm-btns{display:flex;gap:6px;justify-content:flex-end}
+  .hm-b{padding:6px 12px;border-radius:8px;border:1px solid #5a6172;background:#000;color:#c5cad8;font-size:13px;font-weight:700;cursor:pointer}
+  .hm-b.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+  .hm-sum{font-size:12.5px;color:var(--sub);margin:0 0 6px;line-height:1.6}
+  .hm-sum b{color:#fff}
+  .hm-legend{display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:11px;color:var(--sub);margin:0 0 6px}
+  .hm-legend i{display:inline-block;width:22px;height:10px}
+  .hm-legend span{margin:0 4px}
+  .hm-map{position:relative;width:100%;min-height:200px;background:#0c0e14;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .hm-msg{padding:30px 12px;text-align:center;color:var(--sub);font-size:13px;line-height:1.7}
+  .hm-sec{position:absolute;box-sizing:border-box;border:1px solid #0c0e14}
+  .hm-sh{position:absolute;left:0;right:0;top:0;height:15px;line-height:15px;padding:0 4px;font-size:11px;font-weight:800;color:#e6e9f0;background:#1b1f2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hm-c{position:absolute;box-sizing:border-box;border:1px solid #0c0e14;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#fff;overflow:hidden;cursor:pointer;text-align:center;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .hm-c:hover{outline:2px solid #fff;outline-offset:-2px;z-index:2}
+  .hm-c .n{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
+  .hm-c .r{font-weight:700;opacity:.95}
   .pmi-box h3{margin:0 0 6px;font-size:14px;color:#f2c800}
   .pmi-box p,.pmi-box li{font-size:13px;line-height:1.7;color:var(--ink)}
   .pmi-box p{margin:0 0 4px}
@@ -3004,6 +3024,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="trd-bar">
    <button class="tf on" data-tv="psy">외국인 투자심리</button>
    <button class="tf" data-tv="flow">외국인 매매동향</button>
+   <button class="tf" data-tv="hmap">히트맵</button>
   </div>
   <div class="pnl-wrap">
   <div id="trdPsy" class="trd-pane">
@@ -3090,6 +3111,29 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <div class="trank-note" id="frankNote">불러오는 중…</div>
   </div>
   </div><!-- /trdFlow -->
+  <!-- 추세 › 히트맵 (2026-12-08) — 칸 크기 = 시가총액, 색 = 등락률, 업종별 묶음. 자료는 kg-hmap 워커 ?hmap=kr|us -->
+  <div id="trdHmap" class="trd-pane" style="display:none">
+   <div class="hm-top">
+    <div class="hm-ttl" id="hmTtl">히트맵</div>
+    <div class="hm-btns"><button type="button" class="hm-b" data-mk="kr">코스피200</button><button type="button" class="hm-b" data-mk="us">미국</button><button type="button" class="hm-b hm-re" id="hmRe" title="다시 받기">↻</button></div>
+   </div>
+   <div class="hm-sum" id="hmSum"></div>
+   <div class="hm-legend"><span>−3%</span><i style="background:#1f5fd6"></i><i style="background:#2f5a9e"></i><i style="background:#334866"></i><i style="background:#3a3f4b"></i><i style="background:#6e3437"></i><i style="background:#a82c30"></i><i style="background:#e02424"></i><span>+3%</span></div>
+   <div class="hm-map" id="hmMap"><div class="hm-msg">불러오는 중…</div></div>
+   <div class="pmi-src" id="hmSrc"></div>
+   <div class="pmi-box">
+    <h3 style="font-size:15px">[해설]</h3>
+    <ul>
+     <li><b>칸 크기</b> - 시가총액. 큰 칸일수록 지수에 미치는 힘이 큽니다.</li>
+     <li><b>칸 색</b> - 오늘 등락률. 빨강 = 상승, 파랑 = 하락, 진할수록 많이 움직임(±3% 이상은 가장 진한 색). 미국도 같은 색 규칙입니다.</li>
+     <li><b>묶음</b> - 같은 업종(섹터)끼리 모았습니다. 묶음 이름 옆 숫자는 그 업종의 시가총액 가중 등락률입니다.</li>
+     <li><b>읽는 법</b> - 큰 칸이 빨가면 지수가 오르는 날, 큰 칸은 파란데 작은 칸이 빨가면 중소형주 장세입니다. 한 업종만 진하게 물들면 그 업종으로 돈이 몰린 날입니다.</li>
+     <li><b>누르면</b> - 그 종목의 종목분석(챠트) 화면으로 갑니다. 마우스를 올리면 이름·등락률·시가총액이 보입니다.</li>
+     <li><b>범위</b> - 코스피200 은 코스피 시가총액 상위 200종목(코스피200 구성과 거의 같음), 미국은 시가총액 상위 100종목입니다.</li>
+     <li><b>시각</b> - 한국은 장중 등락률(네이버 증권), 미국은 지연 시세라 한국 낮 시간에는 전날 미국 장 결과입니다.</li>
+    </ul>
+   </div>
+  </div><!-- /trdHmap -->
 
 
 
@@ -9868,11 +9912,12 @@ window.addEventListener('message', e=>{
 });
 function setTrendView(v){
   if(v==='idx') v='idx2';   // 예전 지수분석을 마지막으로 봤던 경우
-  v=(v==='flow')?v:'psy';   /* 위험지표·제조업 PMI·물가/실업률은 2026-12-05 경제 메뉴로 옮김 */   // 비차익은 2026-11-25 외국인 투자심리 맨 아래로 옮김   // 하이일드·MOVE·VIX 는 2026-11-25 STUDY 로 옮김
+  v=(v==='flow'||v==='hmap')?v:'psy';   /* 위험지표·제조업 PMI·물가/실업률은 2026-12-05 경제 메뉴로 옮김 */   // 비차익은 2026-11-25 외국인 투자심리 맨 아래로 옮김   // 하이일드·MOVE·VIX 는 2026-11-25 STUDY 로 옮김
   try{ localStorage.setItem(TRD_KEY, v); }catch(e){}
   $$('.trd-bar:not(.eco-bar) .tf').forEach(b=>b.classList.toggle('on', b.dataset.tv===v));
   const show=(id,on)=>{ const el=$('#'+id); if(el) el.style.display=on?'':'none'; };
-  show('trdPsy', v==='psy'); show('trdFlow', v==='flow');
+  show('trdPsy', v==='psy'); show('trdFlow', v==='flow'); show('trdHmap', v==='hmap');
+  if(v==='hmap') setTimeout(()=>{ try{ hmBuild(); }catch(e){ console.error(e); } }, 0);   /* 히트맵 (2026-12-08) */
   /* 그래프 5개는 추세 화면이 실제로 열려 있을 때만 불러온다 (시황만 볼 때 미리 받지 않게) */
   const sec=$('#valuation');
   if(v==='psy' && sec && sec.classList.contains('on')){ try{ narbBuild(); }catch(e){ console.error(e); } try{ futBuild(); }catch(e){ console.error(e); } }
@@ -9882,6 +9927,111 @@ function setTrendView(v){
     try{ if(typeof DEP_VIEW!=='undefined' && DEP_VIEW.length && typeof drawDeposit==='function') drawDeposit(); }catch(e){}
   }, 0);
 }
+/* ===== 추세 › 히트맵 (2026-12-08) =====
+   칸 크기 = 시가총액, 색 = 등락률, 업종별 묶음. 자료는 kg-hmap 워커 ?hmap=kr|us
+   (한국: KRX 업종분류 + 네이버 장중 등락률, 미국: 나스닥 스크리너). 칸을 누르면 종목분석(챠트)으로. */
+let HMAP_URL='https://kg-hmap.kghwang1.workers.dev';
+let HM_MK='kr'; try{ const v=localStorage.getItem('kg_hmap_mk'); if(v==='us') HM_MK='us'; }catch(e){}
+const HM_DATA={}, HM_AT={}; let HM_BUSY=false;
+/* 스퀘어리파이 트리맵 — items 는 v 큰 순서, 돌려주는 칸은 {o,x,y,w,h} */
+function hmLayout(items, x, y, w, h){
+  const out=[]; const tot=items.reduce((a,b)=>a+b.v,0); if(!tot||w<=0||h<=0) return out;
+  const sc=(w*h)/tot; let rest=items.map(o=>({o,a:o.v*sc})), X=x, Y=y, W=w, H=h;
+  while(rest.length){
+    const side=Math.max(1e-6, Math.min(W,H));
+    const worst=r=>{ const s=r.reduce((a,b)=>a+b.a,0); let mx=0, mn=Infinity; r.forEach(z=>{ if(z.a>mx) mx=z.a; if(z.a<mn) mn=z.a; }); return Math.max(side*side*mx/(s*s), (s*s)/(side*side*Math.max(mn,1e-9))); };
+    let row=[rest[0]], i=1;
+    while(i<rest.length && worst(row.concat([rest[i]]))<=worst(row)){ row.push(rest[i]); i++; }
+    const s=row.reduce((a,b)=>a+b.a,0);
+    if(W>=H){ const cw=s/Math.max(H,1e-6); let yy=Y; row.forEach(z=>{ const hh=z.a/Math.max(cw,1e-6); out.push({o:z.o,x:X,y:yy,w:cw,h:hh}); yy+=hh; }); X+=cw; W-=cw; }
+    else    { const ch=s/Math.max(W,1e-6); let xx=X; row.forEach(z=>{ const ww=z.a/Math.max(ch,1e-6); out.push({o:z.o,x:xx,y:Y,w:ww,h:ch}); xx+=ww; }); Y+=ch; H-=ch; }
+    rest=rest.slice(i);
+  }
+  return out;
+}
+/* 등락률 → 색 (±3% 에서 가장 진함). 빨강 상승 · 파랑 하락 */
+function hmColor(r){
+  if(r==null||!isFinite(r)) return '#3a3f4b';
+  const t=Math.min(1, Math.abs(r)/3), a=[58,63,75], b=r>=0?[224,36,36]:[31,95,214];
+  const m=a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+  return 'rgb('+m.join(',')+')';
+}
+function hmPct(r){ return (r==null||!isFinite(r))?'-':((r>0?'+':'')+r.toFixed(2)+'%'); }
+function hmCap(m, us){
+  if(m==null) return '-';
+  if(us) return m>=1e6?('$'+(m/1e6).toFixed(2)+'조'):('$'+Math.round(m/1e3).toLocaleString()+'억');   /* 백만달러 → 조·억 달러 */
+  return m>=1e4?((m/1e4).toFixed(1)+'조원'):(Math.round(m).toLocaleString()+'억원');
+}
+function hmPaintBtns(){ $$('#trdHmap .hm-b[data-mk]').forEach(b=>b.classList.toggle('on', b.dataset.mk===HM_MK)); }
+async function hmBuild(force){
+  hmPaintBtns();
+  const D=HM_DATA[HM_MK];
+  if(D && !force && Date.now()-(HM_AT[HM_MK]||0) < 120000){ hmRender(); return; }
+  if(D) hmRender();
+  if(HM_BUSY) return; HM_BUSY=true;
+  const mk=HM_MK, box=$('#hmMap');
+  if(!D && box) box.innerHTML='<div class="hm-msg">불러오는 중…</div>';
+  try{
+    const r=await fetch(HMAP_URL.replace(/\/+$/,'')+'/?hmap='+mk);
+    const d=await r.json();
+    if(!d || !d.ok || !Array.isArray(d.items) || !d.items.length) throw new Error((d&&(d.error||(d.warnings||[]).join(' · ')))||'자료 없음');
+    HM_DATA[mk]=d; HM_AT[mk]=Date.now();
+  }catch(e){
+    if(!HM_DATA[mk] && box && mk===HM_MK) box.innerHTML='<div class="hm-msg">히트맵 자료를 받지 못했습니다.<br>kg-hmap 워커를 아직 올리지 않았거나 응답이 없습니다.<br><span style="font-size:11.5px">('+esc(String(e&&e.message||e))+')</span></div>';
+    console.error('hmap', e);
+  }finally{ HM_BUSY=false; }
+  if(mk===HM_MK && HM_DATA[mk]) hmRender();
+}
+function hmRender(){
+  const box=$('#hmMap'), D=HM_DATA[HM_MK]; if(!box||!D) return;
+  const us=HM_MK==='us', items=D.items.filter(it=>it.m>0);
+  const W=box.clientWidth; if(!W) return;
+  const H=Math.round(W<=700 ? W*1.35 : Math.min(760, Math.max(420, W*0.6)));
+  box.style.height=H+'px';
+  /* 업종별 묶기 */
+  const g=new Map();
+  items.forEach(it=>{ const k=it.s||'기타'; if(!g.has(k)) g.set(k,{s:k,v:0,rv:0,rm:0,list:[]}); const o=g.get(k); o.v+=it.m; o.list.push(it); if(it.r!=null){ o.rv+=it.m*it.r; o.rm+=it.m; } });
+  const secs=[...g.values()].sort((a,b)=>b.v-a.v);
+  const sr=hmLayout(secs.map(S=>({v:S.v,S})), 0, 0, W, H);
+  const f1=v=>v.toFixed(1);
+  let html='';
+  sr.forEach(R=>{
+    const S=R.o.S, sRate=S.rm?S.rv/S.rm:null, hd=(R.h>40 && R.w>46)?15:0;
+    html+=`<div class="hm-sec" style="left:${f1(R.x)}px;top:${f1(R.y)}px;width:${f1(R.w)}px;height:${f1(R.h)}px">${hd?`<div class="hm-sh" title="${esc(S.s)} ${hmPct(sRate)}">${esc(S.s)} <span style="color:${sRate>0?'#ff6b6b':sRate<0?'#6ea8ff':'#c5cad8'}">${hmPct(sRate)}</span></div>`:''}</div>`;
+    const cells=hmLayout(S.list.sort((a,b)=>b.m-a.m).map(it=>({v:it.m,it})), R.x+1, R.y+hd+1, Math.max(0,R.w-2), Math.max(0,R.h-hd-2));
+    cells.forEach(c=>{
+      const it=c.o.it, w=c.w, h=c.h, fs=Math.max(9, Math.min(24, Math.sqrt(w*h)/5.5));
+      const nm=it.n||it.c, showN=w>=fs*2.4 && h>=fs*1.3, showR=showN && h>=fs*2.7;
+      const lab=showN?`<span class="n" style="font-size:${f1(fs)}px">${esc(us?it.c:nm)}</span>${showR?`<span class="r" style="font-size:${f1(fs*0.78)}px">${hmPct(it.r)}</span>`:''}`:'';
+      html+=`<div class="hm-c" data-c="${esc(it.c)}" style="left:${f1(c.x)}px;top:${f1(c.y)}px;width:${f1(w)}px;height:${f1(h)}px;background:${hmColor(it.r)}" title="${esc(nm)}${us?' ('+esc(it.c)+')':''} ${hmPct(it.r)} · 시총 ${hmCap(it.m,us)} · ${esc(it.s||'')}">${lab}</div>`;
+    });
+  });
+  box.innerHTML=html;
+  box.querySelectorAll('.hm-c').forEach(el=>el.onclick=()=>hmOpen(el.dataset.c));
+  /* 요약 */
+  let up=0, dn=0, eq=0, wv=0, wm=0;
+  items.forEach(it=>{ if(it.r==null) return; if(it.r>0) up++; else if(it.r<0) dn++; else eq++; wv+=it.m*it.r; wm+=it.m; });
+  const wr=wm?wv/wm:null, rs=items.filter(it=>it.r!=null).slice().sort((a,b)=>b.r-a.r);
+  const nm=it=>esc(us?it.c:(it.n||it.c));
+  const col=v=>v>0?'#ff6b6b':v<0?'#6ea8ff':'#c5cad8';
+  $('#hmTtl').textContent=us?'미국 시가총액 상위 '+items.length+'종목':'코스피 시가총액 상위 '+items.length+'종목';
+  $('#hmSum').innerHTML=`상승 <b style="color:#ff6b6b">${up}</b> · 하락 <b style="color:#6ea8ff">${dn}</b> · 보합 ${eq} · 시총 가중 등락률 <b style="color:${col(wr)}">${hmPct(wr)}</b><br>`+
+    `많이 오른 종목 ${rs.slice(0,3).map(it=>nm(it)+' <b style="color:'+col(it.r)+'">'+hmPct(it.r)+'</b>').join(' · ')}<br>`+
+    `많이 내린 종목 ${rs.slice(-3).reverse().map(it=>nm(it)+' <b style="color:'+col(it.r)+'">'+hmPct(it.r)+'</b>').join(' · ')}`;
+  const t=String(D.fetchedAt||'').slice(0,16);
+  let kst=''; try{ const d=new Date(D.fetchedAt); kst=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ kst=t; }
+  $('#hmSrc').textContent='출처: '+(D.src||'')+' · 받은 때 '+kst+((D.warnings&&D.warnings.length)?' · '+D.warnings.join(' · '):'');
+}
+function hmOpen(c){
+  const D=HM_DATA[HM_MK]; if(!D||typeof openChartView!=='function') return;
+  const us=HM_MK==='us', it=D.items.find(x=>x.c===c); if(!it) return;
+  const key=x=>us?('US:'+x.c):x.c;
+  const rows=D.items.slice().sort((a,b)=>(b.m||0)-(a.m||0)).map(x=>[key(x), us?x.c:(x.n||x.c)]);
+  openChartView('invpf', key(it), us?it.c:(it.n||it.c), rows);
+}
+$$('#trdHmap .hm-b[data-mk]').forEach(b=>b.onclick=()=>{ HM_MK=b.dataset.mk; try{ localStorage.setItem('kg_hmap_mk', HM_MK); }catch(e){} hmBuild(); });
+{ const b=$('#hmRe'); if(b) b.onclick=()=>hmBuild(true); }
+{ let tm=null; window.addEventListener('resize', ()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const p=$('#trdHmap'); if(p && p.style.display!=='none' && p.offsetParent) hmRender(); }, 200); }); }
 /* ===== 추세 › 제조업 PMI (2026-11-03) =====
    그래프는 최근 5년(61개월), 월별 표는 최근 13개월. 갱신할 때 61칸을 유지한다.
    값은 직접 적어 둔다 — 매달 첫 영업일 발표 뒤 months 에 한 칸, 각 v 에 값을 하나씩 더한다.
@@ -20870,7 +21020,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.08.-v9';
+const KG_APP_VER = '12.08.-v10';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
