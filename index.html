@@ -3301,7 +3301,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sum" id="ecoJobSum"></div>
    <div class="i2-now" id="ecoNowJ"></div>
    <div class="ixa-card" ><div class="ixa-h i2-h"><div class="eco-hrow"><b>실업률</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 · 한국 · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 미국 2025년 10월은 셧다운으로 미집계</span></div><div id="cpiLegU" class="cpi-leg" style="display:none"></div><div id="cpiChU"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>삼의 법칙 (경기침체 신호)</b><span class="pmi-sub">미국 실업률 3개월 평균 − 앞 12개월 중 가장 낮은 3개월 평균 · 0.5%p(점선) 이상이면 신호 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegS" class="cpi-leg"></div><div id="ecoChS"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>Sahm's Rule</b><span class="pmi-sub">미국 실업률 3개월 평균 − 앞 12개월 중 가장 낮은 3개월 평균 · 0.5%p(빨간 점선) 이상·붉은 영역이면 신호 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegS" class="cpi-leg"></div><div id="ecoChS"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 핵심 연령층 고용률 · 경제활동참가율</b><span class="pmi-sub">25~54세 고용률(왼쪽 눈금) · 경제활동참가율 16세 이상(점선, 끝값·마우스로 읽음) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegE" class="cpi-leg"></div><div id="ecoChE"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구</b><span class="pmi-sub">비농업 고용 한 달 증감(막대, 천 명, 왼쪽 눈금) · 신규 실업수당 청구(선, 천 건, 오른쪽 눈금) · 계절조정 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegP" class="cpi-leg" style="display:none"></div><div id="ecoChP"></div></div>
    <div class="pmi-src" id="ecoSrcJ"></div>
@@ -10526,8 +10526,8 @@ function cpiSvg(id, S, o){
   S=S.map(se=>Object.assign({}, se, {pts:se.pts.filter(p=>p[0]>=T0 && p[0]<=T1)}));   /* 기간 밖 점은 그리지 않는다 (v19) — 오른쪽 끝도 (끌어 옮기기, 2026-12-08) */
   let s=`<svg class="pmi-svg" viewBox="0 0 ${W} ${H}" role="img">`;
   if(!o.noAxis) for(let k=0, v=lo; v<=hi+1e-9; k++, v=lo+k*o.step){ const y=Y(v).toFixed(1), ref=o.ref!=null && Math.abs(v-o.ref)<1e-9;
-    s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${ref?'#8b92a6':'#262b3a'}" stroke-width="${ref?1.3:1}"${ref?' stroke-dasharray="6 4"':''}/>`
-     +`<text x="${L-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="12" fill="${ref?'#ffffff':'#d0d5e2'}"${ref?' font-weight="700"':''}>${+v.toFixed(2)}${o.u||''}</text>`; }
+    s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${ref?(o.refCol||'#8b92a6'):'#262b3a'}" stroke-width="${ref?(o.refCol?1.8:1.3):1}"${ref?' stroke-dasharray="6 4"':''}/>`
+     +`<text x="${L-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="12" fill="${ref?(o.refCol||'#ffffff'):'#d0d5e2'}"${ref?' font-weight="700"':''}>${+v.toFixed(2)}${o.u||''}</text>`; }
   /* 둘째 눈금 (2026-12-05) — 그래프 안 오른쪽에, 왼쪽 눈금 칸과 같은 자리 */
   if(o.ax2){ const n=Math.round((hi-lo)/o.step); for(let k=0;k<=n;k++){ const v2=o.ax2.lo+k*(o.ax2.hi-o.ax2.lo)/n, y=Y(lo+k*o.step);
       s+=o.ax2out ? `<text x="${W-R+8}" y="${(y+4).toFixed(1)}" text-anchor="start" font-size="12" fill="${o.ax2.col}">${+v2.toFixed(1)}${o.ax2.u||''}</text>`   /* 오른쪽 바깥 눈금 (2026-12-07) */
@@ -10548,6 +10548,9 @@ function cpiSvg(id, S, o){
      +`<text x="${x}" y="${H-9}" text-anchor="middle" font-size="11.5" fill="${jan?'#e6e9f0':'#aab0bf'}"${jan?' font-weight="700"':''}>${ds}</text>`;
     m=new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth()+stM, 1)); }
   }
+  /* 값 구간 칠하기 (2026-12-09) — o.band:{lo, hi(없으면 맨 위), col, op} */
+  if(o.band){ const b=o.band, ya=Y(b.hi!=null?b.hi:hi), yb=Y(b.lo);
+    s+=`<rect x="${L}" y="${Math.min(ya,yb).toFixed(1)}" width="${W-L-R}" height="${Math.abs(yb-ya).toFixed(1)}" fill="${b.col}" fill-opacity="${b.op||0.15}"/>`; }
   const ends=[];
   /* 막대 — 기준값(se.bar)에서 위아래로, 막대 계열이 여럿이면 한 달 안에 나란히 */
   const BS=S.filter(se=>se.bar!=null), mw=(W-L-R)/((T1-T0)/(30.4*86400000))*(se0=>se0&&se0.wk?7/30.4:(se0&&se0.q?2.4:1))(BS[0]);   /* q: 분기 막대 (2026-12-07) */
@@ -11307,7 +11310,7 @@ function ecoSahmRender(){
   const A=ECO_SAHM.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')]).filter(p=>p[0]>=CPI_T0);
   const S=[{k:'sahm', nm:'삼의 법칙', col:'#f2c800', mon:1, dec:2, u:'%p', pts:A}];
   const r=ecoRange(S,0.25,0.05);
-  cpiSvg('ecoChS', S, {lo:Math.min(-0.25,r.lo), hi:Math.max(0.75,r.hi), step:0.25, ref:0.5, u:'', leg:true});
+  cpiSvg('ecoChS', S, {lo:Math.min(-0.25,r.lo), hi:Math.max(0.75,r.hi), step:0.25, ref:0.5, refCol:'#d32f2f', band:{lo:0.5, col:'#e53935', op:0.16}, u:'', leg:true});   /* 0.5 신호선 진한 빨강 · 0.5 이상 붉은 영역 */
   const R=ECO_SAHM.filter(x=>x[1]!=null), a=R[R.length-1], m3=R[Math.max(0,R.length-4)], v=a[1];
   const st=v>=0.5?'<b style="color:#e53935">신호 켜짐</b> (0.5%p 이상)':(v>=0.3?'<b style="color:#ef8a50">주의</b> (0.3~0.5%p)':'<b style="color:#3fb950">신호 없음</b> (0.5%p까지 '+(0.5-v).toFixed(2)+'%p 남음)');
   $('#ecoLegS').innerHTML=ecoLegItem(S[0], (v>0?'+':'')+v.toFixed(2)+'%p', cpiMon(a[0])+' · 3개월 '+cpiSg(v-m3[1],2)+'%p · '+st);
@@ -21088,7 +21091,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.09.-v1';
+const KG_APP_VER = '12.09.-v3';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
