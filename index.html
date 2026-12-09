@@ -3274,6 +3274,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowC"></div>
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
    <div class="pmi-src" id="cpiSrc"></div>
+   <div class="eco-sum" id="ecoCpiSum" style="margin-top:10px"></div><!-- 물가 요약 카드 (2026-12-09) -->
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
     <h3 style="margin-top:8px">물가지수해설 — CPI와 PCE</h3>
@@ -3298,13 +3299,13 @@ DPS ÷ 배당수익률 = ?</code></pre>
 
   <!-- 경제 › 고용 — 실업률(물가/실업률에서 옮김) · 비농업 고용 · 신규 실업수당 청구 (2026-12-05) -->
   <div id="ecoJob" class="trd-pane" style="display:none">
-   <div class="eco-sum" id="ecoJobSum"></div>
    <div class="i2-now" id="ecoNowJ"></div>
    <div class="ixa-card" ><div class="ixa-h i2-h"><div class="eco-hrow"><b>실업률</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 · 한국 · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 미국 2025년 10월은 셧다운으로 미집계</span></div><div id="cpiLegU" class="cpi-leg" style="display:none"></div><div id="cpiChU"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>Sahm's Rule</b><span class="pmi-sub">미국 실업률 3개월 평균 − 앞 12개월 중 가장 낮은 3개월 평균 · 0.5%p(빨간 점선) 이상·붉은 영역이면 신호 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegS" class="cpi-leg"></div><div id="ecoChS"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 핵심 연령층 고용률 · 경제활동참가율</b><span class="pmi-sub">25~54세 고용률(막대, 왼쪽 눈금) · 경제활동참가율 16세 이상(점선, 끝값·마우스로 읽음) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegE" class="cpi-leg"></div><div id="ecoChE"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구(해고)</b><span class="pmi-sub">비농업 고용 한 달 증감(선, 천 명, 왼쪽 눈금) · 신규 실업수당 청구(막대, 천 건, 오른쪽 눈금) · 계절조정 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegP" class="cpi-leg" style="display:none"></div><div id="ecoChP"></div></div>
    <div class="pmi-src" id="ecoSrcJ"></div>
+   <div class="eco-sum" id="ecoJobSum" style="margin-top:10px"></div><!-- 해설 위로 옮김 (2026-12-09) -->
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
     <ul>
@@ -10679,6 +10680,16 @@ function cpiNow(){
     h+=`<li><b>주가 (최근 3개월)</b> `+S.map(se=>{ const j=cpiLast(se.pts); if(j<0) return ''; const a=cpiAgo(se.pts,j,91), r=(se.pts[j][3]/a[3]-1)*100; return `${se.nm} ${r>=0?'+':''}${r.toFixed(1)}%`; }).filter(Boolean).join(' · ')+`</li>`; }
   h+=`</ul><p class="i2-note">물가가 오르는 동안 금리(특히 2년물)가 같이 오르고, 그때 주가가 어떻게 움직였는지 그래프들을 위아래로 맞춰 보세요. 한 그래프에 마우스를 올리면 모든 그래프의 같은 날짜가 함께 표시됩니다.</p>`;
   $('#cpiNow').innerHTML=h;
+  /* 물가 요약 카드 — 해설 위 (2026-12-09): 물가 방향 · 근원PCE 와 목표 2% · 근원끼리 순서 */
+  if($('#ecoCpiSum')){
+    const lj=i=>{ let j=CPI_M.length-1; while(j>0 && CPI_M[j][i]==null) j--; return CPI_M[j]; }, a=lj(5), b=lj(6), pc=b[6], gap=pc-2;
+    const l2=`근원 PCE가 <b>${pc.toFixed(1)}%</b>(${cpiMon(b[0])})로 목표 물가 2.0%보다 `
+      +(gap>=0.3?`<span class="up">${gap.toFixed(1)}%p 높습니다</span>.`:(gap<=-0.3?`<span class="dn">${(-gap).toFixed(1)}%p 낮습니다</span>.`:'<span class="fl">비슷합니다</span>.'));
+    const l3=pc>a[5] ? `근원 PCE가 근원 CPI(${a[5].toFixed(1)}%, ${cpiMon(a[0])})보다 더 높아 <b>근원끼리는 순서가 뒤집혔습니다</b>.`
+      : `근원 CPI(${a[5].toFixed(1)}%)가 근원 PCE보다 높은 보통 순서입니다.`;
+    $('#ecoCpiSum').innerHTML=`<div class="tl">최근 물가 변화 (미국)</div><b>${lead}</b><br>${l2}<br>${l3}`
+      +`<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 위 그래프의 숫자로 자동 판단한 것입니다 · 물가 방향은 미국 CPI를 6개월 전과 비교 · 목표 물가는 연준 기준(근원 PCE 2%)</div>`;
+  }
 }
 function cpiRender(){
   const S=cpiSer();
@@ -11006,18 +11017,28 @@ function ecoRender(){
     const U=CPI_UN_US, u1=U[U.length-1], u0=U[U.length-4], du=+(u1[1]-u0[1]).toFixed(1);
     const P=ECO_PAY, avg=a=>a.reduce((x,r)=>x+r[1],0)/a.length, p1=avg(P.slice(-3)), p0=avg(P.slice(-6,-3)), dp=p1-p0;
     const C=ECO_IC, c1=avg(C.slice(-4)), c0=avg(C.slice(-8,-4)), dc=c1-c0;
-    const sU=du<=-0.1?1:(du>=0.1?-1:0), sP=dp>20?1:(dp<-20?-1:0), sC=dc<-3?1:(dc>3?-1:0), sc=sU+sP+sC;
+    /* 핵심 연령층(25~54세) 고용률 — 3개월 전 대비 0.2%p 이상 움직이면 상승·하락 (2026-12-09) */
+    const EP=ECO_EP.filter(r=>r[1]!=null), e1=EP[EP.length-1], e0=EP[EP.length-4], de=+(e1[1]-e0[1]).toFixed(1);
+    const sE=de>=0.2?1:(de<=-0.2?-1:0);
+    const sU=du<=-0.1?1:(du>=0.1?-1:0), sP=dp>20?1:(dp<-20?-1:0), sC=dc<-3?1:(dc>3?-1:0), sc=sU+sP+sC+sE;
     const w=(sg,good,bad,flat)=>sg>0?`<span class="${good==='감소'?'dn':'up'}">${good}</span>`:(sg<0?`<span class="${bad==='증가'?'up':'dn'}">${bad}</span>`:`<span class="fl">${flat}</span>`);
     const ym=x=>(+x.slice(5,7))+'월';
     const line1=`최근 실업률은 ${w(sU,'감소','증가','보합')}, `
       +`비농업 고용 증가는 ${dp>20?'<span class="up">확대</span>':(dp<-20?'<span class="dn">둔화</span>':'<span class="fl">비슷</span>')}, `
-      +`신규 실업수당 청구는 ${w(sC,'감소','증가','보합')}했습니다.`;   /* 숫자는 아래 카드에 (2026-12-05) */
+      +`신규 실업수당 청구는 ${w(sC,'감소','증가','보합')}했고, `
+      +`핵심 연령층 고용률은 ${e1[1].toFixed(1)}%로 ${sE>0?'<span class="up">상승</span>':(sE<0?'<span class="dn">하락</span>':'<span class="fl">보합</span>')}했습니다.`;
+    /* 실업률과 고용률을 맞춰 본 해석 (2026-12-09) */
+    const lineE = sU<0 && sE>=0 ? '실업률은 올랐지만 핵심 연령층 고용률은 유지돼, <b>해고보다 일을 찾는 사람이 늘어난 영향</b>이 큽니다.'
+      : sU>0 && sE<=0 ? '실업률은 내렸지만 핵심 연령층 고용률이 늘지 않아, <b>일을 찾는 사람이 줄어든 착시</b>일 수 있습니다.'
+      : sU<0 && sE<0 ? '실업률이 오르고 핵심 연령층 고용률도 내려, <b>실제로 일자리가 줄고</b> 있습니다.'
+      : sU>0 && sE>0 ? '실업률이 내리고 핵심 연령층 고용률도 올라, <b>실제로 일자리가 늘고</b> 있습니다.'
+      : '';   /* 숫자는 아래 카드에 (2026-12-05) */
     const line2 = sc>=2 ? '고용이 탄탄해 <b>경기가 좋아지는 쪽</b>입니다. 금리를 내리기 어렵고 <b>금리 인상 압력이 커지는</b> 흐름입니다.'
       : sc===1 ? '고용이 <b>대체로 탄탄</b>합니다. 물가가 높은 지금은 <b>금리 인하보다 인상 쪽 압력이 조금 더 큽니다</b>.'
       : sc===0 ? '고용 지표가 <b>엇갈립니다</b>. 고용만으로는 금리 방향 압력이 뚜렷하지 않습니다.'
       : sc===-1 ? '고용이 <b>조금씩 식는 쪽</b>입니다. 금리 인상 압력은 줄고 <b>인하 기대가 조금 커질</b> 수 있습니다.'
       : '고용이 <b>뚜렷이 식고</b> 있어 경기 둔화 신호입니다. <b>금리 인하 압력이 커지는</b> 흐름입니다.';
-    $('#ecoJobSum').innerHTML=`<div class="tl">최근 고용 변화 (미국)</div>${line1}<br>${line2}<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 아래 그래프의 숫자로 자동 판단한 것입니다 · 실업률은 3개월 전, 고용은 앞 3개월, 청구는 앞 4주와 비교</div>`;
+    $('#ecoJobSum').innerHTML=`<div class="tl">최근 고용 변화 (미국)</div>${line1}<br>${lineE?lineE+'<br>':''}${line2}<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 위 그래프의 숫자로 자동 판단한 것입니다 · 실업률·핵심 연령층 고용률은 3개월 전, 고용은 앞 3개월, 청구는 앞 4주와 비교</div>`;
   }
   try{ ecoSahmRender(); }catch(e){ console.error('[eco sahm]', e); }
   try{ ecoEpRender(); }catch(e){ console.error('[eco ep]', e); }
@@ -21091,7 +21112,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.09.-v6';
+const KG_APP_VER = '12.09.-v8';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
