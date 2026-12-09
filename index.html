@@ -3195,7 +3195,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <div class="ixa-card ea-card" data-eac="rs" style="display:none"><div class="ixa-h i2-h"><b>미국 소매판매 — 전월 대비(막대) · 전년 대비 · 물가(CPI)</b></div><div id="ea_rs"></div></div>
      <div class="ixa-card ea-card" data-eac="cpi" style="display:none"><div class="ixa-h i2-h"><b>물가 — 미국 근원PCE · 근원CPI · 한국 CPI</b></div><div id="ea_cpi"></div></div>
      <div class="ixa-card ea-card" data-eac="un" style="display:none"><div class="ixa-h i2-h"><b>실업률 — 미국 · 한국</b></div><div id="ea_un"></div></div>
-     <div class="ixa-card ea-card" data-eac="pay" style="display:none"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구</b></div><div id="ea_pay"></div></div>
+     <div class="ixa-card ea-card" data-eac="pay" style="display:none"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구(해고)</b></div><div id="ea_pay"></div></div>
      <div class="ixa-card ea-card" data-eac="fed" style="display:none"><div class="ixa-h i2-h"><b>기준금리 — 미국 연준 · 한국은행</b></div><div id="ea_fed"></div></div>
      <div class="ixa-card ea-card" data-eac="ys" style="display:none"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b></div><div id="ea_ys"></div></div>
      <div class="ixa-card ea-card" data-eac="fx" style="display:none"><div class="ixa-h i2-h"><b>달러-원, 달러-엔 환율</b></div><div id="ea_fx"></div></div>
@@ -3302,8 +3302,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowJ"></div>
    <div class="ixa-card" ><div class="ixa-h i2-h"><div class="eco-hrow"><b>실업률</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 · 한국 · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 미국 2025년 10월은 셧다운으로 미집계</span></div><div id="cpiLegU" class="cpi-leg" style="display:none"></div><div id="cpiChU"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>Sahm's Rule</b><span class="pmi-sub">미국 실업률 3개월 평균 − 앞 12개월 중 가장 낮은 3개월 평균 · 0.5%p(빨간 점선) 이상·붉은 영역이면 신호 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegS" class="cpi-leg"></div><div id="ecoChS"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 핵심 연령층 고용률 · 경제활동참가율</b><span class="pmi-sub">25~54세 고용률(왼쪽 눈금) · 경제활동참가율 16세 이상(점선, 끝값·마우스로 읽음) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegE" class="cpi-leg"></div><div id="ecoChE"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구</b><span class="pmi-sub">비농업 고용 한 달 증감(막대, 천 명, 왼쪽 눈금) · 신규 실업수당 청구(선, 천 건, 오른쪽 눈금) · 계절조정 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegP" class="cpi-leg" style="display:none"></div><div id="ecoChP"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 핵심 연령층 고용률 · 경제활동참가율</b><span class="pmi-sub">25~54세 고용률(막대, 왼쪽 눈금) · 경제활동참가율 16세 이상(점선, 끝값·마우스로 읽음) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegE" class="cpi-leg"></div><div id="ecoChE"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구(해고)</b><span class="pmi-sub">비농업 고용 한 달 증감(선, 천 명, 왼쪽 눈금) · 신규 실업수당 청구(막대, 천 건, 오른쪽 눈금) · 계절조정 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegP" class="cpi-leg" style="display:none"></div><div id="ecoChP"></div></div>
    <div class="pmi-src" id="ecoSrcJ"></div>
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
@@ -10836,7 +10836,7 @@ function ecoSer(){
        {k:'ry', nm:'전년 대비', col:'#f2c800', mon:1, dec:1, u:'%', pts:yoy},
        /* 물가(CPI) 전년 대비 — 소매판매는 물가가 빠지지 않은 금액이라 함께 본다 (2026-12-05) */
        {k:'rc', nm:'물가(CPI)', col:'#ef5350', dash:1, mon:1, dec:1, u:'%', pts:CPI_M.filter(r=>r[1]!=null).map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])}],
-    P:[{k:'pn', nm:'비농업 고용', col:'#4fc3a1', bar:0, mon:1, dec:0, u:'천 명', pts:ECO_PAY.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])}],
+    P:[{k:'pn', nm:'비농업 고용', col:'#4fc3a1', mon:1, dec:0, u:'천 명', pts:ECO_PAY.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])}],
     C:[{k:'ic', nm:'실업수당 청구', col:'#ef8a50', dec:0, u:'천 건', pts:ECO_IC.map(r=>[Date.parse(r[0]), r[1], r[0].replace(/-/g,'.')])}],
     F:[{k:'fu', nm:'미국 연준', col:'#ef8a50', dec:2, u:'%', pts:ecoStep(ECO_FED0, ECO_FED)},
        {k:'fk', nm:'한국은행', col:'#b48cff', dec:2, u:'%', pts:ecoStep(ECO_BOK0, ECO_BOK)}],
@@ -10860,13 +10860,13 @@ function ecoLegItem(se, txt, sub){
   return `<span class="it"><i style="${se.dash?`background:none;border-top:2px dashed ${se.col};height:0`:`background:${se.col}`}"></i><span class="nm" style="color:${se.col}">${se.nm}</span><span class="v" style="color:${se.col}">${txt}</span>${sub?`<span class="c">${sub}</span>`:''}</span>`;
 }
 function ecoLastPt(se){ const j=cpiLast(se.pts); return j<0?null:se.pts[j]; }
-function ecoDrawPC(id, S, h){   /* 비농업 고용(막대) + 실업수당 청구(선, 오른쪽 안 눈금) — 고용 화면·경제종합 (v20) */
+function ecoDrawPC(id, S, h){   /* 비농업 고용(선) + 실업수당 청구(막대, 오른쪽 눈금) — 2026-12-09 선·막대 바꿈 — 고용 화면·경제종합 (v20) */
   const r=ecoRange(S.P,100,10), n=Math.round((r.hi-r.lo)/100);
     /* 실업수당 청구 선을 같은 그래프에 (2026-12-05) — 자기 눈금(오른쪽 안)을 왼쪽 칸 수에 맞춰 잡고, 왼쪽 눈금 자리로 옮겨 그린다. 십자선·끝값은 원래 값 */
     const cv=S.C[0].pts.map(p=>p[1]), cmn=Math.min(...cv), cmx=Math.max(...cv);
     const st2=Math.max(5, Math.ceil((cmx-Math.floor(cmn/10)*10)/n/5)*5), lo2=Math.floor(cmn/10)*10-Math.floor((n*st2-(cmx-Math.floor(cmn/10)*10))/2/5)*5, hi2=lo2+n*st2;
     const mp=v=>r.lo+(v-lo2)/(hi2-lo2)*(r.hi-r.lo);
-    const ic=Object.assign({}, S.C[0], {raw:1, pts:S.C[0].pts.map(p=>[p[0], mp(p[1]), p[2], p[1]])});
+    const ic=Object.assign({}, S.C[0], {raw:1, bar:r.lo, wk:1, pts:S.C[0].pts.map(p=>[p[0], mp(p[1]), p[2], p[1]])});
     cpiSvg(id, S.P.map(se=>Object.assign({}, se, {side:'L'})).concat([ic]), {   /* 비농업 고용 현재 값은 왼쪽 눈금, 실업수당 청구는 오른쪽 (2026-12-08) */
       lo:r.lo, hi:r.hi, step:100, ref:0, u:'', leg:true, h, ax2out:1, ax2:{lo:lo2, hi:hi2, col:ic.col}});   /* 오른쪽 눈금은 그래프 밖 (2026-12-08) */
 }
@@ -10990,8 +10990,8 @@ function ecoRender(){
       return ecoCard({nm, col, badge:ecoDir(d,0.05), val:a[1].toFixed(1), unit:'%', sub:cpiMon(a[0])+' · 전달대비 '+ecoChg(d,1,'%p')}); };
     const pa=ECO_PAY[ECO_PAY.length-1], pb=ECO_PAY[ECO_PAY.length-2], ia=ECO_IC[ECO_IC.length-1], ib=ECO_IC[ECO_IC.length-2];
     $('#ecoNowJ').innerHTML=un(CPI_UN_US,'미국 실업률','#ef8a50')+un(CPI_UN_KR,'한국 실업률','#b48cff')
-      +ecoCard({nm:'미국 비농업 고용', col:'#4fc3a1', sym:'bar', badge:ecoDir(pa[1],0.5), val:(pa[1]>0?'+':'')+pa[1].toLocaleString('en-US'), unit:'천 명', sub:cpiMon(pa[0])+' · 전달대비 '+ecoChg(pa[1]-pb[1],0,'천 명')})
-      +ecoCard({nm:'실업수당 청구', col:'#ef8a50', badge:ecoDir(ia[1]-ib[1],0.5), val:ia[1].toLocaleString('en-US'), unit:'천 건', sub:ia[0].slice(5).replace('-','/')+' 주 · 전주대비 '+ecoChg(ia[1]-ib[1],0,'천 건')});
+      +ecoCard({nm:'미국 비농업 고용', col:'#4fc3a1', sym:'line', badge:ecoDir(pa[1],0.5), val:(pa[1]>0?'+':'')+pa[1].toLocaleString('en-US'), unit:'천 명', sub:cpiMon(pa[0])+' · 전달대비 '+ecoChg(pa[1]-pb[1],0,'천 명')})
+      +ecoCard({nm:'실업수당 청구', col:'#ef8a50', sym:'bar', badge:ecoDir(ia[1]-ib[1],0.5), val:ia[1].toLocaleString('en-US'), unit:'천 건', sub:ia[0].slice(5).replace('-','/')+' 주 · 전주대비 '+ecoChg(ia[1]-ib[1],0,'천 건')});
   }
   /* 금리 카드 4칸 (2026-12-05) */
   if($('#ecoNowR')){
@@ -11324,8 +11324,8 @@ function ecoEpRender(){
   /* 오른쪽 눈금: 같은 칸 수, 칸 크기는 0.5 단위 */
   const st2=Math.max(0.5, Math.ceil(((Math.max(...vb)-Math.min(...vb))+0.4)/n*2)/2), mid=(Math.min(...vb)+Math.max(...vb))/2;
   const lo2=Math.round((mid-st2*n/2)*2)/2, hi2=lo2+st2*n, to=v=>v==null?null:lo+(v-lo2)*(hi-lo)/(hi2-lo2);
-  const S=[{k:'ep', nm:'핵심 연령층 고용률', col:'#4fc3a1', mon:1, raw:1, dec:1, u:'%', pts:A.map(p=>[p[0], p[1], p[2], p[1]])},
-           {k:'lf', nm:'경제활동참가율', col:'#ef8a50', dash:1, mon:1, raw:1, dec:1, u:'%', pts:B.map(p=>[p[0], to(p[1]), p[2], p[1]])}];
+  const S=[{k:'ep', nm:'핵심 연령층 고용률', col:'#ef8a50', bar:lo, mon:1, raw:1, dec:1, u:'%', pts:A.map(p=>[p[0], p[1], p[2], p[1]])},
+           {k:'lf', nm:'경제활동참가율', col:'#b48cff', dash:1, mon:1, raw:1, dec:1, u:'%', pts:B.map(p=>[p[0], to(p[1]), p[2], p[1]])}];
   cpiSvg('ecoChE', S, {lo, hi, step:0.5, u:'%', leg:true});   /* 오른쪽 눈금 없앰 — 왼쪽(고용률) 눈금만, 참가율은 끝값·십자선으로 읽음 (2026-12-08) */
   const lg=(se,ix)=>{ const R=ECO_EP.filter(r=>r[ix]!=null), a=R[R.length-1], m3=R[Math.max(0,R.length-4)], y1=ECO_EP.find(r=>r[0]===cpiYm(a[0],-12));
     return ecoLegItem(se, a[ix].toFixed(1)+'%', cpiMon(a[0])+' · 3개월 '+cpiSg(a[ix]-m3[ix],1)+'%p'+(y1&&y1[ix]!=null?' · 1년 '+cpiSg(a[ix]-y1[ix],1)+'%p':'')); };
@@ -21091,7 +21091,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.09.-v3';
+const KG_APP_VER = '12.09.-v6';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
