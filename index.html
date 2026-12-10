@@ -5996,6 +5996,23 @@ function togglePortMember(key, code, name){
     renderWatchTable(); fetchWatchLive();
   }
 }
+/* 보안주 일괄 담기 (2026-12-10) — 관심에 한 번만 넣는다.
+   이미 있는 종목은 건너뛰고, 이 기기에서 한 번 담은 뒤에는 (빼더라도) 다시 넣지 않는다.
+   서버 목록을 먼저 받은 뒤에 돌린다 — 다른 기기에서 이미 담아 서버에 있으면 건너뛰게 된다. */
+const SEC_SEED_KEY='kg_seed_sec_20261210';
+const SEC_SEED=[
+  ['053800','안랩'],['263860','지니언스'],['150900','파수AI'],['042510','라온시큐어'],
+  ['067920','이글루'],['430690','한싹'],['356680','엑스게이트'],
+  ['US:PANW','Palo Alto Networks'],['US:CRWD','CrowdStrike'],['US:ZS','Zscaler'],['US:FTNT','Fortinet'],
+  ['US:OKTA','Okta'],['US:NET','Cloudflare'],['US:S','SentinelOne'],['US:QLYS','Qualys'],['US:TENB','Tenable']
+];
+function secSeedOnce(){
+  try{ if(localStorage.getItem(SEC_SEED_KEY)) return; }catch(e){ return; }
+  let n=0;
+  SEC_SEED.forEach(([c,nm])=>{ try{ if(!inPort('kg_watch_rows', c)){ togglePortMember('kg_watch_rows', c, nm); n++; } }catch(e){} });
+  try{ localStorage.setItem(SEC_SEED_KEY, new Date().toISOString()); }catch(e){}
+  if(n){ try{ toast('관심에 보안주 '+n+'종목을 담았습니다'); }catch(e){} }
+}
 // 분류 열 HTML (관심·투자 체크박스)
 /* 장기보유 표 전용 분류 — 관망 / 투자
    관심·보유(kg_watch_rows·kg_invpf_rows)와 별개로 저장해,
@@ -13183,7 +13200,7 @@ function drawFtrend(canvasId){
 
 // 토글 버튼
 document.addEventListener('DOMContentLoaded', () => {
-  myServerLoad();   // 장기 후보·추가종목을 서버에서 먼저 받아온다 (기기 공유)
+  Promise.resolve(myServerLoad()).catch(()=>{}).then(()=>{ try{ secSeedOnce(); }catch(e){} });   // 장기 후보·추가종목을 서버에서 먼저 받아온다 (기기 공유) → 그다음 보안주 담기(1회)
   setTimeout(()=>{ try{ myEnsureWatch(); }catch(e){} }, 2500);   // 관심 체크 재확인
   loadIdx3();   // 시황 상단 코스피·코스닥·선물 비교 그래프
   anlInit();    // 분석 페이지 (종목 검색·재무 그래프·해석)
@@ -21258,7 +21275,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.10.-v6';
+const KG_APP_VER = '12.10.-v7';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
