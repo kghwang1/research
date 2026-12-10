@@ -537,6 +537,17 @@
   .srch-h{font-size:13.5px;font-weight:700;color:#d4af00;margin:0 0 6px;padding:0 2px}
   .srch-h .srch-sub{font-size:11.5px;font-weight:500;color:#8b949e;margin-left:6px}
   .srch-sec{margin:0 0 14px}
+  #srchInfo{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#c9d1d9}
+  #srchInfo .si-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 14px}
+  #srchInfo .si-it{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #161b22}
+  #srchInfo .si-it span:first-child{color:#8b949e;white-space:nowrap}
+  #srchInfo .si-it span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  #srchInfo .si-h{font-size:12px;color:#8b949e;margin:10px 0 4px}
+  #srchInfo .si-rel{display:flex;flex-wrap:wrap;gap:6px}
+  #srchInfo .si-rel a{display:block;min-width:120px;padding:6px 9px;border:1px solid #30363d;border-radius:8px;color:#c9d1d9;text-decoration:none;cursor:pointer}
+  #srchInfo .si-rel a b{display:block;font-weight:600;font-size:12.5px}
+  #srchInfo .si-rel a i{font-style:normal;font-size:12px;color:#8b949e}
+  #srchInfo .si-desc{line-height:1.55;color:#c9d1d9;margin-top:4px;white-space:pre-wrap}
   #srchBody .val-scroll{max-height:none}
   #srchChart{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d1117}
   #srchChart iframe{width:100%;height:1250px;border:0;display:block;background:#0d1117}
@@ -1477,6 +1488,10 @@ function krDigits(x){
    <div class="srch-sec">
     <div class="srch-h" id="srchHead">종목개요</div>
     <div class="val-scroll"><table class="val-tbl mp mpfix" id="srchTbl"></table></div>
+   </div>
+   <div class="srch-sec" id="srchInfoSec">
+    <div class="srch-h" id="srchInfoHead">종목 정보 · 관련 종목</div>
+    <div id="srchInfo"></div>
    </div>
    <div class="srch-sec">
     <div class="srch-h" id="srchChartHead">주식챠트<span class="srch-sub">보조지표 다이버전스 탐색 조합 전체</span></div>
@@ -18124,7 +18139,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.10.-v1';
+const KG_APP_VER = '12.10.-v3';
 const KG_APP_BUILD = KG_APP_VER + ' CPI·금리 한 그래프';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
@@ -19630,7 +19645,44 @@ async function srchRun(code, name){
   if(ch) ch.innerHTML='<iframe title="주식챠트" src="kg-chart.html?srch=1&code='+encodeURIComponent(code)+'&name='+encodeURIComponent(SRCH.name)+'"></iframe>';
   const an=$('#srchAnl');                                                 // ④ 분석
   if(an){ an.style.display=''; an.innerHTML='<h5></h5><p style="color:#8b949e">자료를 불러오는 중…</p>'; srchIntroTitle(an); }
-  await Promise.all([ srchLoadOverview(code, SRCH.name, SRCH.us, seq), srchLoadAnalysis(code, SRCH.us, seq) ]);
+  await Promise.all([ srchLoadOverview(code, SRCH.name, SRCH.us, seq), srchLoadAnalysis(code, SRCH.us, seq), srchLoadInfo(code, seq) ]);
+}
+
+/* ②-2 종목 정보 · 관련 종목 (워커 ?sinfo= — 네이버 종목페이지 자료) */
+const SRCH_INFO={};
+async function srchLoadInfo(code, seq){
+  const box=$('#srchInfo'); if(!box) return;
+  if(!SRV_URL){ box.innerHTML='<span style="color:#8b949e">시세서버 주소가 없어 받을 수 없습니다.</span>'; return; }
+  let d=SRCH_INFO[code];
+  if(!d){
+    box.innerHTML='<span style="color:#8b949e">종목 정보를 불러오는 중…</span>';
+    for(let i=0;i<2 && !(d&&d.ok);i++){
+      try{ const r=await fetch(SRV_URL+'/?sinfo='+encodeURIComponent(code)); d=await r.json(); }catch(e){ d=null; }
+      if(!(d&&d.ok) && i===0) await srchSleep(1200);
+    }
+    if(d&&d.ok) SRCH_INFO[code]=d;
+  }
+  if(seq!==SRCH.seq) return;
+  srchInfoDraw(d);
+}
+function srchInfoDraw(d){
+  const box=$('#srchInfo'); if(!box) return;
+  if(!d||!d.ok){ box.innerHTML='<span style="color:#8b949e">종목 정보를 받지 못했습니다. (워커에 ?sinfo= 가 반영됐는지 확인)</span>'; return; }
+  let h='';
+  const infos=d.infos||[];
+  if(infos.length) h+='<div class="si-grid">'+infos.map(x=>`<div class="si-it"><span>${escHtml(x.key)}</span><span>${escHtml(x.value)}</span></div>`).join('')+'</div>';
+  const rel=d.related||[];
+  if(rel.length){
+    h+='<div class="si-h">관련 종목</div><div class="si-rel">'+rel.map(x=>`<a data-code="${escHtml(x.code)}" data-name="${escHtml(x.name)}"><b>${escHtml(x.name)}</b><i>${escHtml(addComma(String(x.price)))}</i>${rateHtml(x.rate)}</a>`).join('')+'</div>';
+  }
+  if(d.desc) h+='<div class="si-h">정보</div><div class="si-desc">'+escHtml(d.desc)+'</div>';
+  box.innerHTML=h||'<span style="color:#8b949e">표시할 정보가 없습니다.</span>';
+  box.querySelectorAll('.si-rel a').forEach(a=>{ a.onclick=ev=>{
+    ev.preventDefault();
+    const inp=$('#srchInput'); if(inp) inp.value=a.dataset.name;
+    srchRun(a.dataset.code, a.dataset.name);
+    window.scrollTo({top:0});
+  }; });
 }
 
 /* ② 종목개요 — 자료 받기 */
