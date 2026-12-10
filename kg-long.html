@@ -209,7 +209,7 @@ table.fin th.fc1,table.fin td.fc1{border-left:2px solid #7a6a1f}
 const WORKER='https://quote.kghwang1.workers.dev/';
 const USFIN ='https://kg-usfin.kghwang1.workers.dev/';
 const K_ROWS='kg_long_rows', K_FUND='kg_long_funds', K_EN='kg_long_en', K_SCORE='kg_long_scores';
-const BUILD='KG_LONG 2026-11-27 전망칸제외';
+const BUILD='KG_LONG 2026-12-10 해외티커표시';
 console.log(BUILD);
 
 /* NBIM 검색용 영문 사명 — 없으면 화면에서 직접 넣어 저장할 수 있다 */
@@ -699,6 +699,26 @@ function rescore(code){
   const c=cache[code]; if(c&&c.fin){ c.score=score(c.fin,manualOf(code)); saveScore(code); }
 }
 
+/* 해외 종목: 티커를 크게, 영문 풀네임을 작게 — 풀네임은 앱(index.html)과 같은 저장소(kg_us_fn)를 쓴다 */
+let US_FN=jload('kg_us_fn',{}); const US_FN_TRIED=new Set();
+function usFnClean(n){
+  let t=String(n||'').trim(); if(!t) return '';
+  for(let i=0;i<3;i++){ const u=t.replace(/[,\s]+(Inc\.?|Incorporated|Corp\.?|Corporation|Co\.?|Company|Ltd\.?|Limited|PLC|plc|N\.V\.|S\.A\.|AG|SE)$/i,'').trim(); if(u===t) break; t=u; }
+  t=t.replace(/\s+Common Stock$/i,'').trim();
+  if(t===t.toUpperCase() && /[A-Z]{3}/.test(t)) t=t.toLowerCase().replace(/(^|[\s\-&(])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+  return t;
+}
+async function usFnEnsure(codes){
+  const need=[]; codes.forEach(c=>{ const t=usTickerOf(c); if(t && !US_FN[t] && !US_FN_TRIED.has(t)){ US_FN_TRIED.add(t); need.push(t); } });
+  for(let i=0;i<need.length;i+=12){
+    try{
+      const r=await fetch(WORKER+'?symbols='+encodeURIComponent(need.slice(i,i+12).join(',')));
+      const d=await r.json(); let ch=false;
+      ((d&&d.items)||[]).forEach(q=>{ if(q&&q.ok&&q.name){ const t=String(q.symbol||'').replace(/^US:/i,'').toUpperCase(); const v=usFnClean(q.name); if(t&&v&&US_FN[t]!==v){ US_FN[t]=v; ch=true; } } });
+      if(ch){ jsave('kg_us_fn',Object.assign(jload('kg_us_fn',{}),US_FN)); renderList(); if(cur&&isUsCode(cur)) renderMain(); }
+    }catch(e){}
+  }
+}
 /* ---------- 그리기 ---------- */
 const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 function renderList(){
@@ -711,15 +731,20 @@ function renderList(){
     : (src==='_saved'?'후보를 추가하세요'
       :src==='_funds'?'펀드 명부가 비어 있습니다'
       :'먼저 그 탭을 한 번 열어 자료를 불러오세요');
-  const rows=out.filter(r=>!q||r[0].includes(q)||(r[1]||'').toLowerCase().includes(q));
+  const rows=out.filter(r=>!q||r[0].toLowerCase().includes(q)||(r[1]||'').toLowerCase().includes(q));
+  usFnEnsure(rows.map(r=>r[0]).filter(isUsCode));
   if(!rows.length){ box.innerHTML='<div class="msg">'+(q?'검색 결과 없음':'목록이 비어 있습니다')+'</div>'; return }
   box.innerHTML=rows.map(([code,name])=>{
     const c=cache[code], s=c&&c.score;
     const col=!s?'var(--tx3)':s.flags.length?'var(--bad)':s.total>=80?'var(--ok)':s.total>=65?'var(--warn)':'var(--tx3)';
     const f=funds[code];
     const sub=(src==='_funds'&&f)? f.prev.toFixed(2)+'% → '+f.cur.toFixed(2)+'%' : code;
+    const us=isUsCode(code), utk=us?usTickerOf(code):'';
+    const nmHtml = us
+      ? `<b style="font-size:15px;font-weight:700">${esc(utk)}</b><span class="cd" style="text-transform:uppercase;font-size:9.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(US_FN[utk]||name||'')}</span>`
+      : `<b>${esc(name||code)}</b><span class="cd">${esc(sub)}</span>`;
     return `<div class="item ${cur===code?'on':''}" data-code="${esc(code)}" data-name="${esc(name)}">
-      <span class="nm"><b>${esc(name||code)}</b><span class="cd">${esc(sub)}</span></span>
+      <span class="nm">${nmHtml}</span>
       <span class="sc" style="color:${col}">${c&&c.loading?'…':s?s.total:''}</span>
       ${src==='_saved'?`<span class="x" data-del="${esc(code)}">✕</span>`:''}</div>`;
   }).join('');
@@ -791,12 +816,12 @@ function listName(code){
 function headHtml(){
   const title = showList ? '장기종목' : (cur ? esc(bestName(cur)||cur) : '종목 미선택');
   const inSaved = cur && saved.some(r=>r.code===cur);
-  const en = cur ? enOf(cur) : '';
+  const en = cur ? (isUsCode(cur) ? '' : enOf(cur)) : '';
   /* 종목명은 부모(종목분석) 하부메뉴 줄에 표시되므로 여기서는 빼고,
      영문명·복사와 담기/목록 단추만 한 줄로 둔다. */
   return `<div class="hd2">
-    <span class="${en?'en':'en none'}" id="enTxt">${esc(en||'영문명 없음 — NBIM 검색용')}</span>
-    ${cur?'<button id="enEdit" class="enbtn">✎</button>':''}
+    ${(cur&&isUsCode(cur))?'':`<span class="${en?'en':'en none'}" id="enTxt">${esc(en||'영문명 없음 — NBIM 검색용')}</span>`}
+    ${(cur&&!isUsCode(cur))?'<button id="enEdit" class="enbtn">✎</button>':''}
     ${en?'<button id="enCopy" class="enbtn">복사</button>':''}
     ${cur&&!showList?`<button id="keepBtn" class="enbtn" style="${inSaved?'':'background:var(--acc);border-color:var(--acc);color:#fff'}">${inSaved?'후보에서 빼기':'＋ 후보 담기'}</button>`:''}
     <button id="longListBtn" class="enbtn">${showList?'종목 채점':'장기종목'}</button>
