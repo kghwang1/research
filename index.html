@@ -3297,11 +3297,12 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- CPI — 위: 그래프 3개(미·한 CPI / 미 2년·10년 금리 / 미·한 4개 지수, 같은 날짜축·십자선 함께 움직임), 아래: 해설 (2026-11-25) -->
   <div id="trdCpi" class="trd-pane" style="display:none">
    <div class="i2-now" id="ecoNowC"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
    <div class="pmi-src" id="cpiSrc"></div>
    <div class="eco-sum" id="ecoCpiSum" style="margin-top:10px"></div><!-- 물가 요약 카드 (2026-12-09) -->
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
+    <p class="i2-note"><b>FOMC 전망</b> - [FOMC 전망] 단추를 누르면 그래프 오른쪽에 연준 위원들이 예상한 연말 근원 PCE(중간값)를 점선 막대로 2029년까지 보여 줍니다. 4분기 전년 대비 값이며, 3·6·9·12월 FOMC 때 새로 나옵니다.</p>
     <h3 style="margin-top:8px">물가지수해설 — CPI와 PCE</h3>
     <p class="i2-note">CPI는 노동통계국이 매달 중순, PCE는 경제분석국이 매달 말(CPI보다 2주쯤 늦게) 발표합니다. 연준이 2% 목표의 기준으로 삼는 것은 PCE, 그중에서도 <b>근원 PCE</b>입니다.</p>
     <table class="hy-tbl">
@@ -3352,12 +3353,13 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <!-- 금리 화면 (2026-12-07 정리): 항목마다 제목 → 카드(테두리 = 신호 색) → 그래프 → 해설 -->
    <div class="eco-sec">기준금리 · 국채 금리<small>카드 테두리 = 지난번 대비 방향 (빨강 오름 · 초록 내림 · 회색 그대로)</small></div>
    <div class="i2-now" id="ecoNowR"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmR" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
     <ul>
+     <li><b>FOMC 전망</b> - [FOMC 전망] 단추를 누르면 연준 위원들이 예상한 연말 기준금리(점도표 중간값)를 점선으로 2029년과 장기까지 보여 줍니다. 전망은 목표 범위의 가운데 값이라, 그래프 선과 맞추려고 0.125를 더한 범위 위쪽 값으로 그립니다.</li>
      <li><b>기준금리</b> - 중앙은행이 정하는 금리입니다. 미국은 연준(FOMC)이 1년에 8번, 한국은 한국은행 금융통화위원회가 1년에 8번 정합니다. 올리면 돈이 귀해져 주가에 부담, 내리면 도움이 되는 것이 보통입니다.</li>
      <li><b>한·미 금리차</b> - 미국 금리가 한국보다 많이 높으면 돈이 달러 쪽으로 가기 쉬워 원화가 약해지고 외국인 매도 요인이 됩니다.</li>
      <li><b>2년물·10년물</b> - 2년물은 앞으로의 기준금리 예상, 10년물은 성장과 물가 예상을 담습니다. 10년물이 오르면 미래 이익의 현재 가치가 줄어 성장주에 특히 부담입니다.</li>
@@ -10496,6 +10498,14 @@ const CPI_W=640, CPI_H=250, CPI_L=46, CPI_R=60, CPI_T=12, CPI_B=28;
 /* 경제 화면 기간 (2026-12-05 v19) — 1·3·5년, 기본 3년. 모든 경제 그래프(PMI·주가지수 포함)가 같은 기간을 쓴다.
    시작 = 오늘이 속한 달의 1일에서 N년 전 */
 const ECO_SPAN_KEY='kg_eco_span';
+/* FOMC 경제전망(SEP) 중간값 (2026-12-10) — 2026-12-09 회의 발표. 다음 3·6·9·12월 회의 때 바꿔 넣는다.
+   pcec: 근원 PCE(4분기 전년 대비, %) · ffr: 연말 기준금리(목표 범위 가운데 값, %) · LR: 장기 */
+const FOMC_SEP={date:'2026-12-09', pcec:[[2026,3.3],[2027,2.7],[2028,2.3],[2029,2.0]], pce:[[2026,3.7],[2027,2.4],[2028,2.2],[2029,2.0]], pceLR:2.0,
+  ffr:[[2026,4.125],[2027,4.625],[2028,4.125],[2029,3.625]], ffrLR:3.4};
+const ECO_FC_KEY='kg_eco_fc'; let ECO_FC=false; try{ ECO_FC=localStorage.getItem(ECO_FC_KEY)==='1'; }catch(e){}
+function ecoFcOn(){ return ECO_FC && !ECO_PAN; }   /* 최근 쪽을 볼 때만 */
+const FC_T1=Date.UTC(2030,5,1), fcT=y=>Date.UTC(y,11,15);   /* 오른쪽 끝 2030.06 (장기 표시 자리) · 전망 점 = 그해 12월 중순 */
+function fcTtl(){ return 'FOMC 전망 ('+FOMC_SEP.date.slice(2,7).replace('-','.')+')'; }
 let ECO_SPAN=3; try{ const r=localStorage.getItem(ECO_SPAN_KEY), v=+r; if(r!==null && [0,1,3,5].includes(v)) ECO_SPAN=v; }catch(e){}
 /* 0 = 3개월 (2026-12-08, 1달에서 바꿈) — 오늘에서 석 달 전부터 */
 function ecoSpanT0(n){ const d=new Date(); return n===0 ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth()-3, d.getUTCDate()) : Date.UTC(d.getUTCFullYear()-n, d.getUTCMonth(), 1); }
@@ -10577,6 +10587,11 @@ function cpiSvg(id, S, o){
      +`<text x="${x}" y="${H-9}" text-anchor="middle" font-size="11.5" fill="${jan?'#e6e9f0':'#aab0bf'}"${jan?' font-weight="700"':''}>${ds}</text>`;
     m=new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth()+stM, 1)); }
   }
+  /* FOMC 전망 구간 (2026-12-10) — o.fc:{t0(자료 끝), ttl, items:[{col, dec, bar(막대 기준값)|없음, from:[t,v], pts:[[t,v]]}], lr:{v, col, txt}} */
+  if(o.fc){ const xf=cpiX(o.fc.t0);
+    s+=`<rect x="${xf.toFixed(1)}" y="${T}" width="${(W-R-xf).toFixed(1)}" height="${H-T-B}" fill="#ffffff" fill-opacity=".05"/>`
+     +`<line x1="${xf.toFixed(1)}" x2="${xf.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="#8b92a6" stroke-width="1" stroke-dasharray="4 3"/>`
+     +`<text x="${(xf+6).toFixed(1)}" y="${H-B-8}" font-size="11.5" font-weight="700" fill="#c5cad8">${o.fc.ttl}</text>`; }
   if(o.yZone) s+=yZoneBar(o.yZone, L-6, Y, lo, hi);   /* y축 자리 구간 색막대 (2026-12-09, 위험지표와 같은 방식) */
   /* 값 구간 칠하기 (2026-12-09) — o.band:{lo, hi(없으면 맨 위), col, op} */
   if(o.band){ const b=o.band, ya=Y(b.hi!=null?b.hi:hi), yb=Y(b.lo);
@@ -10600,6 +10615,20 @@ function cpiSvg(id, S, o){
     const e=[...se.pts].reverse().find(p=>p[1]!=null);
     if(e){ s+=`<circle cx="${cpiX(e[0]).toFixed(1)}" cy="${Y(e[1]).toFixed(1)}" r="3.3" fill="${se.col}"/>`; ends.push({se, x:cpiX(e[0]), y:Y(e[1]), v:se.raw?e[3]:e[1]}); }
   });
+  if(o.fc){ const mw1=(W-L-R)/((T1-T0)/(30.4*86400000));
+    o.fc.items.forEach(it=>{ const d=it.dec==null?1:it.dec;
+      if(it.bar!=null){ const bw=Math.max(9, mw1*2), yb=Y(it.bar);
+        it.pts.forEach(p=>{ const x=cpiX(p[0]), y=Y(p[1]);
+          s+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Math.min(y,yb).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,Math.abs(yb-y)).toFixed(1)}" fill="${it.col}" fill-opacity=".18" stroke="${it.col}" stroke-width="1.4" stroke-dasharray="4 3"/>`
+           +`<text x="${x.toFixed(1)}" y="${(Math.min(y,yb)-5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="${it.col}">${p[1].toFixed(d)}</text>`; }); }
+      else { const P=(it.from?[it.from]:[]).concat(it.pts);
+        s+=`<polyline fill="none" stroke="${it.col}" stroke-width="2.1" stroke-dasharray="6 4" stroke-linejoin="round" points="${P.map(p=>cpiX(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
+        it.pts.forEach(p=>{ const x=cpiX(p[0]), y=Y(p[1]);
+          s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#0d1017" stroke="${it.col}" stroke-width="2"/>`
+           +`<text x="${x.toFixed(1)}" y="${(y-9).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="${it.col}">${p[1].toFixed(d)}</text>`; }); } });
+    if(o.fc.lr){ const y=Y(o.fc.lr.v), x2=W-R-2;
+      s+=`<line x1="${x2-26}" x2="${x2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${o.fc.lr.col}" stroke-width="2.4" stroke-dasharray="3 2"/>`
+       +`<text x="${x2-30}" y="${(y+16).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="800" fill="${o.fc.lr.col}">${o.fc.lr.txt}</text>`; } }
   /* 사건 화살표 (2026-12-08) — o.marks:[{t, n, col}] 첫째 선의 그 시점 값 위에 ▼ 와 번호 */
   if(o.marks && S.length) o.marks.forEach(mk=>{ if(mk.t<T0 || mk.t>T1) return; const P=S[0].pts; let q=null; for(const p of P){ if(p[0]<=mk.t+3*86400000) q=p; else break; } if(!q || q[1]==null) return;
     const x=cpiX(q[0]), y=Y(q[1]), c=mk.col||'#f2c800', ty=Math.max(T+14, y-30);
@@ -10640,7 +10669,7 @@ function cpiHoverAll(t){
   Object.values(CPI_CH).forEach(C=>{
     const g=C.svg && C.svg.querySelector('.cx'); if(!g) return;
     const T0=C.T0||CPI_T0, T1=C.T1||CPI_T1, cpiX=tt=>CPI_L+(CPI_W-CPI_L-CPI_R)*(tt-T0)/(T1-T0||1);
-    if(t<T0-20*86400000 || t>T1+20*86400000){ g.style.display='none'; return; }
+    if(t<T0-20*86400000 || t>T1+20*86400000 || (C.o && C.o.fc && t>C.o.fc.t0+20*86400000)){ g.style.display='none'; return; }   /* 전망 구간은 십자선 없음 (2026-12-10) */
     const x=cpiX(t); g.querySelector('.vl').setAttribute('x1',x); g.querySelector('.vl').setAttribute('x2',x);
     let head='', mh='', rows='', wmax=80, any=false;
     C.S.forEach(se=>{ const c=g.querySelector('.dt[data-k="'+se.k+'"]');
@@ -10728,7 +10757,8 @@ function cpiNow(){
 function cpiRender(){
   const S=cpiSer();
   { const V=S.A.flatMap(se=>se.pts.map(p=>p[1])).filter(v=>v!=null), lo=Math.min(1, Math.floor(Math.min(...V))), hi=Math.max(6, Math.ceil(Math.max(...V)));   /* 기간에 맞춰 (v19) */
-    cpiSvg('cpiChA', S.A, {lo, hi, step:1, ref:2, u:'%', leg:true, h:Math.round(CPI_H*1.3)}); }   /* 범례는 그래프 안, 높이 30% 크게 (2026-12-05) */
+    const fc=ecoFcOn()?{t0:CPI_TEND, ttl:fcTtl(), items:[{col:S.A[0].col, bar:2, dec:1, pts:FOMC_SEP.pcec.map(r=>[fcT(r[0]), r[1]])}]}:null;   /* 근원 PCE 전망 점선 막대 (2026-12-10) */
+    cpiSvg('cpiChA', S.A, Object.assign({lo, hi, step:1, ref:2, u:'%', leg:true, h:Math.round(CPI_H*1.3)}, fc?{t1:FC_T1, fc}:{})); }   /* 범례는 그래프 안, 높이 30% 크게 (2026-12-05) */
   if($('#cpiChA2')){ const V=S.A.flatMap(se=>se.pts.map(p=>p[1])).filter(v=>v!=null); cpiSvg('cpiChA2', S.A, {lo:Math.min(1,Math.floor(Math.min(...V))), hi:Math.max(6,Math.ceil(Math.max(...V))), step:1, ref:2, u:'%'}); }   /* STUDY › 물가지수 */
   { let lo=2, hi=5; if(S.U.length){ const V=S.U.flatMap(se=>se.pts.map(p=>p[1])).filter(v=>v!=null); lo=Math.floor(Math.min(...V)*2)/2-0.5; hi=Math.ceil(Math.max(...V)*2)/2+0.5; }
     cpiSvg('cpiChU', S.U, {lo, hi, step:0.5, u:'%', leg:true, empty:S.U.length?'':(CPI_FRED.err||'실업률 불러오는 중…')}); cpiLegU(S.U); }
@@ -11097,7 +11127,11 @@ function ecoRender(){
   try{ ecoSahmRender(); }catch(e){ console.error('[eco sahm]', e); }
   try{ ecoEpRender(); }catch(e){ console.error('[eco ep]', e); }
   $('#ecoSrcJ') && ($('#ecoSrcJ').innerHTML='출처: 실업률 — 미국 노동통계국·한국 국가데이터처(계절조정) · 핵심 연령층 고용률·경제활동참가율 — 노동통계국(FRED LNS12300060·CIVPART, '+cpiMon(ECO_EP[ECO_EP.length-1][0])+'('+ECO_EP[ECO_EP.length-1][0].slice(0,4)+'년)까지) · 삼의 법칙 — FRED SAHMREALTIME('+ECO_SAHM[ECO_SAHM.length-1][0].slice(0,4)+'년 '+cpiMon(ECO_SAHM[ECO_SAHM.length-1][0])+'까지) · 비농업 고용 — 노동통계국(FRED PAYEMS, 2026년 9~11월은 2026-12-04 고용보고서 값) · 신규 실업수당 청구 — 미국 노동부(FRED ICSA) · 값은 직접 적어 둔 것');
-  if($('#ecoChF')){ const r=ecoRange(S.F,0.5,0.25); cpiSvg('ecoChF', S.F, {lo:Math.max(0,Math.min(2,r.lo)), hi:Math.max(6,r.hi), step:r.hi-r.lo>5?1:0.5, u:'%', leg:true});
+  if($('#ecoChF')){ const r=ecoRange(S.F,0.5,0.25);
+    /* 연준 점도표 전망 (2026-12-10) — 가운데 값 + 0.125 = 범위 위쪽 (그래프 선과 같은 기준) */
+    const fu=ecoLastPt(S.F[0]), fc=ecoFcOn()&&fu?{t0:CPI_TEND, ttl:fcTtl()+' · 범위 위쪽', items:[{col:S.F[0].col, dec:2, from:[fu[0], fu[1]], pts:FOMC_SEP.ffr.filter(r=>fcT(r[0])>fu[0]+40*86400000).map(r=>[fcT(r[0]), r[1]+0.125])}],
+      lr:{v:FOMC_SEP.ffrLR+0.125, col:S.F[0].col, txt:'장기 '+(FOMC_SEP.ffrLR+0.125).toFixed(1)}}:null;
+    cpiSvg('ecoChF', S.F, Object.assign({lo:Math.max(0,Math.min(2,r.lo)), hi:Math.max(6,r.hi), step:r.hi-r.lo>5?1:0.5, u:'%', leg:true}, fc?{t1:FC_T1, fc}:{}));
     const u=ecoLastPt(S.F[0]), k=ecoLastPt(S.F[1]);
     const lf=ECO_FED[ECO_FED.length-1], lk=ECO_BOK[ECO_BOK.length-1];
     $('#ecoLegF').innerHTML=`<span class="it"><span class="c">한·미 금리차(미국 위쪽 − 한국) <b style="color:#e6e9f0">${(u[1]-k[1]).toFixed(2)}%p</b></span></span>`; }
@@ -11426,7 +11460,7 @@ function setEcoView(v){
 $$('.eco-bar .tf').forEach(b=>b.onclick=()=>{ setEcoView(b.dataset.ev); window.scrollTo(0,0); });
 /* 기간 버튼 1·3·5년 (v19) — 다섯 화면이 같은 기간을 쓰고, 마지막 선택을 기억한다 */
 function ecoSpanLbl(){ if(!ECO_PAN) return '최근 '+ecoSpanTxt(); const f=t=>{ const d=new Date(t); return String(d.getUTCFullYear()).slice(2)+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+(ECO_SPAN===0?'.'+String(d.getUTCDate()).padStart(2,'0'):''); }; return f(CPI_T0)+' ~ '+f(CPI_T1); }
-function ecoSpanMark(){ $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
+function ecoSpanMark(){ $$('[data-efc]').forEach(b=>b.classList.toggle('on', ecoFcOn())); $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
 function ecoRedraw(){
   ecoSpanMark();
   const sec=$('#economy'); if(!sec || !sec.classList.contains('on')) return;
@@ -11459,6 +11493,8 @@ const ecoDragEnd=()=>{ if(ECO_DRAG && ECO_DRAG.moved){ document.body.classList.r
 window.addEventListener('pointerup', ecoDragEnd); window.addEventListener('pointercancel', ecoDragEnd);
 document.addEventListener('dblclick', e=>{ if(!(e.target.closest && e.target.closest('#economy svg')) || !ECO_PAN) return; ECO_PAN=0; ecoWin(); ecoRedraw(); });
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-esp]'); if(b) setEcoSpan(+b.dataset.esp); });
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-efc]'); if(!b) return;   /* FOMC 전망 켜기/끄기 (2026-12-10) */
+  ECO_FC=!ecoFcOn(); if(ECO_FC && ECO_PAN){ ECO_PAN=0; ecoWin(); } try{ localStorage.setItem(ECO_FC_KEY, ECO_FC?'1':'0'); }catch(e2){} ecoRedraw(); });
 ecoSpanMark();
 /* ===== 추세 › 비차익 (2026-11-20) =====
    자료: 새 워커(worker-nonarb.js)의 ?nonarb=1 → {kospi:[{d, arb:{sell,buy,net}, non:{...}, all:{...}}], kosdaq:[...]} (억원)
@@ -21222,7 +21258,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.10.-v5';
+const KG_APP_VER = '12.10.-v6';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
