@@ -1773,7 +1773,7 @@ function krDigits(x){
    <button class="sf" data-s="desc">보조챠트 설명</button>
    <button class="sf" data-s="chart">챠트 기본조합해석</button>
    <button class="sf" data-s="hy">하이일드 스프레드</button>
-   <button class="sf" data-s="move">MOVE(채권공포지수)</button>
+   <button class="sf" data-s="move">MOVE(채권VIX)</button>
    <button class="sf" data-s="vix">VIX 지수</button>
    <button class="sf" data-s="cpi">물가지수</button>
    <button class="sf" data-s="pmi">PMI/소매</button>
@@ -2709,7 +2709,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdMove" class="trd-pane" style="display:none">
    <div class="pmi-box">
     <h3>① 개요</h3>
-    <p>MOVE 지수(ICE BofA MOVE Index, 흔히 <b>채권공포지수</b>)는 <b>미국 국채 옵션 가격에 담긴, 앞으로 1개월 동안 국채 금리가 얼마나 출렁일지에 대한 시장의 예상치</b>입니다. 주식의 VIX에 빗대어 <b>“채권시장의 VIX”</b>라고 부릅니다.</p>
+    <p>MOVE 지수(ICE BofA MOVE Index, 흔히 <b>채권 VIX</b>·채권공포지수)는 <b>미국 국채 옵션 가격에 담긴, 앞으로 1개월 동안 국채 금리가 얼마나 출렁일지에 대한 시장의 예상치</b>입니다. 주식의 VIX에 빗대어 <b>“채권시장의 VIX”</b>라고 부릅니다.</p>
     <ul>
      <li>2년·5년·10년·30년물 국채의 1개월 옵션 내재변동성을 가중평균해 만듭니다. 야후 파이낸스 심볼은 <b>^MOVE</b>입니다.</li>
      <li>단위는 bp(1bp = 0.01%p)이고 연율 기준입니다.</li>
@@ -3239,7 +3239,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdIdx2" class="trd-pane" style="display:none">
    <div class="i2-now" id="i2Now"></div>
    <div class="ixa-card">
-    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권공포지수)</span> · <span style="color:#f0f2f6">나스닥(흰 점선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#f0f2f6">나스닥(흰 점선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
@@ -10326,7 +10326,7 @@ function hyBuild(){
    야후 ^MOVE·^VIX 일봉을 시황 중계서버(SRV_URL ?symbol=..&history=1&range=3mo)로 받아 그린다.
    서버가 응답하지 않을 때는 seed(2026-11-16 받아 둔 값)로 그린다. seed 는 [유닉스시각(초), 종가] */
 const VOL_CFG={
-  move:{sym:'^MOVE', nm:'MOVE(채권공포지수)', sub:'ICE BofA MOVE', unit:'bp', col:'#7c8cff', txt:'#aab4ff', fill:'rgba(124,140,255,.12)', ref:100, refTxt:'100(장기 평균 안팎)', card:'mvCard', src:'mvSrc', srcNm:'ICE BofA MOVE Index, 야후 파이낸스 ^MOVE',
+  move:{sym:'^MOVE', nm:'MOVE(채권VIX)', sub:'ICE BofA MOVE', unit:'bp', col:'#7c8cff', txt:'#aab4ff', fill:'rgba(124,140,255,.12)', ref:100, refTxt:'100(장기 평균 안팎)', card:'mvCard', src:'mvSrc', srcNm:'ICE BofA MOVE Index, 야후 파이낸스 ^MOVE',
     zone:v=>v<80?{t:'안정',c:ZC.calm,k:0}:v<100?{t:'평상시',c:ZC.norm,k:1}:v<130?{t:'경계',c:ZC.warn,k:2}:{t:'위기',c:ZC.crit,k:3},
     seed:[[1786714200,69.58],[1786973400,75.63],[1787059800,74.98],[1787146200,71.26],[1787232600,73.18],[1787319000,73.4],[1787578200,73.98],[1787664600,71.92],[1787751000,69.44],[1787837400,69.86],[1787923800,70.97],[1788183000,75.32],[1788269400,77.88],[1788355800,79.71],[1788442200,74.68],[1788528600,73.1],[1788874200,76.14],[1788960600,76.74],[1789047000,82.09],[1789133400,82.21],[1789392600,83.9],[1789479000,83.71],[1789565400,80.73],[1789651800,76.22],[1789738200,80.64],[1789997400,81.2],[1790083800,78.56],[1790170200,95.45],[1790256600,104.58],[1790343000,96],[1790602200,101.82],[1790688600,106.6],[1790775000,110.45],[1790861400,108.13],[1790947800,107.29],[1791207000,113.6],[1791293400,105.2],[1791379800,102.56],[1791466200,100.7],[1791552600,98.47],[1791898200,101.09],[1791984600,99.06],[1792071000,102.49],[1792157400,101.1],[1792416600,101.3],[1792503000,101.7],[1792589400,95.94],[1792675800,106.84],[1792762200,103.31],[1793021400,102.19],[1793107800,97.87],[1793194200,94.55],[1793280600,93.54],[1793367000,100.2],[1793629800,100.36],[1793716200,99.97],[1793802600,93.88],[1793889000,97.92],[1793975400,92.77],[1794234600,85.98],[1794321000,92.43],[1794493800,98.43],[1794580200,98.79]]},
   vix:{sym:'^VIX', nm:'VIX 지수', sub:'CBOE VIX', unit:'%', col:'#ef8a50', txt:'#ffab7a', fill:'rgba(239,138,80,.12)', ref:20, refTxt:'20(장기 평균 안팎)', card:'vxCard', src:'vxSrc', srcNm:'CBOE Volatility Index, 야후 파이낸스 ^VIX',
@@ -21442,7 +21442,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.12.-v21';
+const KG_APP_VER = '12.12.-v22';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
