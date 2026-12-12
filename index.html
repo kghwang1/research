@@ -3239,7 +3239,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdIdx2" class="trd-pane" style="display:none">
    <div class="i2-now" id="i2Now"></div>
    <div class="ixa-card">
-    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE</span> · <span style="color:#f0f2f6">나스닥(흰 점선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
@@ -10933,6 +10933,7 @@ async function cpiBuild(){
   }catch(e){ CPI_ST.err='주가를 불러오지 못했습니다'; console.warn('[cpi]', e); }
   CPI_ST.busy=false;
   cpiRender();
+  if(CPI_ST.idx) try{ i2Render(); }catch(e){}   /* 위험지표 선행 그래프의 나스닥 (2026-12-12) */
 }
 /* ===== 경제 메뉴 (2026-12-05) — 위험지표 · 경기 · 물가 · 고용 · 금리 =====
    그래프는 물가 화면의 cpiSvg(같은 날짜축 2023-11~, 십자선 함께 움직임)를 그대로 쓴다.
@@ -12198,7 +12199,7 @@ function i2Stat(P, full){
 function i2Fmt(k,x){ return x.toFixed(I2_DEF[k].dec); }
 function i2Md(d){ return Number(d.slice(5,7))+'/'+Number(d.slice(8,10)); }
 /* keys: 그릴 두 지표 / marks: 구간 표시 {k, band:[a,b]} 또는 {k, line:x, txt} */
-function i2Svg(S, keys, marks){
+function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t, 값]]} — 자기 최고=위·최저=아래, 흰 점선 (2026-12-12, 나스닥) */
   const W=640, H=304, L=56, R=62, T=30, B=30;   // T: 눈금 위 축 이름 자리 · 왼쪽 눈금 = keys[0], 오른쪽 눈금 = keys[1] (각자의 실제 값)
   const all=keys.flatMap(k=>S[k].map(p=>p[0])).sort();
   const t0=Date.parse(all[0]), t1=Date.parse(all[all.length-1]);
@@ -12248,6 +12249,12 @@ function i2Svg(S, keys, marks){
       tags.push([x,ty]);
       s+=`<text x="${x.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" fill="${D.col}" fill-opacity=".85">${dy<0?'최고':'최저'} ${i2Fmt(k,v)}</text>`; });
   });
+  let ovP=null;
+  if(ov && ov.pts){ const P=ov.pts.filter(p=>p[0]>=t0-7*86400000 && p[0]<=t1+7*86400000);
+    if(P.length>2){ const mn=Math.min(...P.map(p=>p[1])), mx=Math.max(...P.map(p=>p[1])), Xt=t=>L+(W-L-R)*(t-t0)/(t1-t0||1), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
+      ovP=P; const e=P[P.length-1], xe=Math.min(Xt(e[0]), W-R);
+      s+=`<polyline fill="none" stroke="${ov.col}" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
+       +`<text x="${(xe-6).toFixed(1)}" y="${(Yo(e[1])-8).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="${ov.col}" paint-order="stroke" stroke="#13161f" stroke-width="3">${ov.nm} ${Math.round(e[1]).toLocaleString('en-US')}</text>`; } }
   /* 현재값 — 자기 눈금 쪽(첫 지표 왼쪽, 둘째 지표 오른쪽)에 선 색 바탕 글자로, 끝점에서 그 눈금까지 가는 점선 */
   ends.forEach(o=>{ const j=keys.indexOf(o.k), c=I2_DEF[o.k].col, tx=i2Fmt(o.k,o.v), w=tx.length*7.4+8, yy=o.y;
     s+=`<line x1="${j?o.x:L}" x2="${j?W-R:o.x}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${c}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>`;
@@ -12261,7 +12268,7 @@ function i2Svg(S, keys, marks){
     +`<rect class="bx" rx="4" height="${18+keys.length*16}" fill="#0d1017" fill-opacity=".92" stroke="#3a4152"/><text class="tx" font-size="12"></text></g>`
     +`<rect class="i2hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" style="cursor:crosshair"/>`;
   const map={}; keys.forEach(k=>{ map[k]={}; S[k].forEach(p=>map[k][p[0]]=p[1]); });
-  I2_META_LAST={W, L, R, T, H, B, keys, dates:[...new Set(all)], X, Y:Object.fromEntries(keys.map(k=>[k,Ys[k].f])), map};
+  I2_META_LAST={W, L, R, T, H, B, keys, dates:[...new Set(all)], X, Y:Object.fromEntries(keys.map(k=>[k,Ys[k].f])), map, ov:ovP?{nm:ov.nm, col:ov.col, pts:ovP}:null};
   return s+'</svg>';
 }
 let I2_META_LAST=null;
@@ -12281,6 +12288,9 @@ function i2Hover(box, M){
       if(v==null){ c.style.display='none'; return; } c.style.display=''; c.setAttribute('cx',x); c.setAttribute('cy',M.Y[k](v));
       const nm={hy:'HYI',move:'MOVE',vix:'VIX',fg:'F&G'}[k], t=nm+' '+i2Fmt(k,v);
       rows+=`<tspan x="0" dy="16" fill="${I2_DEF[k].col}" font-weight="700">${t}</tspan>`; wmax=Math.max(wmax, t.length*7.6+16); });
+    if(M.ov){ const td=Date.parse(d)+3*86400000; let q=null; for(const p of M.ov.pts){ if(p[0]<=td) q=p; else break; }   /* 나스닥 (2026-12-12) */
+      if(q){ const t=M.ov.nm+' '+Math.round(q[1]).toLocaleString('en-US'); rows+=`<tspan x="0" dy="16" fill="${M.ov.col}" font-weight="700">${t}</tspan>`; wmax=Math.max(wmax, t.length*7.6+16); } }
+    bxr.setAttribute('height', 18+(M.keys.length+(M.ov?1:0))*16);
     tx.innerHTML=rows;
     const bw=wmax, bx=(x+10+bw>M.W-M.R)?x-10-bw:x+10, by=M.T+4;
     bxr.setAttribute('x',bx); bxr.setAttribute('y',by); bxr.setAttribute('width',bw);
@@ -12375,7 +12385,8 @@ function i2Render(){
      +`<div class="vv" style="color:${D.col}">${i2Fmt(k,t.v)}<small>${{hy:'%p',move:'bp',vix:'%',fg:'점'}[k]}</small></div>`
      +`<div class="cg">전일 <b style="color:${col(t.d1)}">${ar(t.d1)}${i2Fmt(k,Math.abs(t.d1))} (${t.r1>=0?'+':''}${t.r1.toFixed(1)}%)</b></div></div>`; }).join('');
   let i2MetaA=null;
-  box.innerHTML=i2Svg(S,['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'},{k:'move',line:100,txt:'MOVE 100 · 평상시/경계'}]);
+  const nqOv=(CPI_ST.idx && CPI_ST.idx.nq)?{nm:'나스닥', col:'#f0f2f6', pts:CPI_ST.idx.nq.map(p=>[p[0], p[3]])}:null;   /* 선행 지표에 나스닥 흰 점선 (2026-12-12) */
+  box.innerHTML=i2Svg(S,['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'},{k:'move',line:100,txt:'MOVE 100 · 평상시/경계'}], nqOv);
   i2Hover(box, I2_META_LAST); i2MetaA=I2_META_LAST;
   $('#i2ChartB').innerHTML=i2Svg(S,['vix','fg'],[{k:'vix',line:20,txt:'VIX 20 · 평상시/경계'},{k:'fg',line:75,txt:'공포탐욕 75 · 극단적 탐욕'},{k:'fg',line:25,txt:'공포탐욕 25 · 극단적 공포'}]);
   i2Hover($('#i2ChartB'), I2_META_LAST);
@@ -21431,7 +21442,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.12.-v19';
+const KG_APP_VER = '12.12.-v20';
 const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/4·금리 12/4·신용스프레드 12/4주';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
