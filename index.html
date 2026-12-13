@@ -662,6 +662,7 @@
   .srch-h{font-size:13.5px;font-weight:700;color:#d4af00;margin:0 0 6px;padding:0 2px}
   .srch-h .srch-sub{font-size:11.5px;font-weight:500;color:#8b949e;margin-left:6px}
   .srch-sec{margin:0 0 14px}
+  #srchTbl{width:100%;min-width:100%}   /* 개요 표를 화면 폭에 맞춘다 (2026-12-14) — 칸이 많으면 그대로 옆으로 밀어 본다 */
   #srchInfo{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#c9d1d9}
   #srchInfo .si-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 14px}
   #srchInfo .si-it{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #161b22}
@@ -675,7 +676,7 @@
   #srchInfo .si-desc{line-height:1.55;color:#c9d1d9;margin-top:4px;white-space:pre-wrap}
   #srchBody .val-scroll{max-height:none}
   #srchChart{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d1117}
-  #srchChart iframe{width:100%;height:1250px;border:0;display:block;background:#0d1117}
+  #srchChart iframe{width:100%;height:760px;border:0;display:block;background:#0d1117}   /* 주가·거래량·RSI·MACD 만 (2026-12-14) */
   .srch-msg{padding:40px 16px;text-align:center;color:#8b949e;font-size:13.5px}
   /* ===== STUDY (공부방) ===== */
   .stu-bar{display:flex;gap:8px;align-items:stretch;margin:2px 0 12px}
@@ -1767,17 +1768,22 @@ function krDigits(x){
     <div id="srchNote"></div>
    </div>
    <div class="srch-sec">
-    <div class="srch-h" id="srchChartHead">주식챠트<span class="srch-sub">보조지표 다이버전스 탐색 조합 전체</span></div>
+    <div class="srch-h" id="srchChartHead">주식챠트<span class="srch-sub">주가 · 거래량 · RSI · MACD</span></div>
     <div id="srchChart"></div>
    </div>
-   <div class="srch-sec">
-    <div class="srch-h" id="srchAnlHead">종목분석<span class="srch-sub">분기 재무</span></div>
-    <div id="srchAnl" class="anl-comment" style="margin-top:0"></div>
+   <!-- 챠트 분석 (2026-12-14) — 종목분석 › 챠트 분석과 같은 카드 -->
+   <div class="srch-sec" id="srchTaSec">
+    <div class="srch-h">챠트 분석<span class="srch-sub">일봉 기준 · 종목분석 › 챠트 분석과 같은 내용</span></div>
+    <div id="srchTa"></div>
    </div>
-   <!-- CANSLIM (2026-11-27) — 국내 종목만. 종목분석 › CANSLIM 화면과 같은 내용 -->
+   <!-- CANSLIM (2026-11-27) — 국내 종목만. 검색 화면에서는 점수 요약만 (2026-12-14) -->
    <div class="srch-sec" id="srchCslSec">
-    <div class="srch-h">CANSLIM<span class="srch-sub">윌리엄 오닐 성장주 7항목 점수 · 기준은 STUDY › CANSLIM</span></div>
+    <div class="srch-h">CANSLIM<span class="srch-sub">윌리엄 오닐 성장주 7항목 점수 · 자세한 내용은 종목분석 › CANSLIM</span></div>
     <div id="srchCsl"></div>
+   </div>
+   <div class="srch-sec">
+    <div class="srch-h" id="srchAnlHead">재무분석<span class="srch-sub">분기 재무</span></div>
+    <div id="srchAnl" class="anl-comment" style="margin-top:0"></div>
    </div>
    <div class="srch-sec" id="srchRelSec">
     <div class="srch-h">관련종목</div>
@@ -17178,7 +17184,7 @@ function cslScore(D){
 }
 const CSL_RULE={C:'최근 분기 EPS 전년 같은 분기 대비 +25% 이상',A:'3년 연간 EPS 연평균 +25% 이상 · ROE 17% 이상',N:'52주 최고가 부근(5% 안쪽) — 새 동력은 직접 확인',
   S:'오른 날 거래량 > 내린 날 거래량(1.3배 이상)',L:'지수보다 크게 앞섬(가중 +30%p 이상)',I:'외국인·기관이 함께 순매수',M:'지수가 50일·200일선 위, 50일선 상승'};
-function cslRender(D, el){
+function cslRender(D, el, brief){
   const m=el||$('#cslMain'); if(!m) return;
   const S=cslScore(D), K=['C','A','N','S','L','I','M'];
   const got=K.map(k=>S[k].score).filter(v=>v!=null), tot=got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):null;
@@ -17191,6 +17197,7 @@ function cslRender(D, el){
    +`<div class="csl-sub">충족 ${pass} · 미달 ${fail}${mBad?' · <b style="color:#ef5350">시장(M) 하락 추세 — 신규 매수 보류</b>':''}</div></div>`
    +`<div class="csl-tot" style="border-color:${col(tot)}"><b style="color:${col(tot)}">${tot==null?'-':tot}</b><span>/100</span><em style="color:${col(tot)}">${grade}</em></div></div>`
    +`<div class="csl-bars">${K.map(k=>{ const v=S[k].score; return `<div class="csl-bar"><span class="l">${k}</span><span class="t"><i style="width:${v||0}%;background:${col(v)}"></i></span><span class="v" style="color:${col(v)}">${v==null?'-':v}</span></div>`; }).join('')}</div>`;
+  if(brief){ m.innerHTML=h; return; }        // 검색 화면 — 총점과 항목별 막대만 (2026-12-14)
   h+=K.map(k=>{ const it=S[k], v=it.score;
     return `<div class="csl-card" style="border-left-color:${col(v)}"><div class="csl-ch"><span class="csl-k" style="background:${col(v)}">${k}</span><b>${it.nm}</b><span class="csl-v" style="color:${col(v)}">${v==null?'-':v+'점'} · ${verdict(v)}</span></div>`
      +`<div class="csl-rule">기준: ${CSL_RULE[k]}</div><ul>${it.lines.map(t=>`<li>${t}</li>`).join('')}</ul></div>`; }).join('');
@@ -22148,8 +22155,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.14.-v3';
-const KG_APP_BUILD = KG_APP_VER + ' 종목분석 › 챠트 분석 부메뉴 추가, 분석 → 재무분석 이름 변경';
+const KG_APP_VER = '12.14.-v4';
+const KG_APP_BUILD = KG_APP_VER + ' 검색 화면: 챠트(주가·거래량·RSI·MACD)·챠트 분석·CANSLIM 요약·재무분석 순서';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
@@ -23682,7 +23689,7 @@ async function srchRun(code, name){
   if(ch) ch.innerHTML='<iframe title="주식챠트" src="kg-chart.html?srch=1&code='+encodeURIComponent(code)+'&name='+encodeURIComponent(SRCH.name)+'"></iframe>';
   const an=$('#srchAnl');                                                 // ④ 분석
   if(an){ an.style.display=''; an.innerHTML='<p style="color:#8b949e">자료를 불러오는 중…</p>'; }
-  await Promise.all([ srchLoadOverview(code, SRCH.name, SRCH.us, seq), srchLoadAnalysis(code, SRCH.us, seq), srchLoadCsl(code, SRCH.us, seq), srchLoadInfo(code, seq) ]);
+  await Promise.all([ srchLoadOverview(code, SRCH.name, SRCH.us, seq), srchLoadAnalysis(code, SRCH.us, seq), srchLoadCsl(code, SRCH.us, seq), srchLoadInfo(code, seq), srchLoadTa(code, seq) ]);
 }
 
 /* ②-2 종목 정보 · 관련 종목 (워커 ?sinfo= — 네이버 종목페이지 자료) */
@@ -23806,17 +23813,32 @@ function srchInfoDraw(d){
 }
 
 /* ⑤ CANSLIM — 국내 종목만 (2026-11-27) */
+/* 챠트 분석 칸 (2026-12-14) — 종목분석 › 챠트 분석의 계산·카드를 그대로 쓴다 */
+async function srchLoadTa(code, seq){
+  const sec=$('#srchTaSec'), el=$('#srchTa'); if(!sec||!el) return;
+  const sym=(typeof taSym==='function')?taSym(code):'';
+  if(!sym){ sec.style.display='none'; el.innerHTML=''; return; }
+  sec.style.display='';
+  el.innerHTML='<div class="nb-msg">일봉을 받아 분석하는 중입니다…</div>';
+  try{
+    const bm=taBench(sym);
+    const [d, bd]=await Promise.all([taFetchDaily(sym), taFetchDaily(bm.sym)]);
+    if(seq!==SRCH.seq) return;
+    if(!d){ el.innerHTML='<div class="nb-msg">일봉 자료를 받지 못했습니다.</div>'; return; }
+    el.innerHTML=taRender(taCalc(d, bd?{d:bd, nm:bm.nm}:null, taIsKr(sym)), SRCH.name||sym, sym);
+  }catch(e){ console.warn('[검색] 챠트 분석 오류:', e); if(seq===SRCH.seq) el.innerHTML='<div class="nb-msg">분석 중 오류가 났습니다.</div>'; }
+}
 async function srchLoadCsl(code, us, seq){
   const sec=$('#srchCslSec'), el=$('#srchCsl'); if(!sec||!el) return;
   if(us || !/^\d[0-9A-Z]{5}$/.test(code)){ sec.style.display='none'; return; }
   sec.style.display='';
   const hit=CSL_CACHE[code];
-  if(hit && Date.now()-hit.at<3*3600*1000){ cslRender(hit.d, el); return; }
+  if(hit && Date.now()-hit.at<3*3600*1000){ cslRender(hit.d, el, true); return; }
   el.innerHTML='<div class="nb-msg">CAN SLIM 자료를 받는 중입니다…</div>';
   try{
     const d=await (await fetch(NARB_URL.replace(/\/+$/,'')+'/?csl='+code,{cache:'no-store'})).json();
     if(seq!==SRCH.seq) return;
-    if(d && d.ok){ CSL_CACHE[code]={d, at:Date.now()}; cslRender(d, el); }
+    if(d && d.ok){ CSL_CACHE[code]={d, at:Date.now()}; cslRender(d, el, true); }
     else el.innerHTML='<div class="nb-msg">CAN SLIM 자료를 받지 못했습니다. '+escHtml((d&&(d.error||(d.warnings||[]).join(' / ')))||'')+'</div>';
   }catch(e){ if(seq===SRCH.seq) el.innerHTML='<div class="nb-msg">워커에 연결하지 못했습니다 ('+escHtml(NARB_URL)+').</div>'; }
 }
@@ -23858,7 +23880,7 @@ function srchOvwDraw(){
   const t=$('#srchTbl'); if(!t) return;
   const code=SRCH.code, name=SRCH.name, us=SRCH.us;
   const hd=$('#srchHead'); if(hd) hd.innerHTML=escHtml(name)+' 개요<span class="srch-sub">'+escHtml(code)+(us?' · 해외':'')+'</span>';
-  const ch0=$('#srchChartHead'); if(ch0) ch0.innerHTML=escHtml(name)+' 챠트<span class="srch-sub">보조지표 다이버전스 탐색 조합 전체</span>';
+  const ch0=$('#srchChartHead'); if(ch0) ch0.innerHTML=escHtml(name)+' 챠트<span class="srch-sub">주가 · 거래량 · RSI · MACD</span>';
   const body=$('#srchBody'); if(body) body.style.display='';
   const em=$('#srchEmpty'); if(em) em.style.display='none';
   const hole = SRCH.done ? '—' : (SRV_URL ? '…' : '—');          // 아직 받는 중이면 …, 다 받았는데 없으면 —
