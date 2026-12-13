@@ -179,7 +179,10 @@ const CAT = {
 
 // 편집 가능한 파라미터 (key: [{name, default}])
 const IND_PARAMS = {
+  /* MA 는 국내·해외를 따로 둔다 (2026-12-14) — 화면은 renderMaInputs 가 두 줄로 그린다 */
   MA:[{n:'단기',d:5},{n:'중기',d:20},{n:'장기1',d:60},{n:'장기2',d:120}],
+  MA_KR:[{n:'1선',d:5},{n:'2선',d:20},{n:'3선(점선)',d:60},{n:'4선',d:120}],
+  MA_US:[{n:'1선',d:20},{n:'2선',d:50},{n:'3선(점선)',d:200},{n:'4선',d:100}],
   BB:[{n:'기간',d:20},{n:'표준편차',d:2}],
   ICHIMOKU:[{n:'전환',d:9},{n:'기준',d:26},{n:'선행',d:52}],
   VAMA:[{n:'단기',d:5},{n:'장기',d:20}],
@@ -353,13 +356,13 @@ const INDICATORS = [
     noParam:true },
 
   // ── 오버레이 ──
-  { key:'MA', name:'이동평균선 (MA)', cat:'overlay', opt:'MA5 / MA20 / MA60 / MA120 (일)',
+  { key:'MA', name:'이동평균선 (MA)', cat:'overlay', opt:'국내 5/20/60/120 · 해외 20/50/200/100 (일)',
     desc:'일정 기간 종가의 평균을 선으로 연결. 추세의 방향과 지지·저항을 파악하는 가장 기본 지표.',
     signals:[
       ['b','골든크로스: 단기선(MA5)이 장기선(MA20)을 아래→위 돌파'],
       ['s','데드크로스: 단기선이 장기선을 위→아래 돌파'],
       ['n','주가가 이평선 위=상승추세, 아래=하락추세'],
-    ], detail:'<b>계산법:</b> 최근 N일 종가를 모두 더해 N으로 나눔.<br><b>해석:</b> 단기선(5·20일)은 최근 흐름, 장기선(60·120일)은 큰 추세를 나타냅니다. 여러 선이 위에서부터 단기>중기>장기 순으로 배열되면(정배열) 강한 상승, 반대면(역배열) 강한 하락입니다.', tip:'정배열 상태에서 주가가 20일선까지 눌릴 때가 매수 자리입니다. 이동평균선이 우상향하며 간격이 벌어지면 추세가 강한 것이고, 좁아지면 추세가 약해지는 신호입니다.'},
+    ], detail:'<b>계산법:</b> 최근 N일 종가를 모두 더해 N으로 나눔.<br><b>해석:</b> 단기선(5·20일)은 최근 흐름, 장기선(60·120일)은 큰 추세를 나타냅니다.<br><b>국내·해외 기간:</b> 국내 종목은 한국 관행대로 5·20·60·120일, 해외 종목은 미국 관행대로 20·50·200일(+100일)을 씁니다. 아래 설정에서 따로 바꿀 수 있습니다. 여러 선이 위에서부터 단기>중기>장기 순으로 배열되면(정배열) 강한 상승, 반대면(역배열) 강한 하락입니다.', tip:'정배열 상태에서 주가가 20일선까지 눌릴 때가 매수 자리입니다. 이동평균선이 우상향하며 간격이 벌어지면 추세가 강한 것이고, 좁아지면 추세가 약해지는 신호입니다.'},
   { key:'BB', name:'볼린저밴드', cat:'overlay', opt:'기간 20일, 표준편차 2σ',
     desc:'현재의 주가와 이동평균의 간격으로 시장 상태 판단. 통계학의 정규분포처럼 밴드를 넘어설 확률이 2.25%에 불과하다는 점 이용.',
     signals:[
@@ -899,7 +902,36 @@ function renderToggles(key) {
   return h;
 }
 
+/* 이동평균 — 국내·해외 두 줄 (2026-12-14). 저장 이름 MA_KR · MA_US, 4선 표시는 opt 'ma4' (기본 켜짐) */
+function renderMaInputs() {
+  let html = '';
+  [['MA_KR','국내 종목'],['MA_US','해외 종목']].forEach(([k, lbl]) => {
+    html += `<div style="font-size:13px;color:#ffd54f;font-weight:bold;margin:10px 0 4px">${lbl}</div>`;
+    html += '<div class="param-grid">';
+    IND_PARAMS[k].forEach((p, i) => {
+      const cur = getParam(k, i, p.d);
+      html += `
+      <div class="param-item">
+        <label>${p.n}</label>
+        <input type="number" inputmode="numeric" class="param-input" data-key="${k}" data-idx="${i}"
+               data-def="${p.d}" value="${cur}" min="2" max="999">
+        <span class="param-def">기본 ${p.d}</span>
+      </div>`;
+    });
+    html += '</div>';
+    const on = getOpt(k, 'ma4', true);
+    html += `<div class="toggle-grid" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px">
+      <label class="toggle-item" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#e6edf3;cursor:pointer">
+        <input type="checkbox" class="opt-input" data-key="${k}" data-opt="ma4" data-msg-on="4선을 표시합니다" data-msg-off="4선을 숨깁니다"${on ? ' checked' : ''}>
+        <span>4선 표시</span>
+      </label></div>`;
+  });
+  html += `<button class="param-reset" onclick="resetParams('MA')">↺ 기본값으로</button>`;
+  return html;
+}
+
 function renderParamInputs(key) {
+  if (key === 'MA') return renderMaInputs();
   const params = IND_PARAMS[key];
   const toggles = renderToggles(key);
   // 옵션 설명글은 본문(한 박스) 안으로 옮겼다. 여기서는 값 입력칸만 그린다
@@ -922,6 +954,7 @@ function renderParamInputs(key) {
 }
 
 function resetParams(key) {
+  if (key === 'MA') { ['MA','MA_KR','MA_US'].forEach(k => { resetParam(k); resetOpt(k); }); render(); return; }
   resetParam(key);
   resetOpt(key);
   render();
@@ -936,7 +969,7 @@ function bindParamInputs() {
   document.querySelectorAll('.opt-input').forEach(cb => {
     cb.addEventListener('change', () => {
       setOpt(cb.dataset.key, cb.dataset.opt, cb.checked);
-      toastMsg(cb.checked ? '후행스팬을 표시합니다' : '후행스팬을 숨깁니다');
+      toastMsg(cb.checked ? (cb.dataset.msgOn || '후행스팬을 표시합니다') : (cb.dataset.msgOff || '후행스팬을 숨깁니다'));
     });
     cb.addEventListener('click', e => e.stopPropagation());
   });

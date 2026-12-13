@@ -580,7 +580,7 @@ function lowest(arr,len,i){return Math.min(...arr.slice(Math.max(0,i-len+1),i+1)
 // ══════════════════════════════════════
 const CALC = {
   MA:(d)=>{const c=d.map(x=>x.close);const[p5,p20,p60]=maPeriods();
-    return{ma5:sma(c,p5),ma20:sma(c,p20),ma60:sma(c,p60),ma120:sma(c,P('MA',3,120))};},
+    return{ma5:sma(c,p5),ma20:sma(c,p20),ma60:sma(c,p60),ma120:sma(c,maP4())};},
   BB:(d)=>{const bp=P('BB',0,20),bs=P('BB',1,2),c=d.map(x=>x.close),mid=sma(c,bp),sd=stdev(c,bp);return{upper:mid.map((v,i)=>v&&sd[i]?v+bs*sd[i]:null),mid,lower:mid.map((v,i)=>v&&sd[i]?v-bs*sd[i]:null)};},
   ICHIMOKU:(d)=>{
     const h=d.map(x=>x.high),l=d.map(x=>x.low),c=d.map(x=>x.close);
@@ -1606,12 +1606,28 @@ function P(key, idx, def) {
   return def;
 }
 
-/* 이동평균 기간 — 세 값이 같거나 차례가 어긋나면 기본값으로 되돌린다 */
+/* 이동평균 기간 — 국내·해외를 따로 둔다 (2026-12-14)
+   국내 5·20·60·120 (한국 HTS 관행) / 해외 20·50·200·100 (미국 관행).
+   설정 저장 이름도 MA_KR · MA_US 로 나눴다. 예전 'MA' 저장값(80일선 등)은 더 읽지 않는다.
+   4선(국내 120일 · 해외 100일)은 기본으로 켜 둔다 — 설정 화면에서 끌 수 있다. */
+const MA_DEF = { KR:[5,20,60,120], US:[20,50,200,100] };
+function maMkt() {
+  const s = state.stock || {};
+  const c = String(s.code || '').toUpperCase();
+  const kr = /^\d[0-9A-Z]{5}$/.test(c) || c === 'KOSPI' || c === 'KOSDAQ'
+          || /^\^(KS|KQ)/.test(c) || /\.(KS|KQ)$/.test(c);
+  return kr ? 'KR' : 'US';
+}
+function maKey() { return 'MA_' + maMkt(); }
+/* 세 값이 같거나 차례가 어긋나면 그 시장의 기본값으로 되돌린다 */
 function maPeriods() {
-  let a = P('MA',0,5), b = P('MA',1,20), c = P('MA',2,60);
-  if (!(a < b && b < c)) { a = 5; b = 20; c = 60; }
+  const k = maKey(), d = MA_DEF[maMkt()];
+  let a = P(k,0,d[0]), b = P(k,1,d[1]), c = P(k,2,d[2]);
+  if (!(a < b && b < c)) { a = d[0]; b = d[1]; c = d[2]; }
   return [a, b, c];
 }
+function maP4() { return P(maKey(), 3, MA_DEF[maMkt()][3]); }
+function ma4On() { return OPT(maKey(), 'ma4', true); }
 
 // 기본 조합 (일목·DMI·ADXR·RSI·RVI·OBV·외국인순매수) — 순서 중요
 /* 기본 조합 — 보여줄 차례대로 적는다.
@@ -2248,7 +2264,7 @@ function drawCandle() {
   if (overlays.MA) {
     const ma = CALC.MA(data);
     const keys = ['ma5','ma20','ma60'];
-    if (OPT('MA','ma120',false)) keys.push('ma120');
+    if (ma4On()) keys.push('ma120');
     let hi = -Infinity, lo = Infinity;
     keys.forEach(k => {
       if (!ma[k]) return;
@@ -2420,7 +2436,7 @@ function drawCandle() {
       ma20: { c:'#ef5350cc', w:1.5 },
       ma60: { c:'#3fb950cc', w:1.5, dash:[6,4] },
     };
-    if (OPT('MA', 'ma120', false)) maStyle.ma120 = { c:'#58a6ffcc', w:1 };
+    if (ma4On()) maStyle.ma120 = { c:'#58a6ffcc', w:1 };
     /* 세로 범위 밖으로 나간 선이 캔들 위·아래로 삐져나오지 않게 잘라 그린다 */
     ctx.save();
     ctx.beginPath(); ctx.rect(PAD.l, PAD.t, cw, ch); ctx.clip();
@@ -2760,7 +2776,7 @@ function drawCandle() {
        세 값이 같게 잘못 저장돼 선이 겹쳐 보이는 일이 있어, 눈으로 확인할 수 있게 했다. */
     const [p5, p20, p60] = maPeriods();
     legends.push({t:'MA'+p5, c:'#ffd54f'}, {t:'MA'+p20, c:'#ef5350'}, {t:'MA'+p60+'(점선)', c:'#3fb950'});
-    if (OPT('MA', 'ma120', false)) legends.push({t:'MA'+P('MA',3,120), c:'#58a6ff'});
+    if (ma4On()) legends.push({t:'MA'+maP4(), c:'#58a6ff'});
   }
   if (overlays.BB)       legends.push({t:'BB 볼린저밴드(20,2)', c:'#8d939f'});
   if (overlays.ICHIMOKU) {
