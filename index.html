@@ -1246,6 +1246,27 @@
      고정 높이면 화면 크기에 따라 아래가 잘리거나 남는다 */
   /* CANSLIM 화면 (2026-11-27) */
   #cslFullScreen .anl-layout{height:auto;flex:1;min-height:0}
+  /* 챠트 분석 화면 (2026-12-14) */
+  #taFullScreen .anl-layout{height:auto;flex:1;min-height:0}
+  .ta-card{max-width:560px;background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.5;color:#c9d1d9}
+  .ta-card .mu{color:#8b949e} .ta-card .up{color:#ef5350} .ta-card .dn{color:#58a6ff} .ta-card .ye{color:#ffd54f}
+  .ta-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .ta-nm{font-weight:700;font-size:15px;color:#e6edf3}
+  .ta-px{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+  .ta-big{font-size:22px;font-weight:700;color:#e6edf3}
+  .ta-t{width:100%;border-collapse:collapse;table-layout:fixed}
+  .ta-t td{padding:3px 0;vertical-align:top}
+  .ta-t td.r{text-align:right}
+  .ta-t:not(.ta-ret) td:first-child{width:32%} .ta-t:not(.ta-ret) td:nth-child(2){width:22%}
+  .ta-ret{margin-top:6px;font-size:12.5px}
+  .ta-52{margin-top:10px}
+  .ta-52l{display:flex;justify-content:space-between;gap:6px;font-size:12px}
+  .ta-bar{position:relative;height:6px;background:#21262d;border-radius:3px;margin-top:4px}
+  .ta-bar div{position:absolute;top:-3px;width:3px;height:12px;background:#ffd54f;border-radius:1px}
+  .ta-tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:4px;border:1px solid #30363d;color:#8b949e}
+  .ta-tag.up{color:#ef5350;border-color:#ef5350} .ta-tag.dn{color:#58a6ff;border-color:#58a6ff}
+  .ta-sec{border-top:1px solid #21262d;margin-top:12px;padding-top:10px}
+  .ta-st{color:#ffd54f;font-weight:700;margin-bottom:6px}
   .csl-figbox{margin:8px 0 10px;overflow-x:auto}
   .csl-fig{display:block;width:100%;min-width:560px;height:auto}
   .csl-fig text{font-family:inherit}
@@ -1581,7 +1602,7 @@ function krDigits(x){
   <div class="anl-top">
    <div class="anl-row">
     <span class="anl-ttl">KG</span><span class="topnav"><button data-top="home">홈</button><button data-top="trend">추세</button><button data-top="eco">경제</button><button data-top="port">포트</button><button data-top="sel">관심</button><button data-top="chart" class="cur">종목분석</button><button data-top="study">STUDY</button><button data-top="srch">검색</button></span>
-    <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="hub" class="on">분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt">보고서</button></span>
+    <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="ta">챠트 분석</button><button data-sub="hub" class="on">재무분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt">보고서</button></span>
    </div>
    <div class="anl-row">
     <button id="anlSideToggle" class="anl-backbtn">종목</button>
@@ -1739,6 +1760,11 @@ function krDigits(x){
    <div class="srch-sec" id="srchInfoSec">
     <div class="srch-h" id="srchInfoHead">종목소개</div>
     <div id="srchInfo"></div>
+   </div>
+   <!-- 분석 노트 (2026-12-14) — 리포트·분석 노트가 있는 종목만 보인다 -->
+   <div class="srch-sec" id="srchNoteSec" style="display:none">
+    <div class="srch-h" id="srchNoteHead">분석 노트<span class="srch-sub" id="srchNoteSrc"></span></div>
+    <div id="srchNote"></div>
    </div>
    <div class="srch-sec">
     <div class="srch-h" id="srchChartHead">주식챠트<span class="srch-sub">보조지표 다이버전스 탐색 조합 전체</span></div>
@@ -3464,7 +3490,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="anl-top">
     <div class="anl-row">
       <span class="anl-ttl">KG</span><span class="topnav"><button data-top="home">홈</button><button data-top="trend">추세</button><button data-top="eco">경제</button><button data-top="port">포트</button><button data-top="sel">관심</button><button data-top="chart" class="cur">종목분석</button><button data-top="study">STUDY</button><button data-top="srch">검색</button></span>
-      <span class="subnav"><button data-sub="chart" class="on">챠트</button><button data-sub="hub">분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt">보고서</button></span>
+      <span class="subnav"><button data-sub="chart" class="on">챠트</button><button data-sub="ta">챠트 분석</button><button data-sub="hub">재무분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt">보고서</button></span>
     </div>
     <div class="anl-row">
     <button id="chartSideToggle" class="anl-backbtn">종목</button>
@@ -3511,7 +3537,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="anl-top">
     <div class="anl-row">
       <span class="anl-ttl">KG</span><span class="topnav"><button data-top="home">홈</button><button data-top="trend">추세</button><button data-top="eco">경제</button><button data-top="port">포트</button><button data-top="sel">관심</button><button data-top="chart" class="cur">종목분석</button><button data-top="study">STUDY</button><button data-top="srch">검색</button></span>
-      <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="hub">분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt" class="on">보고서</button></span>
+      <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="ta">챠트 분석</button><button data-sub="hub">재무분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt" class="on">보고서</button></span>
     </div>
     <div class="anl-row">
       <button id="rptSideToggle" class="anl-backbtn">종목</button>
@@ -3544,7 +3570,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="anl-top">
     <div class="anl-row">
       <span class="anl-ttl">KG</span><span class="topnav"><button data-top="home">홈</button><button data-top="trend">추세</button><button data-top="eco">경제</button><button data-top="port">포트</button><button data-top="sel">관심</button><button data-top="chart" class="cur">종목분석</button><button data-top="study">STUDY</button><button data-top="srch">검색</button></span>
-      <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="hub">분석</button><button data-sub="csl" class="on">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt">보고서</button></span>
+      <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="ta">챠트 분석</button><button data-sub="hub">재무분석</button><button data-sub="csl" class="on">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt">보고서</button></span>
     </div>
     <div class="anl-row">
       <button id="cslSideToggle" class="anl-backbtn">종목</button>
@@ -3569,12 +3595,46 @@ DPS ÷ 배당수익률 = ?</code></pre>
   </div>
 </div>
 
+<!-- 챠트 분석 전체화면 오버레이 (2026-12-14) — CANSLIM 화면과 같은 틀 -->
+<div id="taFullScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);flex-direction:column">
+  <div class="anl-top">
+    <div class="anl-row">
+      <span class="anl-ttl">KG</span><span class="topnav"><button data-top="home">홈</button><button data-top="trend">추세</button><button data-top="eco">경제</button><button data-top="port">포트</button><button data-top="sel">관심</button><button data-top="chart" class="cur">종목분석</button><button data-top="study">STUDY</button><button data-top="srch">검색</button></span>
+      <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="ta" class="on">챠트 분석</button><button data-sub="hub">재무분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long">장기투자</button><button data-sub="rpt">보고서</button></span>
+    </div>
+    <div class="anl-row">
+      <button id="taSideToggle" class="anl-backbtn">종목</button>
+      <select id="taPortSel">
+        <option value="kr">한국(체)</option>
+        <option value="invest">코스피200</option>
+        <option value="investkq">코스닥100</option>
+        <option value="invpf">관심보유</option>
+        <option value="long">장기보유</option>
+        <option value="usc">미국(체)</option>
+        <option value="us">미국(반)</option>
+        <option value="etf">한·미 ETF</option>
+        <option value="dividend">배당</option>
+        <option value="ftrend">외국인 추세</option>
+      </select>
+      <span class="stk-now"></span>
+      <span style="font-size:11px;color:#8b93a1">국내·미국 · 일봉</span>
+    </div>
+  </div>
+  <div class="anl-layout">
+    <div class="anl-side" id="taSide">
+      <div class="anl-search"><input id="taSearch" type="text" placeholder="종목 검색 · 코드나 티커 입력 후 Enter" autocomplete="off"></div>
+      <div class="anl-list" id="taList"></div>
+    </div>
+    <div class="anl-main" id="taMain"></div>
+  </div>
+</div>
+
 <!-- 장기투자 전체화면 오버레이 -->
 <div id="longFullScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);flex-direction:column">
   <div class="anl-top">
     <div class="anl-row">
       <span class="anl-ttl">KG</span><span class="topnav"><button data-top="home">홈</button><button data-top="trend">추세</button><button data-top="eco">경제</button><button data-top="port">포트</button><button data-top="sel">관심</button><button data-top="chart" class="cur">종목분석</button><button data-top="study">STUDY</button><button data-top="srch">검색</button></span>
-      <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="hub">분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long" class="on">장기투자</button><button data-sub="rpt">보고서</button></span>
+      <span class="subnav"><button data-sub="chart">챠트</button><button data-sub="ta">챠트 분석</button><button data-sub="hub">재무분석</button><button data-sub="csl">CANSLIM</button><button data-sub="long" class="on">장기투자</button><button data-sub="rpt">보고서</button></span>
     </div>
     <div class="anl-row">
       <button id="longSideToggle" class="anl-backbtn on">종목</button>
@@ -15497,6 +15557,7 @@ function anlPegSeries(){
    자료가 하나도 없으면 카드를 아예 감춘다.
    ═══════════════════════════════════════════════════════════════ */
 const INTRO_BIZ = {
+  'LITE':'광통신 부품 회사입니다. AI 데이터센터용 광트랜시버와 그 안에 들어가는 인듐인화물(InP) 레이저 칩, 광스위치(OCS), 펌프 레이저를 만듭니다. 최근 매출의 60% 이상이 클라우드·AI 인프라에서 나옵니다. 회계연도는 6월 결산입니다. 2026년 11월 마벨(Marvell)이 주식교환으로 인수하기로 해, 2028년 상반기에 거래가 끝나면 마벨에 합쳐집니다.',
   '005850':'자동차 램프(전조등·후미등)를 만드는 회사입니다. 매출의 약 80%가 램프이고, 차체 제어기 같은 전동화 부품이 14% 정도입니다. 현대차그룹(현대모비스·현대차·기아)과 GM 이 매출의 약 60%를 차지하고, 매출은 한국·북미·인도·중국 순으로 나옵니다. 요즘은 이동로봇 부품도 만들기 시작했습니다.',
   '204320':'자동차의 제동·조향·현가(서스펜션) 장치와 운전자보조장치(ADAS)를 만드는 부품 회사입니다. HL그룹 계열(옛 만도)로 한국·중국·미국·인도 등에 공장이 있고 매출이 연 9조원대입니다. 지역별로는 한국·미국·중국이 비슷하게 나뉘고, 요즘은 인도가 가장 빨리 큽니다. 새로 로봇 관절 구동장치(액추에이터)를 개발 중입니다.',
   '033780':'담배 회사입니다. 국내 궐련 점유율이 68%인데 국내 시장 자체가 줄고 있어, 성장은 해외 수출과 전자담배에서 나옵니다. 여기에 정관장으로 알려진 건강기능식품과 부동산 개발이 붙어 있어 담배 매출은 전체의 약 69%입니다. 최대주주가 없는 소유분산 기업이고 외국인 지분이 절반을 넘어, 배당과 자사주 소각 같은 주주환원이 꾸준히 늘어나는 편입니다.',
@@ -16630,6 +16691,368 @@ function cslBind(){
     tg.onclick=()=>{ sd.style.display=sd.style.display==='none'?'flex':'none'; paint(); }; paint(); }
 }
 
+/* ===== 종목분석 › 챠트 분석 (2026-12-14) =====
+   고른 종목의 일봉으로 한 장짜리 점검 카드를 만든다 — 등락률·52주 위치·추세·모멘텀·지지/저항·시장 대비·해설.
+   자료: 시세 워커(SRV_URL) — 국내 ?naverChart= / 해외 ?naverWorldChart= (실패하면 ?yahooChart=)
+   이평선 기간은 챠트 설정(kgchart_params 의 MA_KR · MA_US)을 그대로 따른다 — 국내 5·20·60·120, 해외 20·50·200·100.
+   추세 판단(크로스·배열)은 2선과 3선으로 한다 — 국내 20·60일선, 해외 50·200일선.
+   시장 대비는 국내 코스피(코스닥100 종목은 코스닥), 해외 S&P500 과 주가 비율로 잰다. */
+const TA_CACHE={};                 // sym -> {d, at}
+let taPort='kr', taCode='', taName='';
+const TA_PORTS=['kr','invest','investkq','invpf','long','usc','us','etf','dividend','ftrend'];
+const taIsKr = c => /^\d[0-9A-Z]{5}$/.test(String(c||''));
+function taSym(c){ const s=String(c==null?'':c).trim(); if(taIsKr(s)) return s; return (typeof usTk==='function') ? usTk(s) : ''; }
+
+function openTaView(port, code, name){
+  const ov=$('#taFullScreen'); if(!ov) return;
+  ov.style.display='flex';
+  document.body.style.overflow='hidden';
+  document.body.classList.remove('anl-mode');
+  const vf=$('#valFull'); if(vf) vf.classList.remove('on');
+  $$('.tab').forEach(x=>x.classList.remove('on'));
+  $$('section').forEach(x=>x.classList.remove('on'));
+  const btn=$('#stkTabBtn'); if(btn) btn.classList.add('on');
+  taPort=TA_PORTS.includes(port||'')?port:'kr';
+  const ps=$('#taPortSel'); if(ps) ps.value=taPort;
+  taBuildList();
+  const want=taSym(code)?String(code):'';
+  const first=(chartPortRows(taPort)||[]).map(r=>String(r[0]||'')).find(c=>taSym(c));
+  taPick(want||first||'', want?(name||''):'');
+  taBind();
+}
+function closeTaView(){
+  const ov=$('#taFullScreen'); if(!ov || ov.style.display==='none') return;
+  ov.style.display='none';
+  document.body.style.overflow='';
+}
+function taBuildList(filter){
+  const box=$('#taList'); if(!box) return;
+  const f=String(filter||'').toLowerCase(), seen=new Set();
+  let h='';
+  (chartPortRows(taPort)||[]).forEach(r=>{
+    const code=String(r[0]||'').trim(), sym=taSym(code), name=r[1]||code;
+    if(!sym || seen.has(sym)) return; seen.add(sym);
+    if(f && !String(name).toLowerCase().includes(f) && !sym.toLowerCase().includes(f)) return;
+    h+=`<div class="cs-item${sym===taSym(taCode)?' on':''}" data-code="${escHtml(code)}" data-name="${escHtml(name)}"><span class="cs-txt"><span class="cs-name">${escHtml(name)}</span><span class="cs-code">${escHtml(sym)}</span></span></div>`;
+  });
+  const cur=taSym(taCode);
+  if(!f && cur && !seen.has(cur))
+    h=`<div class="cs-item on" data-code="${escHtml(taCode)}" data-name="${escHtml(taName||cur)}"><span class="cs-txt"><span class="cs-name">${escHtml(taName||cur)}</span><span class="cs-code">${escHtml(cur)} · 목록 밖</span></span></div>`+h;
+  box.innerHTML=h||'<div style="padding:14px;color:#8b949e;font-size:12px">종목이 없습니다.</div>';
+  box.querySelectorAll('.cs-item').forEach(el=>el.onclick=()=>taPick(el.dataset.code, el.dataset.name));
+}
+function taBind(){
+  const ps=$('#taPortSel');
+  if(ps && !ps._b){ ps._b=true; ps.onchange=()=>{ taPort=ps.value; if(typeof stkSetPort==='function') stkSetPort(taPort);
+    taCode=''; taBuildList(); const r=(chartPortRows(taPort)||[]).find(x=>taSym(x[0])); taPick(r?String(r[0]):'', r?r[1]:''); }; }
+  const sc=$('#taSearch');
+  if(sc && !sc._b){ sc._b=true; sc.oninput=()=>taBuildList(sc.value);
+    sc.onkeydown=e=>{ if(e.key!=='Enter') return;
+      const q=String(sc.value||'').trim(), kr=(typeof krDigits==='function')?krDigits(q):'';
+      if(kr.length===6){ e.preventDefault(); taPick(kr, (typeof kgNameOf==='function'&&kgNameOf(kr))||kr); return; }
+      if(/^[A-Za-z][A-Za-z0-9.\-]{0,9}$/.test(q)){ e.preventDefault(); taPick(q.toUpperCase(), q.toUpperCase()); } }; }
+  const tg=$('#taSideToggle'), sd=$('#taSide');
+  if(tg && sd && !tg._b){ tg._b=true;
+    const paint=()=>tg.classList.toggle('on', sd.style.display!=='none');
+    tg.onclick=()=>{ sd.style.display=sd.style.display==='none'?'flex':'none'; paint(); }; paint(); }
+}
+
+/* ── 자료 ── */
+function taDateKey(v){
+  if(typeof v==='number'){ const d=new Date(v<1e12?v*1000:v); return isNaN(d)?'':d.toISOString().slice(0,10).replace(/-/g,''); }
+  return String(v==null?'':v).replace(/\D/g,'').slice(0,8);
+}
+async function taFetchDaily(sym){
+  const hit=TA_CACHE[sym];
+  if(hit && Date.now()-hit.at<20*60*1000) return hit.d;
+  const base=String(SRV_URL||'').replace(/\/+$/,''); if(!base) return null;
+  const kr = taIsKr(sym) || sym==='KOSPI' || sym==='KOSDAQ';
+  const urls = kr ? [`${base}/?naverChart=${sym}&timeframe=day&days=600`]
+    : sym[0]==='^' ? [`${base}/?yahooChart=${encodeURIComponent(sym)}&range=3y&interval=1d`]
+    : [`${base}/?naverWorldChart=${encodeURIComponent(sym)}&timeframe=day&days=600`,
+       `${base}/?yahooChart=${encodeURIComponent(sym)}&range=3y&interval=1d`];
+  for(const u of urls){
+    try{
+      const j=await (await fetch(u+'&_t='+Date.now(),{cache:'no-store'})).json();
+      const a=(j&&j.ok)?(j.data||j.ohlcv):null;
+      if(!Array.isArray(a)) continue;
+      const d=a.map(x=>({k:taDateKey(x.date!=null?x.date:x.time), o:+x.open, h:+x.high, l:+x.low, c:+x.close, v:+x.volume||0}))
+               .filter(x=>x.k && isFinite(x.c) && x.c>0)
+               .map(x=>({k:x.k, o:isFinite(x.o)&&x.o>0?x.o:x.c, h:isFinite(x.h)&&x.h>0?x.h:x.c, l:isFinite(x.l)&&x.l>0?x.l:x.c, c:x.c, v:x.v}))
+               .sort((p,q)=>p.k<q.k?-1:p.k>q.k?1:0);
+      if(d.length>=30){ TA_CACHE[sym]={d, at:Date.now()}; return d; }
+    }catch(e){}
+  }
+  return null;
+}
+function taBench(sym){
+  if(!taIsKr(sym)) return {sym:'^GSPC', nm:'S&P500'};
+  const kq=(chartPortRows('investkq')||[]).some(r=>String(r[0]||'').trim()===sym);
+  return kq ? {sym:'KOSDAQ', nm:'코스닥'} : {sym:'KOSPI', nm:'코스피'};
+}
+/* 챠트 설정과 같은 이평선 — kg-chart.html 의 maPeriods 와 같은 규칙 */
+function taMaSet(kr){
+  const key=kr?'MA_KR':'MA_US', def=kr?[5,20,60,120]:[20,50,200,100];
+  let P={}, O={};
+  try{ P=JSON.parse(localStorage.getItem('kgchart_params')||'{}')||{}; }catch(e){}
+  try{ O=JSON.parse(localStorage.getItem('kgchart_opts')||'{}')||{}; }catch(e){}
+  const g=(i)=>{ const v=P[key]?P[key][i]:null; return (v!=null && v>=2) ? +v : def[i]; };
+  let p=[g(0),g(1),g(2)];
+  if(!(p[0]<p[1] && p[1]<p[2])) p=def.slice(0,3);
+  const on4 = !(O[key] && O[key].ma4===false);
+  return { p, p4:g(3), on4 };
+}
+
+/* ── 계산 ── */
+function taSmaAt(a, n, end){ if(end+1<n || end<0) return null; let s=0; for(let i=end-n+1;i<=end;i++) s+=a[i]; return s/n; }
+function taEma(a, n){ const k=2/(n+1), r=new Array(a.length).fill(null); let s=0;
+  for(let i=0;i<a.length;i++){ if(i<n){ s+=a[i]; if(i===n-1) r[i]=s/n; } else r[i]=a[i]*k+r[i-1]*(1-k); } return r; }
+function taRsi(C, n){
+  if(C.length<=n) return null;
+  let g=0, l=0;
+  for(let i=1;i<=n;i++){ const d=C[i]-C[i-1]; if(d>0) g+=d; else l-=d; }
+  g/=n; l/=n;
+  for(let i=n+1;i<C.length;i++){ const d=C[i]-C[i-1]; g=(g*(n-1)+(d>0?d:0))/n; l=(l*(n-1)+(d<0?-d:0))/n; }
+  return l===0 ? 100 : 100-100/(1+g/l);
+}
+function taAtrAdx(H, L, C, n){
+  const N=C.length; if(N<=2*n) return {atr:null, adx:null};
+  const tr=[], pdm=[], ndm=[];
+  for(let i=1;i<N;i++){
+    const up=H[i]-H[i-1], dn=L[i-1]-L[i];
+    pdm.push(up>dn&&up>0?up:0); ndm.push(dn>up&&dn>0?dn:0);
+    tr.push(Math.max(H[i]-L[i], Math.abs(H[i]-C[i-1]), Math.abs(L[i]-C[i-1])));
+  }
+  let atr=tr.slice(0,n).reduce((a,b)=>a+b,0)/n;
+  let sT=tr.slice(0,n).reduce((a,b)=>a+b,0), sP=pdm.slice(0,n).reduce((a,b)=>a+b,0), sN=ndm.slice(0,n).reduce((a,b)=>a+b,0);
+  const dx=[];
+  const push=()=>{ const pdi=sT?sP/sT*100:0, ndi=sT?sN/sT*100:0; dx.push((pdi+ndi)?Math.abs(pdi-ndi)/(pdi+ndi)*100:0); };
+  push();
+  for(let i=n;i<tr.length;i++){
+    atr=(atr*(n-1)+tr[i])/n;
+    sT=sT-sT/n+tr[i]; sP=sP-sP/n+pdm[i]; sN=sN-sN/n+ndm[i]; push();
+  }
+  if(dx.length<n) return {atr, adx:null};
+  let adx=dx.slice(0,n).reduce((a,b)=>a+b,0)/n;
+  for(let i=n;i<dx.length;i++) adx=(adx*(n-1)+dx[i])/n;
+  return {atr, adx};
+}
+function taNiceStep(price){                // 가격의 7% 이상인 가장 작은 1·2·2.5·5 단위
+  const want=price*0.07, e=Math.pow(10, Math.floor(Math.log10(want)));
+  for(const m of [1,2,2.5,5,10]) if(m*e>=want) return m*e;
+  return 10*e;
+}
+function taLevels(d, ma, maP, last, kr){
+  const N=d.length, from=Math.max(5, N-250), W=5, piv=[];
+  for(let i=from;i<N-W;i++){
+    let hi=true, lo=true;
+    for(let j=i-W;j<=i+W;j++){ if(d[j].h>d[i].h) hi=false; if(d[j].l<d[i].l) lo=false; }
+    if(hi) piv.push(d[i].h); if(lo) piv.push(d[i].l);
+  }
+  piv.sort((a,b)=>a-b);
+  const zones=[]; let cur=[];
+  piv.forEach(p=>{ const m=cur.length?cur.reduce((a,b)=>a+b,0)/cur.length:p;
+    if(cur.length && Math.abs(p-m)/m>0.015){ zones.push(cur); cur=[]; } cur.push(p); });
+  if(cur.length) zones.push(cur);
+  const cand=[];
+  zones.filter(z=>z.length>=2).forEach(z=>cand.push({p:z.reduce((a,b)=>a+b,0)/z.length, nm:`매물대 ${z.length}회`, pr:3}));
+  ma.forEach((v,i)=>{ if(v!=null) cand.push({p:v, nm:`${maP[i]}일선`, pr:2}); });
+  const st=taNiceStep(last), b=Math.floor(last/st)*st;
+  [b-st, b, b+st, b+2*st].forEach(v=>{ if(v>0) cand.push({p:v, nm:'', pr:1}); });
+  const C=d.slice(-250).map(x=>x.c);
+  cand.push({p:Math.max(...C), nm:'52주 최고(종가)', pr:2}, {p:Math.min(...C), nm:'52주 최저(종가)', pr:2});
+  const pick=(arr)=>{ const out=[];
+    arr.forEach(c=>{ const k=out.findIndex(o=>Math.abs(o.p-c.p)/c.p<0.008);
+      if(k<0) out.push(c); else if(c.pr>out[k].pr) out[k]=c; });
+    return out; };
+  const res=pick(cand.filter(c=>c.p>last*1.002).sort((a,b)=>a.p-b.p)).slice(0,5).reverse();
+  const sup=pick(cand.filter(c=>c.p<last*0.998).sort((a,b)=>b.p-a.p)).slice(0,4);
+  return {res, sup};
+}
+function taCalc(d, bench, kr){
+  const N=d.length, C=d.map(x=>x.c), H=d.map(x=>x.h), L=d.map(x=>x.l), V=d.map(x=>x.v);
+  const last=C[N-1], end=N-1;
+  const r={ N, last, kr, date:d[end].k };
+  const ret=k=>N>k?(last/C[N-1-k]-1)*100:null;
+  r.d1=ret(1); r.w1=ret(5); r.m1=ret(21); r.m6=ret(126);
+  const yr=d[end].k.slice(0,4); let yi=-1; for(let i=end;i>=0;i--){ if(d[i].k.slice(0,4)<yr){ yi=i; break; } }
+  r.ytd = yi>=0 ? (last/C[yi]-1)*100 : null;
+  const C250=C.slice(-250); r.hi=Math.max(...C250); r.lo=Math.min(...C250);
+  r.pos = r.hi>r.lo ? (last-r.lo)/(r.hi-r.lo)*100 : null;
+  r.fromHi=(last/r.hi-1)*100; r.short250=C.length<250;
+  /* 이평선 */
+  const ms=taMaSet(kr); r.maP=ms.p.slice(); if(ms.on4) r.maP.push(ms.p4);
+  r.ma=r.maP.map(p=>taSmaAt(C,p,end));
+  const a2=r.ma[1], a3=r.ma[2];
+  r.cross=null; r.crossAgo=null;
+  if(a2!=null && a3!=null){
+    r.cross = a2>a3 ? 'golden' : 'dead';
+    for(let k=1;k<=20;k++){ const x2=taSmaAt(C,r.maP[1],end-k), x3=taSmaAt(C,r.maP[2],end-k);
+      if(x2==null||x3==null) break; if((x2>x3)!==(a2>a3)){ r.crossAgo=k-1; break; } }
+  }
+  const [m1,m2,m3]=r.ma;
+  r.align = (m1!=null&&m2!=null&&m3!=null) ? (m1>m2&&m2>m3?'정배열':m1<m2&&m2<m3?'역배열':'혼조') : null;
+  /* 모멘텀 */
+  r.rsi=taRsi(C,14);
+  const e12=taEma(C,12), e26=taEma(C,26), macd=C.map((_,i)=>e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null);
+  const mv=macd.filter(x=>x!=null), sg=taEma(mv,9), off=macd.length-mv.length;
+  const sigAt=i=>sg[i-off]; r.macd=macd[end]; r.sig=sigAt(end);
+  r.macdX=null;
+  if(r.macd!=null && r.sig!=null){
+    for(let k=1;k<=10;k++){ const i=end-k; if(i-off<0 || sg[i-off]==null) break;
+      if((macd[i]>sg[i-off])!==(r.macd>r.sig)){ r.macdX={up:r.macd>r.sig, ago:k-1}; break; } }
+  }
+  const aa=taAtrAdx(H,L,C,14); r.atr=aa.atr; r.adx=aa.adx;
+  if(N>=16){ const k=[]; for(let i=N-3;i<N;i++){ const hh=Math.max(...H.slice(i-13,i+1)), ll=Math.min(...L.slice(i-13,i+1)); k.push(hh>ll?(C[i]-ll)/(hh-ll)*100:50); }
+    r.stoch=k[2]; r.stochD=(k[0]+k[1]+k[2])/3; }
+  const obv=[0]; for(let i=1;i<N;i++) obv.push(obv[i-1]+(C[i]>C[i-1]?V[i]:C[i]<C[i-1]?-V[i]:0));
+  r.hasVol=V.slice(-21).some(v=>v>0);
+  r.obvUp = N>21 ? obv[end]>obv[end-20] : null;
+  const vAvg = N>21 ? V.slice(N-21,N-1).reduce((a,b)=>a+b,0)/20 : 0;
+  r.volVs = vAvg>0 ? (V[end]/vAvg-1)*100 : null;
+  /* 지지·저항 */
+  r.lv=taLevels(d, r.ma, r.maP, last, kr);
+  /* 시장 대비 */
+  r.rs=null;
+  if(bench && bench.d){
+    const bm={}; bench.d.forEach(x=>bm[x.k]=x.c);
+    const ratio=d.filter(x=>bm[x.k]).map(x=>x.c/bm[x.k]);
+    const n=ratio.length;
+    if(n>=60){
+      const rn=ratio[n-1], s50=taSmaAt(ratio,50,n-1), s200=taSmaAt(ratio,200,n-1);
+      r.rs={ nm:bench.nm, v50:s50?(rn/s50-1)*100:null, v200:s200?(rn/s200-1)*100:null,
+             c10: n>10?(rn/ratio[n-11]-1)*100:null, y1: n>250?(rn/ratio[n-251]-1)*100:null };
+    }
+  }
+  /* 판정 꼬리표 */
+  const p=last;
+  r.trend = (a2!=null&&a3!=null) ? (p>a2&&p>a3&&a2>a3?'up':p<a2&&p<a3&&a2<a3?'down':'mixed') : 'mixed';
+  r.tags=[];
+  if(r.trend==='up') r.tags.push(['상승 추세','up']);
+  else if(r.trend==='down') r.tags.push(['하락 추세','dn']);
+  else r.tags.push([r.adx!=null&&r.adx<20?'횡보':'추세 전환 구간','mu']);
+  if(r.rsi!=null && r.rsi>=70) r.tags.push(['과열권','up']);
+  else if(r.rsi!=null && r.rsi<=30) r.tags.push(['과매도권','dn']);
+  else if(r.macd!=null && r.sig!=null){
+    if(r.trend!=='up' && r.macd>r.sig) r.tags.push(['단기 반등 시도','up']);
+    else if(r.trend!=='down' && r.macd<r.sig) r.tags.push(['단기 조정','dn']);
+  }
+  return r;
+}
+
+/* ── 그리기 ── */
+function taFmtP(v, kr){ if(v==null||!isFinite(v)) return '—';
+  return kr ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function taPct(v, d){ if(v==null||!isFinite(v)) return '<span class="mu">—</span>';
+  const t=(v>0?'+':'')+v.toFixed(d==null?1:d)+'%';
+  return `<span class="${v>0?'up':v<0?'dn':'mu'}">${t}</span>`; }
+function taRender(r, nm, sym){
+  const kr=r.kr, F=v=>taFmtP(v,kr);
+  const dt=r.date.slice(4,6)+'/'+r.date.slice(6,8);
+  const row=(a,b,c)=>`<tr><td class="mu">${a}</td><td class="r">${b}</td><td class="r">${c==null?'':c}</td></tr>`;
+  let h='<div class="ta-card">';
+  /* 머리 */
+  h+=`<div class="ta-hd"><div><span class="ta-nm">${escHtml(nm)}</span> <span class="mu">${escHtml(sym)}${kr?'':' · 해외'}</span></div>`
+    + `<span class="mu" style="font-size:11.5px">일봉 기준 · ${dt} 종가</span></div>`;
+  h+=`<div class="ta-px"><span class="ta-big">${F(r.last)}</span>${taPct(r.d1,2)}</div>`;
+  h+=`<table class="ta-t ta-ret"><tr><td class="mu">1주 ${taPct(r.w1)}</td><td class="mu">1개월 ${taPct(r.m1)}</td><td class="mu">6개월 ${taPct(r.m6)}</td><td class="mu">연초 ${taPct(r.ytd)}</td></tr></table>`;
+  if(r.pos!=null){
+    h+=`<div class="ta-52"><div class="mu ta-52l"><span>52주 저 ${F(r.lo)}</span><span>위치 ${Math.round(r.pos)}% · 고점 대비 ${r.fromHi.toFixed(1)}%</span><span>고 ${F(r.hi)}</span></div>`
+      + `<div class="ta-bar"><div style="left:${Math.max(0,Math.min(100,r.pos)).toFixed(1)}%"></div></div>`
+      + (r.short250?'<div class="mu" style="font-size:11px">상장 1년이 안 되어 있는 기간 안에서 잽니다.</div>':'')+'</div>';
+  }
+  h+='<div style="margin-top:10px">'+r.tags.map(([t,c])=>`<span class="ta-tag ${c}">${t}</span>`).join(' ')+'</div>';
+  /* 추세 */
+  h+='<div class="ta-sec"><div class="ta-st">추세</div><table class="ta-t">';
+  r.ma.map((v,i)=>i).sort((a,b)=>r.maP[a]-r.maP[b]).forEach(i=>{ const v=r.ma[i];          // 짧은 선부터
+    h+=row(`${r.maP[i]}일선${i===2?' (점선)':''}`, F(v), v?taPct((r.last/v-1)*100):'<span class="mu">자료 부족</span>'); });
+  if(r.cross) h+=row(`${r.maP[1]}·${r.maP[2]}일선`, '', `<span class="${r.cross==='golden'?'up':'dn'}">${r.cross==='golden'?'골든크로스':'데드크로스'}</span>`
+      + (r.crossAgo!=null?` <span class="mu">(${r.crossAgo===0?'오늘':r.crossAgo+'일 전'} 교차)</span>`:''));
+  if(r.align) h+=row('이평 배열', '', `<span class="${r.align==='정배열'?'up':r.align==='역배열'?'dn':'mu'}">${r.align}</span>`);
+  if(r.adx!=null) h+=row('ADX(14)', r.adx.toFixed(1), `<span class="mu">${r.adx>=25?'추세 뚜렷':r.adx>=20?'추세 형성 중':'추세 약함'}</span>`);
+  h+='</table></div>';
+  /* 모멘텀 */
+  h+='<div class="ta-sec"><div class="ta-st">모멘텀</div><table class="ta-t">';
+  if(r.rsi!=null) h+=row('RSI(14)', r.rsi.toFixed(1), `<span class="${r.rsi>=70?'up':r.rsi<=30?'dn':'mu'}">${r.rsi>=70?'과열':r.rsi<=30?'과매도':'중립'}</span>`);
+  if(r.macd!=null && r.sig!=null){
+    const up=r.macd>r.sig;
+    h+=row('MACD', (kr?Math.round(r.macd).toLocaleString('en-US'):r.macd.toFixed(2)),
+      `<span class="${up?'up':'dn'}">시그널 ${up?'위':'아래'}</span>`
+      + (r.macdX?` <span class="mu">(${r.macdX.ago===0?'오늘':r.macdX.ago+'일 전'} ${r.macdX.up?'상향':'하향'} 돌파)</span>`:''));
+  }
+  if(r.stoch!=null) h+=row('스토캐스틱', r.stoch.toFixed(1), `<span class="${r.stoch>=80?'up':r.stoch<=20?'dn':'mu'}">${r.stoch>=80?'과열':r.stoch<=20?'침체':'중립'}</span>`);
+  if(r.hasVol && r.obvUp!=null) h+=row('OBV · 거래량', `<span class="${r.obvUp?'up':'dn'}">${r.obvUp?'상승':'하락'}</span>`,
+      r.volVs!=null?`<span class="mu">20일 평균 ${(r.volVs>0?'+':'')+Math.round(r.volVs)}%</span>`:'');
+  if(r.atr!=null) h+=row('ATR(14)', F(r.atr), `<span class="mu">하루 평균 변동 ${(r.atr/r.last*100).toFixed(1)}%</span>`);
+  h+='</table></div>';
+  /* 지지·저항 */
+  const lvRow=(lab,cls,x)=>row(`<span class="${cls}">${lab}</span>`, F(x.p), `<span class="mu">${x.nm?x.nm+' · ':''}${((x.p/r.last-1)*100>0?'+':'')+((x.p/r.last-1)*100).toFixed(1)}%</span>`);
+  h+='<div class="ta-sec"><div class="ta-st">지지 · 저항</div><table class="ta-t">';
+  r.lv.res.forEach((x,i)=>{ h+=lvRow(i===0?'저항':'', 'up', x); });
+  h+=row('<span class="ye">현재</span>', `<span class="ye">${F(r.last)}</span>`, '');
+  r.lv.sup.forEach((x,i)=>{ h+=lvRow(i===0?'지지':'', 'dn', x); });
+  h+='</table><div class="mu" style="font-size:11.5px;margin-top:4px">매물대 n회 = 최근 1년 고점·저점이 그 가격대에서 n번 꺾였다는 뜻 (많을수록 강함). 뚫린 저항은 지지로, 깨진 지지는 저항으로 바뀌기 쉽습니다.</div></div>';
+  /* 시장 대비 */
+  if(r.rs){
+    h+=`<div class="ta-sec"><div class="ta-st">시장 대비 (${escHtml(sym)} ÷ ${escHtml(r.rs.nm)})</div><table class="ta-t">`;
+    if(r.rs.v50!=null) h+=row('50일 평균 대비', '', taPct(r.rs.v50));
+    if(r.rs.v200!=null) h+=row('200일 평균 대비', '', taPct(r.rs.v200));
+    if(r.rs.c10!=null) h+=row('최근 2주', '', taPct(r.rs.c10)+` <span class="mu">${r.rs.c10>0?'강해지는 중':'약해지는 중'}</span>`);
+    if(r.rs.y1!=null) h+=row('1년', '', taPct(r.rs.y1));
+    h+='</table></div>';
+  }
+  /* 해설 */
+  h+='<div class="ta-sec"><div class="ta-st">[해설]</div>'+taNotes(r, sym).map(([a,b])=>`<div>${a} - ${b}</div>`).join('')+'</div>';
+  h+='<div class="mu" style="font-size:11.5px;margin-top:10px">이평선 기간은 챠트 설정을 따릅니다(국내 5·20·60·120, 해외 20·50·200·100). 앱이 일봉으로 계산한 값이라 다른 사이트와 소수점이 조금 다를 수 있습니다. 투자 조언이 아니라 참고 자료입니다.</div>';
+  return h+'</div>';
+}
+function taNotes(r, sym){
+  const F=v=>taFmtP(v,r.kr), out=[], p2=r.maP[1], p3=r.maP[2], a2=r.ma[1], a3=r.ma[2];
+  /* 추세 */
+  if(a2!=null && a3!=null){
+    const d2=(r.last/a2-1)*100, d3=(r.last/a3-1)*100;
+    const where = (d2<0&&d3<0) ? `두 이평선(${p2}·${p3}일) 아래 ${Math.abs(d2).toFixed(0)}~${Math.abs(d3).toFixed(0)}%`
+                : (d2>0&&d3>0) ? `두 이평선(${p2}·${p3}일) 위 ${d2.toFixed(0)}~${d3.toFixed(0)}%`
+                : `${p2}일선 ${d2>0?'위':'아래'}, ${p3}일선 ${d3>0?'위':'아래'}`;
+    out.push(['추세', `${where}, ${r.cross==='golden'?'골든크로스':'데드크로스'}로 ${r.trend==='up'?'상승 추세':r.trend==='down'?'하락 추세':'방향을 정하는 중'}`]);
+  } else out.push(['추세', '이평선을 계산할 만큼 자료가 길지 않습니다']);
+  /* 모멘텀 */
+  const mm=[];
+  if(r.macd!=null && r.sig!=null) mm.push(r.macdX ? `MACD ${r.macdX.up?'상향':'하향'} 돌파(${r.macdX.ago===0?'오늘':r.macdX.ago+'일 전'})` : `MACD 시그널 ${r.macd>r.sig?'위':'아래'}`);
+  if(r.hasVol && r.obvUp!=null) mm.push(`OBV ${r.obvUp?'상승':'하락'}`);
+  if(r.rsi!=null) mm.push(`RSI ${r.rsi.toFixed(0)}`);
+  const up=r.macd!=null&&r.sig!=null&&r.macd>r.sig;
+  out.push(['모멘텀', mm.join(', ') + (r.rsi!=null&&r.rsi>=70?' — 단기 과열':r.rsi!=null&&r.rsi<=30?' — 단기 과매도':up?(r.trend==='up'?' — 상승 힘 유지':' — 단기 반등 시도'):(r.trend==='down'?' — 하락 힘 유지':' — 단기 조정'))]);
+  /* 관문 */
+  const R=r.lv.res.slice().reverse(), S=r.lv.sup;
+  if(r.trend!=='up' && R.length){
+    const big=R.slice(1).find(x=>/매물대|일선/.test(x.nm));
+    out.push(['관문', `${F(R[0].p)} 돌파${big?` 뒤 ${F(big.p)}(${big.nm}) 통과`:''}가 추세 전환 조건`]);
+  } else if(S.length){
+    out.push(['관문', `${F(S[0].p)}${S[0].nm?'('+S[0].nm+')':''} 지지 여부${S[1]?`, 이탈하면 ${F(S[1].p)}까지 열림`:''}`]);
+  }
+  /* 시장 */
+  if(r.rs && r.rs.v50!=null)
+    out.push(['시장', `${r.rs.nm}보다 ${r.rs.v50>=0?'강함':'약함'}(50일 평균 대비 ${(r.rs.v50>0?'+':'')+r.rs.v50.toFixed(1)}%)`
+      + (r.rs.c10!=null?`, 최근 2주 ${r.rs.c10>=0?'회복 중':'약해지는 중'}`:'')]);
+  return out;
+}
+async function taPick(code, name){
+  taCode=String(code||''); const sym=taSym(taCode);
+  taName=name||(typeof kgNameOf==='function'?kgNameOf(taCode):'')||sym||taCode;
+  if(taCode && typeof stkSet==='function') stkSet(taCode, taName);
+  taBuildList($('#taSearch')?$('#taSearch').value:'');
+  const m=$('#taMain'); if(!m) return;
+  if(!sym){ m.innerHTML='<div class="nb-msg">왼쪽에서 종목을 고르세요. (국내 종목과 미국 종목을 분석합니다. 지수·원자재는 챠트 메뉴에서 보세요.)</div>'; return; }
+  m.innerHTML=`<div class="nb-msg"><b>${escHtml(taName)}</b> 일봉을 받아 분석하는 중입니다…</div>`;
+  const kr=taIsKr(sym), bm=taBench(sym);
+  const [d, bd]=await Promise.all([taFetchDaily(sym), taFetchDaily(bm.sym)]);
+  if(taSym(taCode)!==sym) return;                       // 그 사이 다른 종목을 골랐다
+  if(!d){ m.innerHTML=`<div class="nb-msg"><b>일봉 자료를 받지 못했습니다.</b><br>시세 워커(${escHtml(SRV_URL)}) 연결을 확인하세요.</div>`; return; }
+  try{ m.innerHTML=taRender(taCalc(d, bd?{d:bd, nm:bm.nm}:null, kr), taName, sym); }
+  catch(e){ console.warn('[챠트 분석] 계산 오류:', e); m.innerHTML='<div class="nb-msg">분석 중 오류가 났습니다.</div>'; }
+}
+
 /* ── 채점 ── */
 function cslRow(F, names){                       /* 재무 항목 찾기 — 이름이 조금 달라도 찾는다 */
   const keys=Object.keys((F&&F.rows)||{});
@@ -17390,6 +17813,77 @@ function fnoteSave(code, txt){
    · 연도는 앞날치만 적는다. 지난 해는 어차피 네이버 실적을 쓴다.
    ═══════════════════════════════════════════════════════════════ */
 const FCST_SEED = {
+  // 루멘텀(LITE) — 증권사 리포트 없이 회사 실적발표·합병 발표·컨센서스·MarketCrew 자료로 만든 예시 (2026-12-14)
+  'LITE': { ts:'2026-12-13T15:40:00Z', src:'회사 발표·컨센서스 2026-12-11',
+    rows:[
+      '# 증권사 리포트가 아니라 회사 실적발표(2026-11-02, SEC 8-K)·마벨 합병 발표(2026-11-02)·애널리스트 컨센서스(TIKR 2026-12-04)·주가(MarketCrew 2026-12-11 종가)로 만든 자료입니다. 전망표(매출증가율·OPM·ROE·PER·PBR·EV/EBITDA)를 채울 출처가 없어 표는 비워 두었습니다.',
+      '# 회계연도는 6월 결산입니다. 2027 회계연도 1분기 = 2026년 7~9월(9/26 마감), 2분기 = 10~12월.',
+      '# 컨센서스 조정 EPS 2026 회계연도 8.67달러 → 2027 회계연도 25.04달러(TIKR 12/4, 11월 중순 24.94달러에서 소폭 상향).',
+    ].join('\n'),
+    note:[
+      '한 줄로 — 9월 분기 매출 12.6억 달러(+136.5%), Non-GAAP 영업이익률 42.3%로 실적은 급성장 중입니다. 다만 11/2 마벨과 주식교환 합병(루멘텀 1주 = 마벨 4.5주)을 발표해, 지금 주가는 자체 실적보다 마벨 주가를 따라 움직입니다.',
+      '이것 하나만 본다면 — 마벨 주가 × 4.5 와 루멘텀 주가의 차이입니다. 12/11 종가로 마벨 148.86 × 4.5 = 669.87달러인데 루멘텀은 574.78달러라 환산가치가 16.5% 높습니다(제가 계산). 이 차이가 벌어지면 시장이 합병 무산·지연 가능성을 더 높게 본다는 뜻입니다.',
+      '지금 할 일 — 2027-02-02 실적에서 12월 분기 가이던스(매출 15.75~16.25억 달러, Non-GAAP EPS 5.90~6.20달러, 영업이익률 45~46%)를 맞추는지, 그리고 합병 규제 심사 소식을 보세요.',
+      'Lumentum 2027 회계연도 1분기 실적발표 (2026-11-02) · 마벨 합병 발표 (2026-11-02) · 주가 MarketCrew 12/11 종가 574.78달러 · 시가총액 약 521억 달러 · 52주 316.15~1,133.40달러(종가) · 다음 실적 2027-02-02',
+      '',
+      '── 실적 (2027 회계연도 1분기, 9/26 마감) ──',
+      '| 항목 | 1Q FY27 | 4Q FY26 | 1Q FY26 |',
+      '| 매출(백만 달러) | 1,262.6 | 1,006.3 | 533.8 |',
+      '| Non-GAAP 매출총이익률 | 53.2% | 50.4% | 39.4% |',
+      '| Non-GAAP 영업이익률 | 42.3% | 36.6% | 18.7% |',
+      '| Non-GAAP EPS(달러) | 4.57 | 3.23 | 1.10 |',
+      '매출은 전분기 대비 +25.5%, 전년 대비 +136.5%입니다. 성장은 펌프 레이저와 광스위치(OCS)가 이끌었습니다. GAAP 기준으로는 매출총이익률 51.0%, 영업이익률 28.5%, 순이익 3.603억 달러(EPS 3.54달러)입니다.',
+      '',
+      '── 다음 분기 가이던스 (12월 분기) ──',
+      '| 항목 | 가이던스 |',
+      '| 매출 | 15.75~16.25억 달러 |',
+      '| Non-GAAP 영업이익률 | 45.0~46.0% |',
+      '| Non-GAAP EPS | 5.90~6.20달러 |',
+      '매출 중간값 16.0억 달러는 1분기 12.626억 달러보다 26.7% 많습니다(제가 계산).',
+      '',
+      '── 마벨 합병 조건 ──',
+      '| 항목 | 내용 |',
+      '| 교환비율 | 루멘텀 1주 = 마벨 4.500주 (고정) |',
+      '| 발표 당시 가치 | 주당 약 1,132달러, 프리미엄 약 23.9% (10/28 종가 기준) |',
+      '| 합병 후 지분 | 마벨 주주 약 67% · 루멘텀 주주 약 33% |',
+      '| 종료 예정 | 2028년 상반기, 양사 주주·규제 승인 필요 |',
+      '| 12/11 환산가치 | 마벨 148.86 × 4.5 = 669.87달러 (제가 계산) |',
+      '| 루멘텀 12/11 종가 | 574.78달러 — 환산가치보다 14.2% 낮음 (제가 계산) |',
+      '교환비율이 고정이라 루멘텀 주가는 마벨 주가와 함께 움직입니다. 마벨은 12/11 기준 6개월 -47.0%, 1개월 -11.8% 입니다(MarketCrew).',
+      '',
+      '── 투자 판단 요약 (12/11 종가 574.78달러 기준) ──',
+      '이익 대비 가격 — 2027 회계연도 컨센서스 EPS 25.04달러 기준 PER 약 23.0배입니다(제가 계산). 1분기 실제 4.57달러와 2분기 가이던스 중간값 6.05달러를 더하면 상반기만 10.62달러입니다(제가 계산).',
+      '수주 — 이번 분기에 두 번째 대형 NPO/CPO 수주를 따냈고 구매 약정이 50억 달러를 넘습니다. 회사는 광스위치(OCS)가 연 수십억 달러 매출원이 될 것이라고 했습니다.',
+      '현금흐름 — 1분기 영업현금흐름 2.677억 달러, 설비투자 2.298억 달러로 남는 현금은 약 3,790만 달러입니다(제가 계산). 현금·단기투자는 20억 달러로 전분기보다 7.588억 달러 줄었습니다.',
+      '',
+      '── 강세 논리 ──',
+      '1. AI 광통신 수요 — 매출이 1년 새 2.4배, 영업이익률이 18.7% → 42.3%로 올랐고 2분기 가이던스는 45% 이상입니다.',
+      '2. 대형 수주 — NPO/CPO 구매 약정 50억 달러 이상, 광스위치 수요 가시성 확대.',
+      '3. 합병 차익 — 거래가 끝나면 마벨 4.5주로 바뀝니다. 12/11 기준 환산가치가 16.5% 높습니다(마벨 주가가 그대로라는 가정).',
+      '',
+      '── 약세 논리 ──',
+      '1. 마벨 연동 — 루멘텀 실적이 좋아도 마벨 주가가 내리면 같이 내립니다.',
+      '2. 합병 위험 — 종료까지 1년 반이 남아 규제 심사·조건 부과·무산 가능성이 있습니다.',
+      '3. AI 투자 둔화 우려 — 12/4 OpenAI 매출이 내부 목표보다 약 20% 낮다는 보도에 7% 내렸습니다. 광통신 종목이 반도체 안에서도 약한 편입니다.',
+      '',
+      '── 생각을 바꿀 신호 ──',
+      '확인할 것 — 2월 실적이 12월 분기 가이던스 범위 안에 들어오는지',
+      '확인할 것 — 규제 당국의 합병 반대·조건 부과 소식',
+      '확인할 것 — 마벨 환산가치와의 차이(12/11 16.5%)가 더 벌어지는지',
+      '',
+      '── 차트 (MarketCrew 12/11) ──',
+      '| 항목 | 값 |',
+      '| 50일선 | 720.33 (현재가 -20.2%) |',
+      '| 200일선 | 811.43 (현재가 -29.2%) |',
+      '| 배열 | 데드크로스 |',
+      '| RSI(14) | 46.9 (중립) |',
+      '| MACD | -32.5, 시그널선 상향 돌파 |',
+      '| 저항 | 600 · 679.55(2회) · 720.33(50일선) · 782.35(5회) |',
+      '| 지지 | 550 · 500 · 402.20(2회) |',
+      '하락 추세 속 단기 반등 시도입니다. 추세 전환은 600 돌파 뒤 680~720 매물대를 넘어야 봅니다. 이 하락의 상당 부분은 마벨 하락을 따라간 것입니다.',
+      '',
+      '(자잘한 것) 2026 회계연도 4분기 GAAP 순손실 72억 달러는 78억 달러 일회성 비현금 비용 때문입니다. 1분기 순이익에는 3,700만 달러 일회성 세금 혜택이 들어 있습니다. 애널리스트 목표주가 평균은 1,048.35달러(MarketBeat, 12/4)로 합병 발표 전후 기준이 섞여 있어 그대로 비교하기 어렵습니다.',
+    ].join('\n') },
   // 삼현 — 키움증권 스팟 노트 '휴머노이드 장기 눈높이 상향에 따른 주가 급등 코멘트' (2026-09-16)
   '437730': { ts:'2026-11-25T07:10:00Z', src:'키움증권 2026-09-16',
     rows:[
@@ -21654,8 +22148,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.13.-v1';
-const KG_APP_BUILD = KG_APP_VER + ' 삼성바이오로직스 하나증권·셀트리온 IBK투자증권 리포트 반영';
+const KG_APP_VER = '12.14.-v3';
+const KG_APP_BUILD = KG_APP_VER + ' 종목분석 › 챠트 분석 부메뉴 추가, 분석 → 재무분석 이름 변경';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
@@ -23181,6 +23675,7 @@ async function srchRun(code, name){
   const seq=++SRCH.seq;
   SRCH.code=code; SRCH.name=name||code; SRCH.us=srchIsUs(code); SRCH.done=false;
   srchPfPaint(code);                                                      // ① 이 종목이 든 포트폴리오 이름
+  SRCH_NOTE_OPEN=false; try{ srchNoteDraw(code); }catch(e){ console.warn('[검색] 분석 노트 오류:', e); }   // 분석 노트 (2026-12-14)
   try{ if(typeof stkSet==='function') stkSet(code, SRCH.name); }catch(e){}   // 종목분석 메뉴로 가도 같은 종목을 이어 본다
   srchOvwDraw();                                                          // ② 먼저 자리를 깔고, 자료가 오는 대로 다시 그린다
   const ch=$('#srchChart');                                               // ③ 챠트
@@ -23192,6 +23687,80 @@ async function srchRun(code, name){
 
 /* ②-2 종목 정보 · 관련 종목 (워커 ?sinfo= — 네이버 종목페이지 자료) */
 const SRCH_INFO={};
+/* ═══ 분석 노트 (2026-12-14) ═══
+   검색 화면 종목분석 칸은 분기 재무 표만 남기므로(아래 srchLoadAnalysis), 노트는 여기 따로 보여 준다.
+   맨 위에 세 줄 요약(한 줄로 · 이것 하나만 · 지금 할 일), [전체 보기] 를 누르면 나머지 전체.
+   노트 글은 보고서 화면의 [표 해석] 과 같은 규칙으로 그린다 — ── 제목 ── 은 소제목, | 칸 | 은 표, 나머지는 글머리표.
+   미국 종목은 'LITE' 와 'US:LITE' 두 이름 중 노트가 있는 쪽을 쓴다. */
+let SRCH_NOTE_OPEN=false;
+function srchNoteKey(code){
+  const c=String(code||'').trim().toUpperCase(), bare=c.replace(/^US:/,'');
+  const cand=[c, bare, 'US:'+bare];
+  for(const k of cand){ if(typeof fnoteOf==='function' && fnoteOf(k).trim()) return k; }
+  return '';
+}
+function srchNoteBody(note){
+  const L=String(note||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+    .filter(x=>!/^(한 줄로|이것 하나만|지금 할 일)/.test(x));
+  let h='';
+  for(let i=0;i<L.length;i++){
+    const raw=L[i];
+    if(/^──.+──$/.test(raw)){
+      h+='<div style="margin:14px 0 5px;font-weight:700;color:#f2c800;font-size:13.5px">'
+       + escHtml(raw.replace(/^──\s*/,'').replace(/\s*──$/,'')) + '</div>';
+      continue;
+    }
+    if(raw[0]==='|'){
+      const cut=r=>r.replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+      const grp=[];
+      while(i<L.length && L[i][0]==='|'){ grp.push(cut(L[i])); i++; }
+      i--;
+      h+='<div style="overflow-x:auto;margin:7px 0 9px"><table style="border-collapse:collapse;font-size:13.5px;line-height:1.5">';
+      grp.forEach((r,ri)=>{
+        const hd=(ri===0);
+        h+='<tr>'+r.map((c,ci)=>'<td style="padding:4px 9px 4px 0;white-space:nowrap;border-bottom:1px solid '
+          +(hd?'#484f58':'#21262d')+';text-align:'+(ci?'right':'left')+';color:'+(hd?'#8b949e':'#e6edf3')
+          +';font-weight:'+(hd?'600':'400')+'">'+escHtml(c)+'</td>').join('')+'</tr>';
+      });
+      h+='</table></div>';
+      continue;
+    }
+    h+='<div style="margin-top:3px">· '+escHtml(raw.replace(/^[·•\-\s]+/,''))+'</div>';
+  }
+  return h;
+}
+function srchNoteDraw(code){
+  const sec=$('#srchNoteSec'), box=$('#srchNote'); if(!sec || !box) return;
+  const key=srchNoteKey(code);
+  const note=key ? fnoteOf(key) : '';
+  if(!note.trim()){ sec.style.display='none'; box.innerHTML=''; return; }
+  sec.style.display='';
+  const b=anlNoteBits(note);
+  /* 근거 — 증권사 이름(전망표 첫 행) 또는 씨앗 자료의 출처, 적어 넣은 날 */
+  let src='';
+  try{
+    const r=(typeof fcstOf==='function') ? fcstOf(key).find(x=>String(x.broker||'').trim()) : null;
+    src = r ? r.broker : ((typeof FCST_SEED!=='undefined' && FCST_SEED[key] && FCST_SEED[key].src) || '');
+    const t=(typeof ftsOf==='function') ? ftsOf(key) : '';
+    const dt=t?new Date(t):null, z=n=>String(n).padStart(2,'0');
+    if(dt && !isNaN(dt)) src += (src?' · ':'') + '적은 날 ' + dt.getFullYear()+'-'+z(dt.getMonth()+1)+'-'+z(dt.getDate());
+  }catch(e){}
+  const hs=$('#srchNoteSrc'); if(hs) hs.textContent=src;
+  const line=(lb,v)=>v ? `<p style="margin:0 0 6px"><b style="color:#f2c800">${lb}</b> — ${escHtml(v)}</p>` : '';
+  const on=SRCH_NOTE_OPEN;
+  const btn='background:'+(on?'#238636':'#0d1117')+';color:'+(on?'#fff':'#c9d1d9')
+           +';border:1px solid '+(on?'#238636':'#30363d')+';border-radius:6px;padding:4px 12px;font-size:12.5px;cursor:pointer';
+  box.innerHTML='<div class="anl-comment" style="margin-top:0">'
+    + line('한 줄로', b.one) + line('이것 하나만 본다면', b.key) + line('지금 할 일', b.todo)
+    + '<div style="display:flex;justify-content:flex-end;margin-top:6px">'
+    + `<button type="button" id="srchNoteBtn" style="${btn}">${on?'접기':'전체 보기'}</button></div>`
+    + (on ? '<div style="margin-top:8px;border-top:1px solid #30363d;padding-top:6px;color:#e6edf3;font-size:14px;line-height:1.75">'
+            + srchNoteBody(note) + '</div>' : '')
+    + '</div>';
+  const bt=$('#srchNoteBtn');
+  if(bt) bt.onclick=()=>{ SRCH_NOTE_OPEN=!SRCH_NOTE_OPEN; srchNoteDraw(code); };
+}
+
 async function srchLoadInfo(code, seq){
   const box=$('#srchInfo'); if(!box) return;
   if(!SRV_URL){ box.innerHTML='<span style="color:#8b949e">시세서버 주소가 없어 받을 수 없습니다.</span>'; return; }
@@ -23209,12 +23778,15 @@ async function srchLoadInfo(code, seq){
 }
 function srchInfoDraw(d){
   const box=$('#srchInfo'), rb=$('#srchRel'); if(!box) return;
+  /* 앱 메모 (2026-12-14) — 앱에 적어 둔 사업 분야 설명이 있으면 받아 온 소개 글 위에 먼저 둔다 */
+  const memoTxt=(typeof INTRO_BIZ!=='undefined') ? (INTRO_BIZ[SRCH.code] || INTRO_BIZ[String(SRCH.code||'').replace(/^US:/,'')] || '') : '';
+  const memo = memoTxt ? '<div class="si-desc" style="margin-bottom:8px"><b style="color:#f2c800">앱 메모</b> — '+escHtml(memoTxt)+'</div>' : '';
   const hd=$('#srchInfoHead'); if(hd) hd.textContent=(SRCH.name||SRCH.code)+' 소개';
   const g='https://www.google.com/search?q='+encodeURIComponent((SRCH.name||SRCH.code)+' 기업 정보');
   if(!d||!d.ok){
-    box.innerHTML='<span style="color:#8b949e">종목 정보를 받지 못했습니다. (워커에 ?sinfo= 가 반영됐는지 확인)</span>';
+    box.innerHTML=memo+'<span style="color:#8b949e">종목 정보를 받지 못했습니다. (워커에 ?sinfo= 가 반영됐는지 확인)</span>';
     if(rb) rb.innerHTML='<span style="color:#8b949e">—</span>'; return; }
-  let h='';
+  let h=memo;
   if(d.desc) h+='<div class="si-desc">'+escHtml(d.desc)+'</div>';
   else h+='<div style="color:#8b949e">기업 소개 글을 받지 못했습니다. <a href="'+g+'" target="_blank" rel="noopener" style="color:#58a6ff">구글에서 보기</a></div>';
   const infos=d.infos||[];
@@ -23394,6 +23966,7 @@ async function srchLoadAnalysis(code, us, seq){
   let keep=false;
   [...el.children].forEach(c=>{
     const tx=String(c.textContent||'').trim();
+    if(c.tagName==='P' && /자세한 해석은/.test(tx)){ c.remove(); return; }   // 노트는 위 '분석 노트' 칸에 있다 (2026-12-14)
     if(c.tagName==='P' && /^분기 재무/.test(tx)) keep=true;
     else if(c.tagName==='P' && /^(사업 분야|최근 이슈|확인할 점)/.test(tx)) keep=false;
     else if(c.tagName==='H5') keep=false;
@@ -23407,7 +23980,8 @@ function topPaint(which){
   $$('.topnav button[data-top]').forEach(b=>b.classList.toggle('cur', b.dataset.top===which));
 }
 function goSub(which){
-  if(which!=='csl' && typeof closeCslView==='function') closeCslView();   /* CANSLIM 화면은 다른 메뉴로 가면 닫는다 (2026-11-27) */
+  if(which!=='csl' && typeof closeCslView==='function') closeCslView();
+  if(which!=='ta' && typeof closeTaView==='function') closeTaView();   /* 챠트 분석 화면 (2026-12-14) */   /* CANSLIM 화면은 다른 메뉴로 가면 닫는다 (2026-11-27) */
   // 세 화면이 같은 종목·포트를 이어받는다
   // 홈 — 상단 메뉴를 벗고 앱 본래 화면(시황)으로 돌아간다
   if(which==='home'){
@@ -23434,6 +24008,7 @@ function anlCurrentPort(){
   else if(shown('longFullScreen'))  selId='longPortSel';
   else if(shown('rptFullScreen'))   selId='rptPortSel';
   else if(shown('cslFullScreen'))   selId='cslPortSel';
+  else if(shown('taFullScreen'))    selId='taPortSel';
   else { const hub=document.getElementById('hub');
          if(hub && hub.classList.contains('on')) selId='anlPortSel'; }
   if(!selId) return null;
@@ -23579,6 +24154,9 @@ function anlCurrentPort(){
   }else if(which==='csl'){
     closeChartView(true); closeLongView(true); closeRptView(true); hubHide();
     openCslView(STK.port, STK.code, STK.name);
+  }else if(which==='ta'){                 // 챠트 분석 (2026-12-14)
+    closeChartView(true); closeLongView(true); closeRptView(true); hubHide();
+    openTaView(STK.port, STK.code, STK.name);
   }else{                                   // 분석
     // 오버레이를 확실히 걷어내고 분석 화면만 남긴다
     const cf=$('#chartFullScreen'); if(cf) cf.style.display='none';
@@ -23620,6 +24198,7 @@ function appChromeRestore(){
   const lf=$('#longFullScreen'); if(lf) lf.style.display='none';
   const rf=$('#rptFullScreen'); if(rf) rf.style.display='none';
   const cs=$('#cslFullScreen'); if(cs) cs.style.display='none';
+  const ta=$('#taFullScreen'); if(ta) ta.style.display='none';
   const ci=$('#chartIframe'); if(ci) ci.src='about:blank';
   const hb=$('#hub'); if(hb) hb.classList.remove('on');
 }
