@@ -11829,8 +11829,8 @@ function ecoDtItem(nm, last, kind){
     const nx=ECO_REL[kind].find(d=>d>=today); return {nm, last, lastLbl:'변경', next:nx, rel:null, nextLbl:'다음 회의'}; }
   if(kind==='wk'){   /* 매주 손으로 넣는 값(금요일 값, 화요일 주간 작업) */
     const nx=ecoDtAdd(last,7), due=ecoDtAdd(nx,4); return {nm, last, next:nx, rel:due, off:0, relLbl:'주간 갱신', late:today>due}; }
-  if(kind==='ic'){   /* 신규 실업수당 청구 — 토요일로 끝나는 주, 다음 목요일 발표 */
-    const nx=ecoDtAdd(last,7), rel=ecoDtAdd(nx,5); return {nm, last, next:nx, rel, off:1, late:today>rel, wkLbl:1}; }
+  if(kind==='ic'){   /* 신규 실업수당 청구 — 토요일로 끝나는 주, 다음 목요일 발표 · 금요일 아침 작업이 넣음 (2026-12-15) */
+    const nx=ecoDtAdd(last,7), rel=ecoDtAdd(nx,5); return {nm, last, next:nx, rel, off:1, late:today>ecoDtAdd(rel,1), wkLbl:1}; }
   if(kind==='day'){   /* 매일 받는 값 */
     const nx=ecoDtS(ecoDtBiz(new Date(Date.parse(last+'T00:00:00Z')+86400000))); return {nm, last, next:nx, rel:null, live:1, late:today>ecoDtAdd(nx,3)}; }
   if(kind==='live'){   /* 시황 중계서버 주봉 — 마지막 봉 */
@@ -22379,8 +22379,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.14.-v12';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 항목 제목 뒤 녹색 줄';
+const KG_APP_VER = '12.15.-v1';
+const KG_APP_BUILD = KG_APP_VER + ' 실업수당 청구 갱신 필요 표시를 금요일 작업에 맞춤';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
