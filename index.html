@@ -366,6 +366,12 @@
   #pmiTtl #pmiTtlT{font-size:14px}   /* 제조업 PMI 제목은 아래 '미국 소매판매' 제목과 같은 크기 (2026-12-06) */
   .eco-hrow{display:flex;align-items:center;gap:8px;width:100%}   /* 그래프 이름 + 오른쪽 끝 기간 버튼 (v19) */
   .eco-sp{margin-left:auto;display:inline-flex;gap:3px;flex:none}
+  /* 항목 제목 뒤 녹색 줄 — 남은 너비를 채움 (2026-12-14) */
+  #economy .ixa-h > b{display:flex;align-items:center;align-self:stretch;flex:none;min-width:0}
+  #economy .eco-hrow > b{display:flex;align-items:center;flex:1 1 auto;min-width:0}
+  #economy .ixa-h > b::after, #economy .eco-hrow > b::after, #pmiTtl::after{content:'';flex:1 1 auto;min-width:24px;height:2px;margin-left:10px;background:#3fb950;border-radius:1px}
+  #economy .ixa-h > b > span{margin-left:.3em;white-space:nowrap}
+  #pmiTtl{width:auto}
   .eco-sprow{display:flex;justify-content:flex-end;margin:0 0 10px}   /* 기간 버튼 줄 — 카드 바로 아래, 오른쪽 정렬 (2026-12-14) */
   .eco-dt{display:flex;flex-wrap:wrap;gap:2px 14px;padding:5px 10px 6px;font-size:11.5px;line-height:1.55;color:#9aa0a6;border-top:1px dashed #2a3040}   /* 그래프 아래 날짜 줄 (2026-12-14) */
   .eco-dt .it b{color:#c5cad8;font-weight:700}
@@ -22373,8 +22379,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.14.-v11';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 기간 버튼을 카드 아래로 · 그래프 아래 최근/다음 날짜';
+const KG_APP_VER = '12.14.-v12';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 항목 제목 뒤 녹색 줄';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
