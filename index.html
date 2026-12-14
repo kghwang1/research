@@ -3343,7 +3343,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
    <div class="pmi-src" id="cpiSrc"></div>
    <!-- 미국 생산자물가(PPI) (2026-12-14) -->
-   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 생산자물가<span style="font-size:12px;font-weight:600;color:#c5cad8"> (PPI)</span></b><span class="pmi-sub"> : 전년 대비 · PPI(최종수요, 막대) · 근원 PPI(식품·에너지 제외, 선) · CPI(점선) · 월별</span></div><div id="ecoLegQ" class="cpi-leg"></div><div id="ecoChQ"></div></div>
+   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 생산자물가<span style="font-size:12px;font-weight:600;color:#c5cad8"> (PPI)</span></b><span class="pmi-sub" style="font-weight:600"> : 전년 대비 · 근원 PPI(식품·에너지 제외, 막대) 중 근원 PCE 선(연준 물가 기준) 위 <b style="color:#e05555">진한 붉은 부분</b> = 소비자 물가로 넘어올 압력 · 헤드라인 PPI(점선) · 월별</span></div><div id="ecoLegQ" class="cpi-leg"></div><div id="ecoChQ"></div></div>
    <div class="pmi-src" id="ecoSrcQ"></div>
    <div class="eco-sum" id="ecoCpiSum" style="margin-top:10px"></div><!-- 물가 요약 카드 (2026-12-09) -->
    <div class="pmi-box cpi-read">
@@ -3371,7 +3371,10 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>PPI</b> - 기업이 물건·서비스를 처음 팔 때 받는 값(도매 단계)의 변화입니다. 노동통계국이 매달 중순, 보통 CPI 발표 앞뒤로 내놓습니다.</li>
      <li><b>근원 PPI</b> - 값이 크게 출렁이는 식품·에너지를 뺀 것입니다. 추세는 이쪽으로 봅니다.</li>
      <li><b>CPI 와의 관계</b> - PPI 는 소비자 가격보다 앞 단계라, PPI 가 오르면 몇 달 뒤 CPI 로 넘어오는 경우가 많습니다(선행 지표).</li>
-     <li><b>읽는 법</b> - 막대·선이 점선(CPI) 위에 있으면 원가 쪽 물가 압력이 아직 소비자 물가에 다 넘어오지 않았다는 뜻입니다. 기업이 값을 못 올리면 이익률이 줄어듭니다.</li>
+     <li><b>읽는 법</b> - 연준이 물가 기준으로 삼는 근원 PCE 와 비교합니다. 근원 PPI 막대가 근원 PCE 선 위로 올라온 진한 붉은 부분은 원가 쪽 물가 압력이 아직 소비자 물가에 다 넘어오지 않았다는 뜻입니다. 기업이 값을 못 올리면 이익률이 줄어듭니다.</li>
+     <li><b>주의</b> - 두 지수는 담는 품목·비중이 달라 붉은 부분의 크기를 그대로 압력의 양으로 보지 않습니다. 붉은 부분이 커지는지 줄어드는지(방향)를 봅니다. 몇 달에 걸쳐 넘어옵니다.</li>
+     <li><b>왜 PCE 와</b> - 의료비·항공료·자산운용 수수료 같은 항목은 PCE 를 계산할 때 PPI 값을 그대로 씁니다. 그래서 PPI 가 나오면 그달 근원 PCE 를 미리 짐작할 수 있습니다.</li>
+     <li><b>헤드라인 PPI</b> - 노란 점선. 에너지·식품까지 넣은 값이라 유가에 따라 크게 출렁입니다.</li>
      <li><b>주가</b> - 예상보다 높게 나오면 금리 인하 기대가 줄어 주가(특히 성장주)에 부담, 낮게 나오면 반대입니다.</li>
     </ul>
    </div>
@@ -10929,8 +10932,8 @@ function cpiNow(){
     const l3=pc>a[5] ? `근원 PCE가 근원 CPI(${a[5].toFixed(1)}%, ${cpiMon(a[0])})보다 더 높아 <b>근원끼리는 순서가 뒤집혔습니다</b>.`
       : `근원 CPI(${a[5].toFixed(1)}%)가 근원 PCE보다 높은 보통 순서입니다.`;
     let l4=''; try{ const P=ECO_PPI, L=P[P.length-1], Y=P.find(r=>r[0]===cpiYm(L[0],-12)); if(Y){ const ph=(L[1]/Y[1]-1)*100, pc2=(L[2]/Y[2]-1)*100;   /* 생산자물가 (2026-12-14) */
-      const cj=CPI_M.slice().reverse().find(r=>r[1]!=null);
-      l4=`<br>생산자물가(PPI)는 ${cpiMon(L[0])} 1년 전보다 <b>${ph.toFixed(1)}%</b>(근원 ${pc2.toFixed(1)}%) 올라 `+(cj&&ph>cj[1]?`소비자물가(CPI ${cj[1].toFixed(1)}%)보다 높습니다 — <b>소비자 물가로 넘어올 압력</b>이 남아 있습니다.`:`소비자물가(CPI${cj?' '+cj[1].toFixed(1)+'%':''})보다 낮습니다 — 원가 쪽 압력은 크지 않습니다.`); } }catch(e){}
+      const cj=CPI_M.slice().reverse().find(r=>r[6]!=null && r[0]<=L[0]);   /* 근원 PCE 와 비교 — PPI 와 같은 달(없으면 그 앞 달) */
+      l4=`<br>근원 생산자물가(PPI)는 ${cpiMon(L[0])} 1년 전보다 <b>${pc2.toFixed(1)}%</b>(헤드라인 ${ph.toFixed(1)}%) 올라 `+(cj&&pc2>cj[6]?`근원 PCE(${cj[6].toFixed(1)}%, ${cpiMon(cj[0])})보다 ${(pc2-cj[6]).toFixed(1)}%p 높습니다 — <b>소비자 물가로 넘어올 압력</b>이 남아 있습니다.`:`근원 PCE${cj?'('+cj[6].toFixed(1)+'%)':''}보다 낮습니다 — 원가 쪽 압력은 크지 않습니다.`); } }catch(e){}
     $('#ecoCpiSum').innerHTML=`<div class="tl">최근 물가 변화 (미국)</div><b>${lead}</b><br>${l2}<br>${l3}${l4}`
       +`<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 위 그래프의 숫자로 자동 판단한 것입니다 · 물가 방향은 미국 CPI를 6개월 전과 비교 · 목표 물가는 연준 기준(근원 PCE 2%)</div>`;
   }
@@ -11096,13 +11099,13 @@ function ecoSer(){
        {k:'ry', nm:'전년 대비', col:'#4fc3a1', bar:0, split:{k:'rc', col:'#b71c1c'}, mon:1, dec:1, u:'%', pts:yoy},
        /* 물가(CPI) 전년 대비 — 소매판매는 물가가 빠지지 않은 금액이라 함께 본다 (2026-12-05) */
        {k:'rc', nm:'물가(CPI)', col:'#ef5350', mon:1, dec:1, u:'%', pts:CPI_M.filter(r=>r[1]!=null).map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])}],
-    /* 미국 생산자물가(PPI) 전년 대비 — 헤드라인 막대 · 근원 선 · 소비자물가(CPI) 점선 (2026-12-14) */
+    /* 미국 생산자물가(PPI) 전년 대비 — 근원 PPI 막대(근원 PCE 위로 올라온 부분은 진한 붉은색 = 소비자 물가로 넘어올 압력) · 근원 PCE 선(연준 물가 기준) · 헤드라인 PPI 점선 (2026-12-14) */
     Q:(()=>{ const P=ECO_PPI, yh=[], yc=[];
       for(let i=0;i<P.length;i++){ const y=P.find(r=>r[0]===cpiYm(P[i][0],-12)); if(!y) continue; const t=cpiMid(P[i][0]), lb=P[i][0].replace('-','.');
         yh.push([t, +((P[i][1]/y[1]-1)*100).toFixed(2), lb]); yc.push([t, +((P[i][2]/y[2]-1)*100).toFixed(2), lb]); }
-      return [{k:'qh', nm:'PPI', col:'#ef8a50', bar:0, mon:1, dec:1, u:'%', pts:yh},
-              {k:'qc', nm:'근원 PPI', col:'#b48cff', mon:1, dec:1, u:'%', pts:yc},
-              {k:'qp', nm:'CPI', col:'#4fc3a1', dash:1, mon:1, dec:1, u:'%', pts:CPI_M.filter(r=>r[1]!=null).map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])}]; })(),
+      return [{k:'qc', nm:'근원 PPI', col:'#b48cff', bar:0, split:{k:'qcp', col:'#b71c1c'}, mon:1, dec:1, u:'%', pts:yc},
+              {k:'qcp', nm:'근원 PCE', col:'#4fc3a1', mon:1, dec:1, u:'%', pts:CPI_M.filter(r=>r[6]!=null).map(r=>[cpiMid(r[0]), r[6], r[0].replace('-','.')])},
+              {k:'qh', nm:'PPI(헤드라인)', col:'#ffd54f', dash:1, mon:1, dec:1, u:'%', pts:yh}]; })(),
     P:[{k:'pn', nm:'비농업 고용', col:'#4fc3a1', mon:1, dec:0, u:'천 명', pts:ECO_PAY.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])}],
     C:[{k:'ic', nm:'실업수당 청구', col:'#ef8a50', dec:0, u:'천 건', pts:ECO_IC.map(r=>[Date.parse(r[0]), r[1], r[0].replace(/-/g,'.')])}],
     F:[{k:'fu', nm:'미국 연준', col:'#ef8a50', dec:2, u:'%', pts:ecoStep(ECO_FED0, ECO_FED)},
@@ -22217,8 +22220,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.14.-v8';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 › 물가에 미국 PPI(헤드라인·근원) 추가';
+const KG_APP_VER = '12.14.-v10';
+const KG_APP_BUILD = KG_APP_VER + ' PPI 그래프 비교 기준을 근원 PCE 로';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
