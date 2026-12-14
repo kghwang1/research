@@ -826,6 +826,10 @@
   /* 추세 › 히트맵 (2026-12-08) */
   .hm-top{display:flex;align-items:center;gap:8px;margin:4px 0 6px}
   .hm-ttl{font-size:15px;font-weight:800;color:#f2c800;flex:1;min-width:0}
+  /* 히트맵 장 상태 원·날짜 (2026-12-14) — 빨강 장중 · 노랑 장전/시간외 · 회색 마감/휴장 */
+  .hm-ld{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6b7385;flex:none;vertical-align:middle}
+  .hm-ttl .hm-ld{margin-right:6px;position:relative;top:-1px}
+  .hm-dt{font-size:12.5px;font-weight:700;color:var(--sub);margin-left:6px}
   .hm-btns{display:flex;gap:6px;justify-content:flex-end}
   .hm-b{padding:6px 12px;border-radius:8px;border:1px solid #5a6172;background:#000;color:#c5cad8;font-size:13px;font-weight:700;cursor:pointer}
   .hm-b.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
@@ -1705,8 +1709,8 @@ function krDigits(x){
 
   <!-- 홈 히트맵 (2026-12-08) — 코스피·코스닥 카드와 같은 너비로 나란히. 왼쪽 코스피, 오른쪽 S&P(미국 시총 상위 100). 칸을 누르면 종목분석, 제목을 누르면 추세 › 히트맵 -->
   <div class="card-grid hm-home">
-   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('kr')" title="크게 보기 — 추세 › 히트맵">코스피 맵 <span id="hmHomeKRr"></span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeKR"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
-   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('us')" title="크게 보기 — 추세 › 히트맵">S&amp;P 맵 <span id="hmHomeUSr"></span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeUS"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
+   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('kr')" title="크게 보기 — 추세 › 히트맵"><i class="hm-ld" id="hmHomeKRd"></i>코스피 맵 <span id="hmHomeKRr"></span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeKR"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
+   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('us')" title="크게 보기 — 추세 › 히트맵"><i class="hm-ld" id="hmHomeUSd"></i>S&amp;P 맵 <span id="hmHomeUSr"></span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeUS"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
   </div>
 
 
@@ -3208,7 +3212,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>누르면</b> - 그 종목의 종목분석(챠트) 화면으로 갑니다. 마우스를 올리면 이름·등락률·시가총액이 보입니다.</li>
      <li><b>확대</b> - 2배·3배로 키우면 작은 칸에도 이름·등락률이 나옵니다. 지도 안을 손가락(마우스 휠)으로 밀어 옮겨 봅니다.</li>
      <li><b>범위</b> - 코스피200 은 코스피 시가총액 상위 200종목(코스피200 구성과 거의 같음), 미국은 시가총액 상위 100종목입니다.</li>
-     <li><b>시각</b> - 한국은 장중 등락률(네이버 증권), 미국은 지연 시세라 한국 낮 시간에는 전날 미국 장 결과입니다.</li>
+     <li><b>시각</b> - 한국은 장중 등락률(네이버 증권), 미국은 야후 파이낸스 시세라 한국 낮 시간에는 전날 미국 장 결과입니다.</li>
+     <li><b>제목 옆 원·날짜</b> - 원은 장 상태(빨강 장중 · 노랑 장전·시간외 · 회색 마감·휴장), 날짜는 지도 값이 어느 날 것인지입니다(장중 = 지금 움직이는 값, 종가 = 그날 마감 값).</li>
     </ul>
    </div>
   </div><!-- /trdHmap -->
@@ -10110,6 +10115,31 @@ function hmCap(m, us){
   if(us) return m>=1e6?('$'+(m/1e6).toFixed(2)+'조'):('$'+Math.round(m/1e3).toLocaleString()+'억');   /* 백만달러 → 조·억 달러 */
   return m>=1e4?((m/1e4).toFixed(1)+'조원'):(Math.round(m).toLocaleString()+'억원');
 }
+/* 히트맵 값의 장 상태·날짜 (2026-12-14)
+   한국: 평일 09:00 전이면 전 거래일 값, 09:00~15:30 장중, 그 뒤는 그날 종가
+   미국: 워커가 state·asOf(야후 마지막 정규장 체결 날짜, 미국 시각)를 주면 그것을, 없으면 뉴욕 시각으로 따진다. 공휴일은 따지지 않음 */
+const HM_DOT={REGULAR:'#ef5350', PRE:'#f2c800', POST:'#f2c800', CLOSED:'#6b7385'};
+function hmPrevWd(d){ do{ d=new Date(d.getTime()-86400000); }while(d.getUTCDay()===0||d.getUTCDay()===6); return d; }
+function hmMkt(mk, D){
+  let st, d, m, wd;
+  if(mk==='us'){
+    let et; try{ et=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})); }catch(e){ et=new Date(Date.now()-14*3600000); }
+    d=new Date(Date.UTC(et.getFullYear(), et.getMonth(), et.getDate())); m=et.getHours()*60+et.getMinutes(); wd=d.getUTCDay();
+    st=(wd===0||wd===6)?'CLOSED':(m>=570&&m<960)?'REGULAR':(m>=240&&m<570)?'PRE':(m>=960&&m<1200)?'POST':'CLOSED';
+    if(D && D.state) st=D.state;
+    if(!(wd>=1&&wd<=5&&m>=570)) d=hmPrevWd(d);
+  }else{
+    const k=new Date(Date.now()+9*3600000);
+    d=new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate())); m=k.getUTCHours()*60+k.getUTCMinutes(); wd=d.getUTCDay();
+    st=(wd===0||wd===6)?'CLOSED':(m>=540&&m<930)?'REGULAR':(m>=480&&m<540)?'PRE':(m>=930&&m<1200)?'POST':'CLOSED';
+    if(!(wd>=1&&wd<=5&&m>=540)) d=hmPrevWd(d);
+  }
+  let date=(d.getUTCMonth()+1)+'/'+d.getUTCDate();
+  if(mk==='us' && D && D.asOf) date=D.asOf;
+  const lab=st==='REGULAR'?'장중':'종가';
+  const tip=(mk==='us'?'미국 ':'한국 ')+({REGULAR:'장중',PRE:'장전',POST:'시간외',CLOSED:'장 마감·휴장'}[st])+' — 지도 값: '+date+' '+lab;
+  return {st, date, lab, col:HM_DOT[st]||HM_DOT.CLOSED, tip};
+}
 function hmPaintBtns(){ $$('#trdHmap .hm-b[data-mk]').forEach(b=>b.classList.toggle('on', b.dataset.mk===HM_MK)); }
 async function hmBuild(force){
   hmPaintBtns();
@@ -10178,7 +10208,9 @@ function hmRender(){
   const wr=wm?wv/wm:null, rs=items.filter(it=>it.r!=null).slice().sort((a,b)=>b.r-a.r);
   const nm=it=>esc(us?it.c:(it.n||it.c));
   const col=v=>v>0?'#ff6b6b':v<0?'#6ea8ff':'#c5cad8';
-  $('#hmTtl').textContent=us?'미국 시가총액 상위 '+items.length+'종목':'코스피 시가총액 상위 '+items.length+'종목';
+  { const S=hmMkt(HM_MK, D);
+    $('#hmTtl').innerHTML=`<i class="hm-ld" style="background:${S.col}" title="${esc(S.tip)}"></i>`+(us?'미국 시가총액 상위 '+items.length+'종목':'코스피 시가총액 상위 '+items.length+'종목')+
+      `<span class="hm-dt" title="${esc(S.tip)}">${S.date} ${S.lab}</span>`; }
   $('#hmSum').innerHTML=`상승 <b style="color:#ff6b6b">${up}</b> · 하락 <b style="color:#6ea8ff">${dn}</b> · 보합 ${eq} · 시총 가중 등락률 <b style="color:${col(wr)}">${hmPct(wr)}</b><br>`+
     `많이 오른 종목 ${rs.slice(0,3).map(it=>nm(it)+' <b style="color:'+col(it.r)+'">'+hmPct(it.r)+'</b>').join(' · ')}<br>`+
     `많이 내린 종목 ${rs.slice(-3).reverse().map(it=>nm(it)+' <b style="color:'+col(it.r)+'">'+hmPct(it.r)+'</b>').join(' · ')}`;
@@ -10212,6 +10244,7 @@ function hmHomePaint(mk){
   let wv=0, wm=0; items.forEach(it=>{ if(it.r!=null){ wv+=it.m*it.r; wm+=it.m; } });
   const wr=wm?wv/wm:null;
   if(hd){ hd.textContent=hmPct(wr); hd.style.color=wr>0?'#ff6b6b':wr<0?'#6ea8ff':'#c5cad8'; }
+  const dot=$(mk==='us'?'#hmHomeUSd':'#hmHomeKRd'); if(dot){ const S=hmMkt(mk, D); dot.style.background=S.col; dot.title=S.tip; }
 }
 async function hmHome(force){
   const sec=$('#market'); if(!sec || !$('#hmHomeKR')) return;
@@ -22156,8 +22189,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.14.-v6';
-const KG_APP_BUILD = KG_APP_VER + ' 원익IPS 앱 메모를 출처 확인한 글로 교체';
+const KG_APP_VER = '12.14.-v7';
+const KG_APP_BUILD = KG_APP_VER + ' 히트맵 장 상태 원·날짜, 미국 등락률 야후로';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
