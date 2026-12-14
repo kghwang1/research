@@ -366,6 +366,12 @@
   #pmiTtl #pmiTtlT{font-size:14px}   /* 제조업 PMI 제목은 아래 '미국 소매판매' 제목과 같은 크기 (2026-12-06) */
   .eco-hrow{display:flex;align-items:center;gap:8px;width:100%}   /* 그래프 이름 + 오른쪽 끝 기간 버튼 (v19) */
   .eco-sp{margin-left:auto;display:inline-flex;gap:3px;flex:none}
+  .eco-sprow{display:flex;justify-content:flex-end;margin:0 0 10px}   /* 기간 버튼 줄 — 카드 바로 아래, 오른쪽 정렬 (2026-12-14) */
+  .eco-dt{display:flex;flex-wrap:wrap;gap:2px 14px;padding:5px 10px 6px;font-size:11.5px;line-height:1.55;color:#9aa0a6;border-top:1px dashed #2a3040}   /* 그래프 아래 날짜 줄 (2026-12-14) */
+  .eco-dt .it b{color:#c5cad8;font-weight:700}
+  .eco-dt .v{color:#e6e9ef;font-weight:600;font-variant-numeric:tabular-nums}
+  .eco-dt .dm{color:#7d8494}
+  .eco-dt .late{color:#ff6b6b;font-weight:700}
   .ea-wrap{display:flex;gap:10px;align-items:flex-start;margin-top:10px}   /* 경제종합: 왼쪽 메뉴 · 오른쪽 그래프 (v20) */
   .ea-stk{position:sticky;top:var(--hdr-h,132px);z-index:15;background:#13161f;box-shadow:0 -24px 0 0 var(--bg),0 6px 10px rgba(0,0,0,.45)}   /* 아래 그래프를 올려도 주가 그래프는 고정 (v20) */
   .ea-tg{flex:none;font-size:12px;font-weight:700;padding:2px 9px;border-radius:5px;border:1px solid #3a4152;background:#1a1e29;color:#aab0bf;cursor:pointer;line-height:1.5}
@@ -3275,8 +3281,9 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- 위험지표(내부 이름 idx2, 처음 이름 지수분석2) — 하이일드 스프레드·MOVE·VIX 를 한 그래프에 + 현재값 + 지표별 설명 + 종합 해석 (2026-11-16, 예전 지수분석 칸은 삭제) -->
   <div id="trdIdx2" class="trd-pane" style="display:none">
    <div class="i2-now" id="i2Now"></div>
+   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixa-card">
-    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#f0f2f6">나스닥(흰 점선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#f0f2f6">나스닥(흰 점선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
@@ -3294,8 +3301,9 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- 제조업 PMI — 한국·미국 / 일본·중국 두 그래프 + 월별 표 + 해설 (2026-11-03) -->
   <div id="trdPmi" class="trd-pane" style="display:none">
    <div class="i2-now" id="pmiVal"></div>
+   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixv-note" id="pmiNote"></div>
-   <div class="eco-ttl eco-hrow" id="pmiTtl"><span id="pmiTtlT">제조업PMI<span style="font-size:12px;font-weight:600;color:#c5cad8"> (Manufacturing Purchasing Managers&#39; Index)</span><span class="pmi-sub" style="font-weight:600"> : 제조업체의 구매·공급 담당자 대상 설문</span></span><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div>
+   <div class="eco-ttl eco-hrow" id="pmiTtl"><span id="pmiTtlT">제조업PMI<span style="font-size:12px;font-weight:600;color:#c5cad8"> (Manufacturing Purchasing Managers&#39; Index)</span><span class="pmi-sub" style="font-weight:600"> : 제조업체의 구매·공급 담당자 대상 설문</span></span></div>
    <div class="ixa-grid" id="pmiGrid" style="grid-template-columns:1fr"></div>
    <!-- 경제 › 경기 — 미국 소매판매 (2026-12-05) -->
    <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 소매판매<span style="font-size:12px;font-weight:600;color:#c5cad8"> (U.S. Retail Sales)</span></b><span class="pmi-sub" style="font-weight:600"> : 소매·음식점 매출 합계 · 전년 대비 막대 중 물가선 위 <b style="color:#e05555">진한 붉은 부분</b> = 물가를 뺀 실제 소비 증가</span></div><div id="ecoLegR" class="cpi-leg"></div><div id="ecoChR"></div></div>
@@ -3340,7 +3348,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- CPI — 위: 그래프 3개(미·한 CPI / 미 2년·10년 금리 / 미·한 4개 지수, 같은 날짜축·십자선 함께 움직임), 아래: 해설 (2026-11-25) -->
   <div id="trdCpi" class="trd-pane" style="display:none">
    <div class="i2-now" id="ecoNowC"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
+   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
    <div class="pmi-src" id="cpiSrc"></div>
    <!-- 미국 생산자물가(PPI) (2026-12-14) -->
    <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 생산자물가<span style="font-size:12px;font-weight:600;color:#c5cad8"> (PPI)</span></b><span class="pmi-sub" style="font-weight:600"> : 전년 대비 · 근원 PPI(식품·에너지 제외, 막대) 중 근원 PCE 선(연준 물가 기준) 위 <b style="color:#e05555">진한 붉은 부분</b> = 소비자 물가로 넘어올 압력 · 헤드라인 PPI(점선) · 월별</span></div><div id="ecoLegQ" class="cpi-leg"></div><div id="ecoChQ"></div></div>
@@ -3383,7 +3392,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- 경제 › 고용 — 실업률(물가/실업률에서 옮김) · 비농업 고용 · 신규 실업수당 청구 (2026-12-05) -->
   <div id="ecoJob" class="trd-pane" style="display:none">
    <div class="i2-now" id="ecoNowJ"></div>
-   <div class="ixa-card" ><div class="ixa-h i2-h"><div class="eco-hrow"><b>실업률</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">미국 · 한국 · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 미국 2025년 10월은 셧다운으로 미집계</span></div><div id="cpiLegU" class="cpi-leg" style="display:none"></div><div id="cpiChU"></div></div>
+   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
+   <div class="ixa-card" ><div class="ixa-h i2-h"><div class="eco-hrow"><b>실업률</b></div><span class="pmi-sub">미국 · 한국 · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 미국 2025년 10월은 셧다운으로 미집계</span></div><div id="cpiLegU" class="cpi-leg" style="display:none"></div><div id="cpiChU"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>Sahm's Rule</b><span class="pmi-sub">미국 실업률 3개월 평균 − 앞 12개월 중 가장 낮은 3개월 평균 · 0.5%p(빨간 점선) 이상·붉은 영역이면 신호 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegS" class="cpi-leg"></div><div id="ecoChS"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 핵심 연령층 고용률 · 경제활동참가율</b><span class="pmi-sub">25~54세 고용률(막대, 왼쪽 눈금) · 경제활동참가율 16세 이상(점선, 끝값·마우스로 읽음) · 계절조정 · 월별 · <span class="eco-spl">최근 3년</span> · 2025년 10월은 셧다운으로 미집계</span></div><div id="ecoLegE" class="cpi-leg"></div><div id="ecoChE"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 비농업 고용 · 신규 실업수당 청구(해고)</b><span class="pmi-sub">비농업 고용 한 달 증감(선, 천 명, 왼쪽 눈금) · 신규 실업수당 청구(막대, 천 건, 오른쪽 눈금) · 계절조정 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegP" class="cpi-leg" style="display:none"></div><div id="ecoChP"></div></div>
@@ -3410,7 +3420,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <!-- 금리 화면 (2026-12-07 정리): 항목마다 제목 → 카드(테두리 = 신호 색) → 그래프 → 해설 -->
    <div class="eco-sec">기준금리 · 국채 금리<small>카드 테두리 = 지난번 대비 방향 (빨강 오름 · 초록 내림 · 회색 그대로)</small></div>
    <div class="i2-now" id="ecoNowR"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
+   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmR" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
@@ -3494,7 +3505,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="ecoFx" class="trd-pane" style="display:none">
    <div class="eco-sec" style="margin-top:4px;border-top:0;padding-top:2px">환율<small>1달러 = 원 · 엔 · 100엔 = 원 · 주별</small></div>
    <div class="i2-now" id="ecoNowX"></div>
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>달러-원, 달러-엔 환율</b><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoChX"></div></div>
+   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>달러-원, 달러-엔 환율</b></div><span class="pmi-sub">1달러 = 원 · 엔 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoChX"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>원-엔 환율</b><span class="pmi-sub">100엔 = 원 · 달러-원 ÷ 달러-엔 × 100 · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoChXJ"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmX" style="margin-top:10px"></div>
    <div class="pmi-src" id="ecoSrcX"></div>
@@ -11762,6 +11774,147 @@ $$('.eco-bar .tf').forEach(b=>b.onclick=()=>{ setEcoView(b.dataset.ev); window.s
 /* 기간 버튼 1·3·5년 (v19) — 다섯 화면이 같은 기간을 쓰고, 마지막 선택을 기억한다 */
 function ecoSpanLbl(){ if(!ECO_PAN) return '최근 '+ecoSpanTxt(); const f=t=>{ const d=new Date(t); return String(d.getUTCFullYear()).slice(2)+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+(ECO_SPAN===0?'.'+String(d.getUTCDate()).padStart(2,'0'):''); }; return f(CPI_T0)+' ~ '+f(CPI_T1); }
 function ecoSpanMark(){ $$('[data-efc]').forEach(b=>b.classList.toggle('on', ecoFcOn())); $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
+/* 경제 그래프 날짜 줄 (2026-12-14) — 그래프 바로 아래에 지표마다 '최근 기록 날짜 → 다음 날짜(발표일)'.
+   발표일은 공식 일정표에서 확인한 날(ECO_REL) 우선, 없으면 관례로 짐작한 날(~ 표시).
+   발표일이 지났는데 앱 자료가 그대로면 붉은 글씨 '갱신 필요'. */
+const ECO_REL={
+  /* 미국 노동통계국(BLS) CPI — 기준월: 발표일 */
+  cpi:{'2026-11':'2026-12-10','2026-12':'2027-01-13','2027-01':'2027-02-11','2027-02':'2027-03-10','2027-03':'2027-04-13','2027-04':'2027-05-12','2027-05':'2027-06-10','2027-06':'2027-07-14','2027-07':'2027-08-11','2027-08':'2027-09-14','2027-09':'2027-10-14','2027-10':'2027-11-10','2027-11':'2027-12-10'},
+  ppi:{'2026-10':'2026-11-13','2026-11':'2026-12-15','2026-12':'2027-01-14','2027-01':'2027-02-12'},   /* BLS PPI */
+  emp:{'2026-10':'2026-11-06','2026-11':'2026-12-04','2026-12':'2027-01-08','2027-01':'2027-02-05'},   /* BLS 고용보고서(실업률·비농업 고용·고용률) */
+  pce:{'2026-10':'2026-11-25','2026-11':'2026-12-23'},   /* BEA 개인소득·지출 */
+  rs:{'2026-10':'2026-11-17','2026-11':'2026-12-16','2026-12':'2027-01-15'},   /* 인구조사국 소매판매 속보 */
+  fomc:['2026-12-09','2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-11-17'],   /* 결정 발표일 (2026-11-12 수정 일정, 10월 회의는 전략 논의) */
+  bok:['2026-11-26','2027-01-14','2027-02-25','2027-04-09','2027-05-27','2027-07-15','2027-08-26','2027-10-15','2027-11-25']   /* 한국은행 통화정책방향 결정회의 */
+};
+const ecoDtD=(y,m,d)=>new Date(Date.UTC(y,m-1,d));
+const ecoDtS=dt=>dt.toISOString().slice(0,10);
+function ecoDtBiz(dt){ const o={'01-01':1,'12-25':1}; while(dt.getUTCDay()===0||dt.getUTCDay()===6||o[ecoDtS(dt).slice(5)]) dt=new Date(dt.getTime()+86400000); return dt; }
+function ecoDtAdd(s,n){ return ecoDtS(new Date(Date.parse(s.slice(0,10)+'T00:00:00Z')+n*86400000)); }
+function ecoDtNextM(ym){ return cpiYm(ym,1); }
+/* 발표일 짐작 — k: 종류, ym: 다음 기준월 'YYYY-MM' → [발표일, 공식여부] */
+function ecoDtRel(k, ym){
+  const T=ECO_REL[k]; if(T && !Array.isArray(T) && T[ym]) return [T[ym], 1];
+  const n=cpiYm(ym,1), y=+n.slice(0,4), m=+n.slice(5,7);
+  const firstFri=()=>{ let d=ecoDtD(y,m,1); while(d.getUTCDay()!==5) d=new Date(d.getTime()+86400000); return d; };
+  const at=day=>ecoDtS(ecoDtBiz(ecoDtD(y,m,day)));
+  switch(k){
+    case 'cpi': return [at(12),0];
+    case 'ppi': return [at(14),0];
+    case 'emp': return [ecoDtS(firstFri()),0];
+    case 'pce': return [at(26),0];
+    case 'rs':  return [at(15),0];
+    case 'ism': case 'krpmi': case 'jppmi': case 'fredm': return [at(1),0];   /* 다음 달 첫 영업일 */
+    case 'cnpmi': { const y0=+ym.slice(0,4), m0=+ym.slice(5,7); let d=new Date(Date.UTC(y0,m0,0)); return [ecoDtS(d),0]; }   /* 그달 마지막 날 */
+    case 'krcpi': return [ecoDtS(ecoDtBiz(new Date(ecoDtBiz(ecoDtD(y,m,1)).getTime()+86400000))),0];   /* 다음 달 초 (둘째 영업일 무렵) */
+    case 'krun':  return [at(12),0];   /* 국가데이터처 고용동향 — 다음 달 중순 */
+    case 'sloos': return [at(5),0];   /* 분기 설문 — 다음 달 초 */
+  }
+  return [null,0];
+}
+function ecoDtToday(){ const d=new Date(Date.now()+9*3600000); return d.toISOString().slice(0,10); }   /* 한국 날짜 */
+function ecoDtFmt(s){ return s.length===7 ? s.slice(2,4)+'.'+s.slice(5,7) : s.slice(2,4)+'.'+s.slice(5,7)+'.'+s.slice(8,10); }
+function ecoDtMd(s){ return +s.slice(5,7)+'/'+ +s.slice(8,10); }
+/* 지표 하나 → {nm, last, next, rel, off, late, note} */
+function ecoDtItem(nm, last, kind){
+  if(!last) return {nm, last:null};
+  const today=ecoDtToday();
+  if(kind==='fomc' || kind==='bok'){   /* 기준금리 — 최근 변경일 · 다음 결정회의 */
+    const nx=ECO_REL[kind].find(d=>d>=today); return {nm, last, lastLbl:'변경', next:nx, rel:null, nextLbl:'다음 회의'}; }
+  if(kind==='wk'){   /* 매주 손으로 넣는 값(금요일 값, 화요일 주간 작업) */
+    const nx=ecoDtAdd(last,7), due=ecoDtAdd(nx,4); return {nm, last, next:nx, rel:due, off:0, relLbl:'주간 갱신', late:today>due}; }
+  if(kind==='ic'){   /* 신규 실업수당 청구 — 토요일로 끝나는 주, 다음 목요일 발표 */
+    const nx=ecoDtAdd(last,7), rel=ecoDtAdd(nx,5); return {nm, last, next:nx, rel, off:1, late:today>rel, wkLbl:1}; }
+  if(kind==='day'){   /* 매일 받는 값 */
+    const nx=ecoDtS(ecoDtBiz(new Date(Date.parse(last+'T00:00:00Z')+86400000))); return {nm, last, next:nx, rel:null, live:1, late:today>ecoDtAdd(nx,3)}; }
+  if(kind==='live'){   /* 시황 중계서버 주봉 — 마지막 봉 */
+    return {nm, last, next:null, rel:null, live:1, wkLbl:1, late:today>ecoDtAdd(last,10)}; }
+  if(kind==='sloos'){
+    const nx=cpiYm(last,3), r=ecoDtRel('sloos', nx); return {nm, last, next:nx, rel:r[0], off:r[1], late:!!r[0] && today>r[0]}; }
+  const nx=ecoDtNextM(last), r=ecoDtRel(kind, nx);
+  return {nm, last, next:nx, rel:r[0], off:r[1], late:!!r[0] && today>r[0]};
+}
+function ecoDtHtml(it){
+  if(!it.last) return `<span class="it"><b>${it.nm}</b> <span class="dm">자료 없음</span></span>`;
+  let s=`<span class="it"><b>${it.nm}</b> ${it.lastLbl||'최근'} <span class="v">${ecoDtFmt(it.last)}${it.wkLbl?' 주':''}</span>`;
+  if(it.live) s+=it.late?` <span class="late">· 새 값을 못 받음</span>`:(it.next?` → 다음 <span class="v">${ecoDtFmt(it.next)}</span>`:' <span class="dm">· 실시간</span>');
+  else if(it.next){
+    s+=` → ${it.nextLbl||'다음'} <span class="v">${ecoDtFmt(it.next)}${it.wkLbl?' 주':''}</span>`;
+    if(it.rel){ s+=it.late ? ` <span class="late">(${ecoDtMd(it.rel)} ${it.relLbl?'갱신일':'발표'} 지남 · 갱신 필요)</span>`
+                           : ` <span class="dm">(${it.off?'':'~'}${ecoDtMd(it.rel)} ${it.relLbl||'발표'})</span>`; }
+  }
+  return s+'</span>';
+}
+/* 자료별 마지막 날짜 */
+function ecoDtLastM(A, ix){ for(let i=A.length-1;i>=0;i--) if(A[i][ix]!=null) return A[i][0]; return null; }
+function ecoDtLastP(pts){ if(!pts) return null; for(let i=pts.length-1;i>=0;i--) if(pts[i][1]!=null) return String(pts[i][2]).replace(/\./g,'-'); return null; }
+function ecoDtLastT(pts){ if(!pts||!pts.length) return null; return new Date(pts[pts.length-1][0]).toISOString().slice(0,10); }
+function ecoDtSpec(){
+  const I=(nm,last,kind)=>ecoDtItem(nm,last,kind);
+  const pmiYm=()=>{ const m=PMI_DATA.months; return '20'+m[m.length-1].slice(0,2)+'-'+m[m.length-1].slice(3,5); };
+  const pmiLast=k=>{ const D=PMI_DATA, v=D.S[k].v; for(let i=v.length-1;i>=0;i--) if(v[i]!=null){ const m=D.months[i]; return '20'+m.slice(0,2)+'-'+m.slice(3,5); } return null; };
+  const i2L=k=>{ try{ const S=i2Series(true); const P=S[k]; return P&&P.length?P[P.length-1][0]:null; }catch(e){ return null; } };
+  const unUs=()=>ecoDtLastP(CPI_UN&&CPI_UN.us), unKr=()=>ecoDtLastP(CPI_UN&&CPI_UN.kr);
+  const crL=()=>ECO_CR[ECO_CR.length-1][0], rtL=()=>CPI_RT[CPI_RT.length-1][0];
+  const baaL=()=>{ const A=Object.fromEntries(ECO_AAA.map(r=>[r[0],1])); for(let i=ECO_BAA.length-1;i>=0;i--) if(A[ECO_BAA[i][0]]) return ECO_BAA[i][0]; return null; };
+  const fx=k=>ECO_FX.pts&&ECO_FX.pts[k]?ecoDtLastT(ECO_FX.pts[k]):null;
+  const stk=k=>CPI_ST.idx&&CPI_ST.idx[k]?ecoDtLastT(CPI_ST.idx[k]):null;
+  const crs=g=>{ const P=ECO_CRL.pts; if(!P) return null; let t=0; ECO_CRS.filter(d=>d.g===g).forEach(d=>{ const p=P[d.k]; if(p&&p.length) t=Math.max(t,p[p.length-1][0]); }); return t?new Date(t).toISOString().slice(0,10):null; };
+  const hy=()=>{ const r=HY6[HY6.length-1][0]; return '20'+r.slice(0,2)+'-'+r.slice(2,4)+'-'+r.slice(4,6); };
+  const pmi=()=>[I('ISM(미국)',pmiLast('us'),'ism'),I('한국',pmiLast('kr'),'krpmi'),I('일본',pmiLast('jp'),'jppmi'),I('중국',pmiLast('cn'),'cnpmi')];
+  const hyMove=()=>[I('하이일드',hy(),'wk'),I('MOVE',i2L('move'),'day')];
+  const vixFg=()=>[I('VIX',i2L('vix'),'day'),I('공포탐욕',i2L('fg'),'day')];
+  const rs=()=>[I('소매판매',ECO_RS[ECO_RS.length-1][0],'rs'),I('CPI',ecoDtLastM(CPI_M,1),'cpi')];
+  const un=()=>[I('미국 실업률',unUs(),'emp'),I('한국 실업률',unKr(),'krun')];
+  const pay=()=>[I('비농업 고용',ECO_PAY[ECO_PAY.length-1][0],'emp'),I('실업수당 청구',ECO_IC[ECO_IC.length-1][0],'ic')];
+  const fed=()=>[I('미국 연준',ECO_FED[ECO_FED.length-1][0],'fomc'),I('한국은행',ECO_BOK[ECO_BOK.length-1][0],'bok')];
+  const rt=()=>[I('국채 2년·10년',rtL(),'wk')];
+  const fxx=()=>[I('달러-원',fx('krw'),'live'),I('달러-엔',fx('jpy'),'live')];
+  const stks=()=>[['ks','코스피'],['sp','S&P500'],['nq','나스닥']].map(([k,nm])=>I(nm, stk(k), 'live'));
+  return {
+    eaStk:stks, ea_hy:hyMove, ea_vix:vixFg, ea_pmi:pmi, ea_rs:rs,
+    ea_cpi:()=>[I('근원PCE',ecoDtLastM(CPI_M,6),'pce'),I('근원CPI',ecoDtLastM(CPI_M,5),'cpi'),I('한국 CPI',ecoDtLastM(CPI_M,2),'krcpi')],
+    ea_un:un, ea_pay:pay, ea_fed:fed, ea_ys:rt, ea_fx:fxx,
+    i2ChartA:hyMove, i2ChartB:vixFg, pmiCh:pmi, ecoChR:rs,
+    cpiChA:()=>[I('근원PCE',ecoDtLastM(CPI_M,6),'pce'),I('근원CPI',ecoDtLastM(CPI_M,5),'cpi'),...rt()],
+    ecoChQ:()=>[I('PPI',ECO_PPI[ECO_PPI.length-1][0],'ppi'),I('근원PCE',ecoDtLastM(CPI_M,6),'pce')],
+    cpiChU:un, ecoChS:()=>[I('삼의 법칙(미국 실업률)',ECO_SAHM[ECO_SAHM.length-1][0],'emp')],
+    ecoChE:()=>[I('고용률·참가율',ecoDtLastM(ECO_EP,1),'emp')],
+    ecoChP:pay, ecoChF:fed, ecoChY:rt,
+    ecoChC4:()=>[I('CCC·BB·BBB·AA',crL(),'wk'),I('Baa−Aaa',baaL(),'fredm')],
+    ecoChCr:()=>[I('CCC·BB·BBB·AA',crL(),'wk')],
+    ecoChBaa:()=>[I('하이일드',hy(),'wk'),I('Baa−Aaa',baaL(),'fredm')],
+    ecoChBd:()=>[I('BIZD·BKLN·SRLN',crs('bd'),'live')],
+    ecoChPc:()=>[I('운용사 5곳',crs('pc'),'live')],
+    ecoChSl:()=>[I('SLOOS',ECO_SL[ECO_SL.length-1][0],'sloos')],
+    ecoChX:fxx, ecoChXJ:()=>[I('원-엔',fx('jpy')&&fx('krw'),'live')]
+  };
+}
+function ecoDtRender(){
+  const sec=$('#economy'); if(!sec || !sec.classList.contains('on')) return;
+  let SP; try{ SP=ecoDtSpec(); }catch(e){ console.error('[eco 날짜]', e); return; }
+  Object.keys(SP).forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const pane=el.closest('.trd-pane'); if(pane && pane.style.display==='none') return;
+    let box=el.nextElementSibling; if(!box || !box.classList.contains('eco-dt')){ box=document.createElement('div'); box.className='eco-dt'; el.insertAdjacentElement('afterend', box); }
+    let h=''; try{ h=SP[id]().map(ecoDtHtml).join(''); }catch(e){ console.error('[eco 날짜]', id, e); }
+    if(box.innerHTML!==h) box.innerHTML=h;
+  });
+}
+let ECO_DT_RAF=0;
+function ecoDtSoon(){ if(ECO_DT_RAF) return; ECO_DT_RAF=requestAnimationFrame(()=>{ ECO_DT_RAF=0; ecoDtRender(); }); }
+/* 그래프를 다시 그리는 함수들 뒤에 날짜 줄도 고친다 — 비동기로 자료를 받은 뒤 다시 그릴 때도 따라옴 */
+window.addEventListener('load', ()=>{
+  ['ecoRender','ecoCrRender','ecoAllRender','i2Render','pmiBuild','cpiRender','ecoCmRender','setEcoView','ecoRedraw'].forEach(n=>{
+    const f=window[n]; if(typeof f!=='function' || f.__dt) return;
+    const g=function(){ const r=f.apply(this, arguments); ecoDtSoon(); if(r && typeof r.then==='function') r.then(ecoDtSoon, ecoDtSoon); return r; };
+    g.__dt=1; window[n]=g; });
+  ['cpiBuild','ecoFxLoad','ecoCrLoad','idx2Build'].forEach(n=>{   /* 비동기 — 끝나면 */
+    const f=window[n]; if(typeof f!=='function' || f.__dt) return;
+    const g=function(){ const r=f.apply(this, arguments); if(r && typeof r.then==='function') r.then(ecoDtSoon, ecoDtSoon); else ecoDtSoon(); return r; };
+    g.__dt=1; window[n]=g; });
+  ecoDtSoon();
+});
 function ecoRedraw(){
   ecoSpanMark();
   const sec=$('#economy'); if(!sec || !sec.classList.contains('on')) return;
@@ -22220,8 +22373,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.14.-v10';
-const KG_APP_BUILD = KG_APP_VER + ' PPI 그래프 비교 기준을 근원 PCE 로';
+const KG_APP_VER = '12.14.-v11';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 기간 버튼을 카드 아래로 · 그래프 아래 최근/다음 날짜';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
