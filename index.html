@@ -10733,6 +10733,8 @@ function cpiSer(){
 }
 function cpiSvg(id, S, o){
   let topS='';
+  /* 경제 화면의 모든 그래프에 주가 충격 회색 띠 (2026-12-16) — 주가지수 그래프와 같은 사건(ECO_EV). 이미 다른 띠(금리·시장 충격)를 받은 그래프는 그대로 */
+  if(o.ev==null && typeof eaEvMarks==='function'){ const el=document.getElementById(id); if(el && el.closest('#economy')) o=Object.assign({}, o, {ev:eaEvMarks()}); }
   const W=CPI_W, H=o.h||CPI_H, L=CPI_L, R=CPI_R, T=CPI_T, B=CPI_B, lo=o.lo, hi=o.hi;
   const Y=v=>T+(H-T-B)*(hi-Math.min(Math.max(v,lo),hi))/(hi-lo);
   /* 차트마다 시작일을 달리 쓸 수 있다(o.t0, 기본 CPI_T0) — 십자선은 같은 날짜로 함께 움직인다 (2026-12-05) */
@@ -12514,6 +12516,11 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
     else { if(m.line<y.lo || m.line>y.hi) return; const yy=y.f(m.line);
       s+=`<line x1="${L}" x2="${W-R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${c}" stroke-width="1.3" stroke-dasharray="6 4" opacity=".9"/>`; }
   });
+  /* 주가 충격 회색 띠 (2026-12-16) — 주가지수 그래프와 같은 사건, 마우스를 올리면 이름 */
+  try{ eaEvMarks().forEach(([a,b,n,f])=>{ if(b<t0 || a>t1) return; const xt=t=>L+(W-L-R)*(t-t0)/(t1-t0||1), xa=xt(Math.max(a,t0)), xb=xt(Math.min(b,t1));
+    const nm=(typeof f==='function'?f():'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
+    s+=`<g><title>${nm.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</title><rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(3,xb-xa).toFixed(1)}" height="${H-T-B}" fill="#c5cad8" fill-opacity=".13"/>`
+     +`<line x1="${xa.toFixed(1)}" x2="${xa.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="3 3"/></g>`; }); }catch(e){ console.error('[위험지표 충격 띠]', e); }
   /* 달이 바뀌는 날마다 세로선·날짜 */
   const stM=(t1-t0)/(30.4*86400000)>42?6:((t1-t0)/(30.4*86400000)<15?1:3);   /* 기간이 길면 분기·반년마다 (v19) */
   const d0=new Date(t0); let m=new Date(Date.UTC(d0.getUTCFullYear(), Math.floor(d0.getUTCMonth()/stM)*stM+stM, 1));
@@ -22378,8 +22385,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.15.-v6';
-const KG_APP_BUILD = KG_APP_VER + ' MOVE 설명 문구 · 위험지표 그래프 아래 눈금 설명 삭제';
+const KG_APP_VER = '12.16.-v1';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 모든 그래프에 주가 충격 회색 띠';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
