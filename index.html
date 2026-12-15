@@ -3289,7 +3289,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="i2Now"></div>
    <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixa-card">
-    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#f0f2f6">나스닥(흰 점선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#f0f2f6">나스닥(흰 점선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">High Yield</b> - 신용등급이 낮은 회사의 채권 금리 − 미국 국채 금리(즉, 국채보다 더 받는 금리)</span><span class="pmi-sub" style="color:#c5cad8"><b style="color:#ef8a50;font-size:12px">MOVE</b> - 미국 국채 금리가 앞으로 한 달 동안 얼마나 크게 움직일 거라고 시장이 예상하는지(금리변동불안)</span></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
@@ -3298,7 +3298,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <div id="i2ChartB"></div>
     <div class="i2-zl" id="i2ZoneB"></div>
    </div>
-   <div class="i2-note">두 그래프의 눈금은 지표마다 <b>고정</b>입니다 — 하이일드 2~7%p, MOVE 50~150, VIX 10~40, 공포탐욕 10~80(추세의 하이일드 스프레드·MOVE·VIX 화면도 같은 눈금). 왼쪽 눈금은 앞 지표(하이일드·VIX), 오른쪽 눈금은 뒤 지표(MOVE·공포탐욕)의 실제 값이고 글자색이 선 색과 같습니다. 색 바탕 숫자는 현재값입니다. 청록 띠는 하이일드 스프레드 평상시 구간(3~5%p), 가로 점선은 MOVE 100·VIX 20(평상시/경계)과 공포탐욕지수 25·75(극단적 공포/탐욕)로, 눈금 범위 안에 있을 때만 그립니다. 그래프는 최근 1년이고, 점선 세로선은 매달 1일입니다(카드와 설명의 변화율은 최근 3개월 기준). 그래프 위에 마우스·손가락을 올리면 세로선이 날짜를 따라 움직이며 그날 두 지표 값을 보여줍니다. 축 이름 옆 ▼는 낮을수록, ▲는 높을수록 주가에 좋다는 뜻입니다.</div>
    <div class="pmi-box"><h3>각 지표의 현재 상황</h3><div id="i2Each"></div></div>
    <div class="pmi-box"><h3>종합 해석</h3><div id="i2Sum"></div></div>
    <div class="pmi-src" id="i2Src"></div>
@@ -3356,9 +3355,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowC"></div>
    <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
-   <div class="pmi-src" id="cpiSrc"></div>
    <!-- 미국 생산자물가(PPI) (2026-12-14) -->
-   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 생산자물가<span style="font-size:12px;font-weight:600;color:#c5cad8"> (PPI)</span></b><span class="pmi-sub" style="font-weight:600"> : 전년 대비 · 근원 PPI(식품·에너지 제외, 막대) 중 근원 PCE 선(연준 물가 기준) 위 <b style="color:#e05555">진한 붉은 부분</b> = 소비자 물가로 넘어올 압력 · 헤드라인 PPI(점선) · 월별</span></div><div id="ecoLegQ" class="cpi-leg"></div><div id="ecoChQ"></div></div>
+   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b style="color:#f2c800">미국 생산자물가<span style="font-size:12px;font-weight:600;color:#f2c800"> (PPI)</span></b><span class="pmi-sub" style="font-weight:600"> : 전년 대비 · 근원 PPI(식품·에너지 제외, 막대) 중 근원 PCE 선(연준 물가 기준) 위 <b style="color:#e05555">진한 붉은 부분</b> = 소비자 물가로 넘어올 압력 · 헤드라인 PPI(점선) · 월별</span></div><div id="ecoLegQ" class="cpi-leg"></div><div id="ecoChQ"></div></div>
    <div class="pmi-src" id="ecoSrcQ"></div>
    <div class="eco-sum" id="ecoCpiSum" style="margin-top:10px"></div><!-- 물가 요약 카드 (2026-12-09) -->
    <div class="pmi-box cpi-read">
@@ -10971,7 +10969,7 @@ function cpiRender(){
   { const ec=$('#economy'); if(ec && ec.classList.contains('on')) ecoAllRender(); }   /* 주가를 받은 뒤 경제종합 (v20) */
   { const ec=$('#economy'); if(ec && ec.classList.contains('on') && typeof ecoRender==='function') ecoRender(); }   /* 날짜축(CPI_T1)이 늘면 경제 그래프도 다시 (2026-12-05) */
   const rl=CPI_RT[CPI_RT.length-1][0];
-  $('#cpiSrc').innerHTML='출처: 미국 CPI·근원CPI — 노동통계국(BLS), 계절조정(FRED CPIAUCSL·CPILFESL) · 근원PCE — 경제분석국(BEA), 계절조정(FRED PCEPILFE) · 한국 CPI — 통계청 소비자물가 총지수(한국은행 ECOS) · 미국 금리 — 재무부 2년·10년 국채 수익률(FRED DGS2·DGS10, 주마다 마지막 값, '+rl.replace(/-/g,'.')+'까지) · 실업률 — 미국 노동통계국 계절조정 실업률(FRED UNRATE, 2026년 10월까지) · 한국 통계청 계절조정 실업률(2026년 9월까지 OECD 자료 FRED LRHUTTTTKRM156S, 10월은 국가데이터처 발표) — 모두 2026-11-28 넣어 둔 값. 미국 2025년 10월 CPI는 정부 셧다운으로 집계되지 않아 2025년 10월과 2026년 10월의 CPI·근원CPI 전년 대비 값이 비어 있습니다.';
+  $('#cpiSrc') && ($('#cpiSrc').innerHTML='출처: 미국 CPI·근원CPI — 노동통계국(BLS), 계절조정(FRED CPIAUCSL·CPILFESL) · 근원PCE — 경제분석국(BEA), 계절조정(FRED PCEPILFE) · 한국 CPI — 통계청 소비자물가 총지수(한국은행 ECOS) · 미국 금리 — 재무부 2년·10년 국채 수익률(FRED DGS2·DGS10, 주마다 마지막 값, '+rl.replace(/-/g,'.')+'까지) · 실업률 — 미국 노동통계국 계절조정 실업률(FRED UNRATE, 2026년 10월까지) · 한국 통계청 계절조정 실업률(2026년 9월까지 OECD 자료 FRED LRHUTTTTKRM156S, 10월은 국가데이터처 발표) — 모두 2026-11-28 넣어 둔 값. 미국 2025년 10월 CPI는 정부 셧다운으로 집계되지 않아 2025년 10월과 2026년 10월의 CPI·근원CPI 전년 대비 값이 비어 있습니다.');
 }
 /* ===== 실업률 + 미국 물가·금리 자동 갱신 (2026-11-28) =====
    kg-fred 워커(worker-fred.js)의 ?fred= 로 FRED 자료를 받는다. 받으면
@@ -12544,7 +12542,7 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
     if(P.length>2){ const mn=Math.min(...P.map(p=>p[1])), mx=Math.max(...P.map(p=>p[1])), Xt=t=>L+(W-L-R)*(t-t0)/(t1-t0||1), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
       ovP=P; const e=P[P.length-1], xe=Math.min(Xt(e[0]), W-R);
       s+=`<polyline fill="none" stroke="${ov.col}" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
-       +`<text x="${(xe-6).toFixed(1)}" y="${(Yo(e[1])-8).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="${ov.col}" paint-order="stroke" stroke="#13161f" stroke-width="3">${ov.nm} ${Math.round(e[1]).toLocaleString('en-US')}</text>`; } }
+       ; } }   /* 선 끝 '나스닥 23,309' 글자는 뺌 (2026-12-15) */
   /* 현재값 — 자기 눈금 쪽(첫 지표 왼쪽, 둘째 지표 오른쪽)에 선 색 바탕 글자로, 끝점에서 그 눈금까지 가는 점선 */
   ends.forEach(o=>{ const j=keys.indexOf(o.k), c=I2_DEF[o.k].col, tx=i2Fmt(o.k,o.v), w=tx.length*7.4+8, yy=o.y;
     s+=`<line x1="${j?o.x:L}" x2="${j?W-R:o.x}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${c}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>`;
@@ -22380,8 +22378,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.15.-v3';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 자료: 하이일드 12/11·금리 12/11·신용등급 12/11·실업수당 12/5·CPI 11월 FRED 재계산 · 한국 고용동향 발표일 12/16';
+const KG_APP_VER = '12.15.-v6';
+const KG_APP_BUILD = KG_APP_VER + ' MOVE 설명 문구 · 위험지표 그래프 아래 눈금 설명 삭제';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
