@@ -3550,8 +3550,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
       <optgroup label="관심">
         <option value="invpf">관심보유</option>
         <option value="wait">대기</option>
-        <option value="long1">장기보유1</option>
-        <option value="long2">장기보유2</option>
+        <option value="long">장기보유</option>
+        <option value="csl">CANSLIM 70+</option>
         <option value="div">🎯 다이버전스</option>
         <option value="top20">주간Top20</option>
       </optgroup>
@@ -3621,6 +3621,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
         <option value="investkq">코스닥100</option>
         <option value="invpf">관심보유</option>
         <option value="long">장기보유</option>
+        <option value="csl">CANSLIM 70+</option>
         <option value="ftrend">외국인 추세</option>
       </select>
       <span class="stk-now"></span>
@@ -6393,9 +6394,9 @@ async function refreshWatchAll(btn){
   // 선정주: 다른 표의 관심·보유 목록을 다시 읽고 현재가만 새로 받는다
   if(watchPort==='invpf' && selIsFixed()){
     // 주간Top20·다이버전스: 목록 정리 없이 시세만 새로 받는다
-    await selTop20Load(true);
+    if(selSub==='csl') await selCslLoad(true); else await selTop20Load(true);
     if(btn){ btn.textContent=old||'↻ 새로'; btn.disabled=false; }
-    toast((selSub==='div'?'다이버전스 ':'주간Top20 ')+selFixedCodes().length+'종목 시세를 새로 받았습니다');
+    toast((selSub==='div'?'다이버전스 ':selSub==='csl'?'CANSLIM ':'주간Top20 ')+selFixedCodes().length+'종목 시세를 새로 받았습니다');
     return;
   }
   if(watchPort==='invpf'){
@@ -6628,7 +6629,7 @@ function watchCommit(idx, code, name){
 // 코드로 삭제 (정렬된 표에서 인덱스가 어긋나는 문제 방지)
 function watchDeleteByCode(code, idxFallback){
   const c=String(code||'').trim();
-  if(watchPort==='invpf' && selIsFixed()){ toast((selSub==='div'?'다이버전스':'주간Top20')+' 는 찾은 목록이라 뺄 수 없습니다'); return; }
+  if(watchPort==='invpf' && selIsFixed()){ toast((selSub==='div'?'다이버전스':selSub==='csl'?'CANSLIM':'주간Top20')+' 는 찾은 목록이라 뺄 수 없습니다'); return; }
   // 대기 탭: 대기 목록에서만 뺀다
   if(watchPort==='invpf' && selSub==='wait'){
     if(!c) return;
@@ -6813,7 +6814,9 @@ function renderWatchTable(){
   }).map(x=>x[0]);
   const displayRows = [...sorted, ...empties];
   const isLongSub = (watchPort==='invpf' && isLongTab());
-  const isLongUs  = (isLongSub && selSub==='long2');
+  const isLongUs  = (isLongSub && selLongMkt==='us');       // 장기보유 — 해외만 체크
+  const isLongMix = (isLongSub && selLongMkt==='all');      // 장기보유 — 국내·해외 함께 (국내 표 형식)
+  const isCsl     = (watchPort==='invpf' && selSub==='csl'); // CANSLIM 70점 이상 (2026-12-16)
   const isSel     = (watchPort==='invpf');
   const isWait    = (isSel && selSub==='wait');    // 대기 탭
   const isTop20   = (isSel && selSub==='top20');   // 주간Top20 탭 (고정 목록)
@@ -6833,7 +6836,7 @@ function renderWatchTable(){
     ? (isDiv
       /* 다이버전스: 차수 · 종목 · 다이버전스 · 투자 · 현재가 · ROE · 외국인 · 5일매수액 */
       ? [56,78,100,96,104,92,92,90,90]
-      : [56,100,78,92,92,76,90,90,90,100,84,200])
+      : (isCsl ? [56,100,58,78,92,92,76,90,90,90,100,84,200] : [56,100,78,92,92,76,90,90,90,100,84,200]))
     : [40,96,92,92,76,90,90,90,100,100,84,200];
   const hp=Object.values(watchRoe).reduce((mx,z)=>(z&&z.period&&(!mx||String(z.period)>String(mx)))?z.period:mx,null);
   const isInv = (watchPort==='invpf');
@@ -6845,7 +6848,7 @@ function renderWatchTable(){
     : isDiv
     ? ["차수","투자","종목(코드입력)","다이버전스<br>(확정 뒤%)","추가신호<br>(20·120일선·RSI)","현재가<br>(전일대비%)","ROE"+(hp?'<br>'+qLabel(hp):'')+"<br>(증감)",hdrFrgn(),"5일 매수액<br>(2일)"]
     : isSel
-    ? [isTop20?"등장":"차수","종목(코드입력)","투자","현재가<br>(전일대비%)","ROE"+(hp?'<br>'+qLabel(hp):'')+"<br>(증감)",hdrFrgn(),"5일 매수액<br>(2일)",hdrShort(),"52주최고가<br>(상승여력%)","목표가<br>(상승여력%)","다이버전스","보고서<br>(발표일,분야)"]
+    ? [isTop20?"등장":"차수","종목(코드입력)",...(isCsl?["CANSLIM<br><span class=\"hdr-sub\">총점</span>"]:[]),"투자","현재가<br>(전일대비%)","ROE"+(hp?'<br>'+qLabel(hp):'')+"<br>(증감)",hdrFrgn(),"5일 매수액<br>(2일)",hdrShort(),"52주최고가<br>(상승여력%)","목표가<br>(상승여력%)","다이버전스","보고서<br>(발표일,분야)"]
     : ["종목(코드입력)","분류","현재가<br>(전일대비%)","ROE"+(hp?'<br>'+qLabel(hp):'')+"<br>(증감)",hdrFrgn(),"5일 매수액<br>(2일)",hdrShort(),"52주최고가<br>(상승여력%)","목표가<br>(상승여력%)","다이버전스","보고서<br>(발표일,분야)"];
   const mins=[[0,'전체'],[5,'5%'],[10,'10%'],['up','상승']];
   const scoreInputHtml = '';
@@ -6864,8 +6867,8 @@ function renderWatchTable(){
     ? '<span class="selnav">'
       + `<button type="button" data-selsub="own"${selSub==='own'?' class="on"':''}>관심보유</button>`
       + `<button type="button" data-selsub="wait"${selSub==='wait'?' class="on"':''}>대기 <b>${selReadRows(WAIT_KEY).filter(r=>String((Array.isArray(r)?r[0]:(r&&r.code))||'').trim()).length}</b></button>`
-      + `<button type="button" data-selsub="long1"${selSub==='long1'?' class="on"':''}>장기보유1 <b>${lc.kr}</b></button>`
-      + `<button type="button" data-selsub="long2"${selSub==='long2'?' class="on"':''}>장기보유2 <b>${lc.us}</b></button>`
+      + `<button type="button" data-selsub="long"${isLongTab()?' class="on"':''}>장기보유 <b>${lc.kr+lc.us}</b></button>`
+      + `<button type="button" data-selsub="csl"${selSub==='csl'?' class="on"':''} title="국내 종목 중 CANSLIM 총점 70점 이상">CANSLIM <b>${selCslRows().length}</b></button>`
       + `<button type="button" data-selsub="div"${selSub==='div'?' class="on"':''} title="챠트 › 🎯 다이버전스 에서 찾은 국내 종목 (최근 10거래일)">다이버전스 <b>${new Set(selDivList().map(x=>x.code)).size}</b></button>`
       + `<button type="button" data-selsub="top20"${selSub==='top20'?' class="on"':''} title="한국 주간수익률 Top20 중 다빈도 등장 종목 (${SEL_TOP20_ASOF})">주간Top20 <b>${SEL_TOP20.length}</b></button>`
 
@@ -6988,6 +6991,20 @@ function renderWatchTable(){
          + `<td>${consH || dash}</td></tr>`;
         return;
       }
+      if(isLongMix){
+        // 장기보유 국내·해외 함께 — 국내 표 9열: 종목 · 장기점수 · 분류 · 현재가 · ROE · 외국인(—) · 52주 · 목표가(적정 표 목표주가 우선) · 다이버전스(—)
+        const vr=valRowOf(rawCode), goal=vr?vr[6]:'';
+        const dash='<span class="rsub">—</span>';
+        h+=`<tr><td class="mp-l kr-stk kr-stk-wrap">${stkCell}</td>`
+         + `<td class="mp-c">${longScoreCell(rawCode)}</td>`
+         + `<td class="cls-cell">${lclsCellHtml(rawCode)}</td>`
+         + `<td class="wusl" data-code="${escHtml(ticker)}" data-name="${escHtml(nm)}"${usLiveStyle}>${liveCell}</td>`
+         + `<td>${roeStr}</td><td>${dash}</td>`
+         + `<td class="mp-r">${highStr}</td>`
+         + `<td class="mp-r">${goal!==''&&goal!=null ? usCell(goal, uLive) : tgtCell}</td>`
+         + `<td>${dash}</td></tr>`;
+        return;
+      }
       // 직접 담은 해외 종목도 종목명 칸을 옅은 노랑으로
       const addedBgUS = (isSel && !isLongSub && _SEL_ADDED.has(String(rawCode).toUpperCase()))
         ? ' style="background:#fff8d6"' : '';
@@ -7043,7 +7060,7 @@ function renderWatchTable(){
     let stkCell;
     if(code){
       const stkInner=`<span class="kn">${escHtml(nm||code)}</span><span class="kc">${code}</span>`;
-      stkCell=`<div style="display:flex;justify-content:space-between;align-items:start;min-width:0"><a href="#" class="wlink" data-code="${code}" style="flex:1;min-width:0;overflow:hidden">${stkInner}</a>${(isTop20||isDiv)?'':`<span class="wdel" data-idx="${ri}" data-wcode="${escHtml(rawCode)}" title="삭제" style="cursor:pointer;color:#ef5350;font-size:10px;flex-shrink:0;margin-left:2px">✕</span>`}</div>`;
+      stkCell=`<div style="display:flex;justify-content:space-between;align-items:start;min-width:0"><a href="#" class="wlink" data-code="${code}" style="flex:1;min-width:0;overflow:hidden">${stkInner}</a>${(isTop20||isDiv||isCsl)?'':`<span class="wdel" data-idx="${ri}" data-wcode="${escHtml(rawCode)}" title="삭제" style="cursor:pointer;color:#ef5350;font-size:10px;flex-shrink:0;margin-left:2px">✕</span>`}</div>`;
     } else {
       stkCell=`<div class="wsearch" style="position:relative"><input type="text" class="winput" data-idx="${ri}" placeholder="종목명 또는 코드" autocomplete="off" style="width:150px;background:#0d1117;border:1px solid #30363d;color:#e6edf3;padding:4px 6px;border-radius:5px;font-size:12px"><div class="wac" data-idx="${ri}" style="display:none;position:absolute;top:100%;left:0;z-index:50;background:#161b22;border:1px solid #30363d;border-radius:6px;min-width:180px;max-height:220px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.5)"></div></div>`;
     }
@@ -7067,6 +7084,7 @@ function renderWatchTable(){
       ? ' style="background:#fff8d6"' : '';
     if(isDiv) h+=`<td class="cls-cell">${invCellHtml(rawCode)}</td>`;   // 다이버전스 표: 투자를 차수 다음에
     h+=`<td class="mp-l kr-stk kr-stk-wrap"${addedBg}>${stkCell}</td>`;
+    if(isCsl) h+=`<td class="mp-c cslc" data-code="${code}" data-name="${escHtml(nm)}" style="cursor:pointer">${cslCellHtml(code)}</td>`;
     if(isDiv) h+=`<td class="mp-c">${divCell(rawCode)}</td><td class="mp-c">${divExtraCell(rawCode)}</td>`;
     if(isLongSub) h+=`<td class="mp-c">${longScoreCell(code)}</td>`;
     // 선정주는 분류 대신 투자 칸만 둔다 (관심·보유는 다른 포트에서 체크한다)
@@ -7118,6 +7136,12 @@ function renderWatchTable(){
       <b style="color:#d29922">형성 중 3/5</b> = 두 번째 꼭지 뒤 3일째 지켜지는 중 — 5일이 차면 완성, 그 전에 꼭지가 깨지면 사라집니다 (괄호는 꼭지 날 종가 대비)<br>
       추가신호(찾은 때 마지막 봉 기준): <b style="color:#e53935">20▲</b>/<b style="color:#1e88e5">20▼</b> 종가가 20일선 위/아래 · <b style="color:#e53935">120▲</b>/<b style="color:#1e88e5">120▼</b> 120일선 위/아래 · RSI <b style="color:#1e88e5">30 이하 과매도</b> · <b style="color:#e53935">70 이상 과매수</b> · 그 사이는 보통<br>
       ↓ 아래에 찾은 전체 목록(원자재 포함)과 신호 효과 표가 있습니다 — 새로 찾으려면 아래 [찾기]</td></tr>`;
+  }
+  else if(isCsl){
+    h+=`<tr class="add-row"><td colspan="13" style="padding:8px 6px;font-size:10.5px;color:#6e7681;text-align:left;white-space:normal;line-height:1.6">
+      <span id="selCslProg">${selCslProgText()}</span><br>
+      범위: 한국(체) · 코스피200 · 코스닥100 · 관심보유 · 대기 · 장기보유 · 주간Top20 의 국내 종목 — 해외 종목은 CANSLIM 점수가 없어 빠집니다<br>
+      점수는 하루 동안 기억합니다 · CANSLIM 칸을 누르면 종목분석 › CANSLIM 으로 갑니다 · 높은 점수 순</td></tr>`;
   }
   else if(isTop20){
     h+=`<tr class="add-row"><td colspan="12" style="padding:8px 6px;font-size:10.5px;color:#6e7681;text-align:left">
@@ -7253,6 +7277,12 @@ function renderWatchTable(){
   t.querySelectorAll('input[data-lfil]').forEach(cb=>{
     cb.onchange=(ev)=>{ ev.stopPropagation(); setLongFilter(cb.dataset.lfil, cb.checked); };
   });
+  /* 장기보유 국내·해외 체크 (2026-12-16) */
+  t.querySelectorAll('input[data-lmkt]').forEach(cb=>{
+    cb.onchange=(ev)=>{ ev.stopPropagation(); setLongMktChk(cb.dataset.lmkt, cb.checked); };
+  });
+  /* CANSLIM 칸 — 누르면 종목분석 › CANSLIM 으로 (한국(체) 표와 같음) */
+  t.querySelectorAll('td.cslc').forEach(td=>{ td.onclick=()=>{ const c=td.dataset.code; if(!c) return; try{ stkSetPort('csl'); stkSet(c, td.dataset.name||c); }catch(e){} goSub('csl'); }; });
   const rb=$('#watchResetBtn'); if(rb) rb.onclick=()=>{
     loadWatchRows();
     const kept=WATCH_ROWS.filter(r=>{
@@ -7974,8 +8004,9 @@ function selDivList(){
     .filter(x=>{ const k=x.code+'|'+x.type+'|'+(x.forming?'f':''); return seen.has(k)?false:(seen.add(k),true); });
 }
 function selDivOf(code){ return selDivList().filter(x=>x.code===String(code||'').trim()); }
-function selIsFixed(){ return selSub==='top20' || selSub==='div'; }   // 읽기 전용 고정 목록 부메뉴
+function selIsFixed(){ return selSub==='top20' || selSub==='div' || selSub==='csl'; }   // 읽기 전용 고정 목록 부메뉴
 function selFixedCodes(){
+  if(selSub==='csl') return selCslRows().map(r=>r[0]);
   return selSub==='div' ? [...new Set(selDivList().map(x=>x.code))] : SEL_TOP20.map(r=>r[0]);
 }
 function kgYmdLocal(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); }
@@ -8113,6 +8144,9 @@ function selAllRows(){
   if(selSub==='top20'){
     return SEL_TOP20.map(r=>({code:r[0], name:r[1], isUS:false, watch:false, invest:false, cnt:r[2], mark:!!r[3]}));
   }
+  if(selSub==='csl'){       // CANSLIM 70점 이상 — 높은 점수 순
+    return selCslRows().map(r=>({code:r[0], name:r[1], isUS:false, watch:false, invest:false}));
+  }
   if(selSub==='div'){       // 다이버전스 — 한 종목에 ▲▼ 가 함께 있어도 한 줄
     const seen=new Set();
     return selDivList().filter(x=>seen.has(x.code)?false:(seen.add(x.code),true))
@@ -8192,15 +8226,28 @@ function longScoreCell(code){
        + `<span style="color:#8b949e;font-size:11.5px">(${fut})</span>`
        + `<div class="rsub" style="color:${col}">${lab}</div>`;
 }
-/* 장기종목 하위 구분: kr=국내 6자리 · us=해외 티커
-   채점 항목이 서로 달라(해외는 ROE·부채비율이 없음) 한 표에 섞지 않는다 */
-let selLongMkt='kr';
+/* 장기보유 시장 구분: kr=국내 6자리 · us=해외 티커 · all=둘 다 (2026-12-16 장기보유1·2 통합)
+   국내만 → 국내 표, 해외만 → 미국(반) 적정주가 표 형식, 둘 다 → 국내 표 형식에 해외 줄을 함께 */
+let selLongMkt='all';
+try{ const v=localStorage.getItem('kg_long_mkt'); if(v==='kr'||v==='us'||v==='all') selLongMkt=v; }catch(e){}
+function selLongMktSet(v){ selLongMkt=v; try{ localStorage.setItem('kg_long_mkt', v); }catch(e){} }
+function setLongMktChk(key, on){
+  let kr = selLongMkt!=='us', us = selLongMkt!=='kr';
+  if(key==='kr') kr=on; else us=on;
+  if(!kr && !us){ kr=true; us=true; }            // 둘 다 끄면 전부
+  selLongMktSet(kr&&us ? 'all' : (kr ? 'kr' : 'us'));
+  _WATCH_ROWS_invpf=null; WATCH_ROWS=null;
+  selSyncRows(); renderWatchTable(); fetchWatchLive();
+}
 /* 장기보유 표 거르개 — 관망 / 투자 */
 let selLongFilter={watch:true, inv:true};
 function longFilterHtml(){
   const ck=(key,lbl,on)=>`<label class="cls-chk lfil"><input type="checkbox" data-lfil="${key}"${on?' checked':''}><span>${lbl}</span></label>`;
   const n=selLongRows().length;
-  return ck('watch','관망',selLongFilter.watch) + ck('inv','투자',selLongFilter.inv)
+  const mk=(key,lbl,on)=>`<label class="cls-chk lfil"><input type="checkbox" data-lmkt="${key}"${on?' checked':''}><span>${lbl}</span></label>`;
+  return mk('kr','국내',selLongMkt!=='us') + mk('us','해외',selLongMkt!=='kr')
+       + '<span style="display:inline-block;width:8px"></span>'
+       + ck('watch','관망',selLongFilter.watch) + ck('inv','투자',selLongFilter.inv)
        + `<span style="font-size:10.5px;color:#8b949e;margin-left:6px">${n}종목</span>`;
 }
 function setLongFilter(key, on){
@@ -8223,7 +8270,9 @@ function selLongAll(){
 }
 function selLongRows(mkt){
   const m = mkt || selLongMkt;
-  return selLongAll().filter(x => m==='us' ? !/^\d[0-9A-Z]{5}$/.test(x[0]) : /^\d[0-9A-Z]{5}$/.test(x[0]));
+  const isKr = x => /^\d[0-9A-Z]{5}$/.test(x[0]);
+  if(m==='all'){ const a=selLongAll(); return a.filter(isKr).concat(a.filter(x=>!isKr(x))); }   // 국내 먼저, 해외 뒤
+  return selLongAll().filter(x => m==='us' ? !isKr(x) : isKr(x));
 }
 function selLongCount(){
   const all=selLongAll();
@@ -8400,16 +8449,73 @@ function bindSelAddInput(t){
 }
 
 function selLongEmptyMsg(){
-  return selSub==='long2'
-    ? '장기보유2(해외)에 담긴 종목이 없습니다. 장기투자 화면에서 해외 종목을 채점해 담으면 여기에 나옵니다.'
-    : '장기보유1(국내)에 담긴 종목이 없습니다. 장기투자 화면에서 ＋후보 담기로 담으세요.';
+  return selLongMkt==='us'
+    ? '장기보유(해외)에 담긴 종목이 없습니다. 장기투자 화면에서 해외 종목을 채점해 담으면 여기에 나옵니다.'
+    : '장기보유에 담긴 종목이 없습니다. 장기투자 화면에서 ＋후보 담기로 담으세요.';
 }
 function setSelSub(v){
-  selSub = (v==='long1'||v==='long2'||v==='wait'||v==='top20'||v==='div') ? v : 'own';
-  selLongMkt = (selSub==='long2') ? 'us' : 'kr';
+  /* 옛 장기보유1·2 → 장기보유(통합)의 국내·해외 체크로 (2026-12-16) */
+  if(v==='long1'||v==='long2'){ const want=v==='long1'?'kr':'us'; if(selLongMkt!=='all' && selLongMkt!==want) selLongMktSet(want); v='long'; }
+  selSub = (v==='long'||v==='csl'||v==='wait'||v==='top20'||v==='div') ? v : 'own';
   _WATCH_ROWS_invpf=null; WATCH_ROWS=null;
   selSyncRows(); renderWatchTable();
-  if(selIsFixed()) selTop20Load(); else fetchWatchLive();
+  if(selSub==='csl') selCslLoad();
+  else if(selIsFixed()) selTop20Load(); else fetchWatchLive();
+}
+/* ===== 관심 › CANSLIM (2026-12-16) =====
+   한국(체)·코스피200·코스닥100·관심보유·대기·장기보유·주간Top20 의 국내 종목을 채점해(kg-nonarb ?cslscore=)
+   총점 70점 이상만 모아 관심 표 형식으로 보여 준다. 점수는 한국(체) 표와 같은 기억(CSL_SC, 하루)을 같이 쓴다. */
+const CSL_MIN=70;
+let _cslUni=null, _cslUniAt=0, _cslTabBusy=false;
+function selCslUniverse(){
+  if(_cslUni && Date.now()-_cslUniAt<60000) return _cslUni;
+  const out=[], seen=new Set();
+  const add=(c,n)=>{ c=String(c||'').trim(); if(!/^\d[0-9A-Z]{5}$/.test(c) || seen.has(c)) return; seen.add(c);
+    out.push({code:c, name:String(n||'').trim() || (typeof kgNameOf==='function' && kgNameOf(c)) || c}); };
+  try{ (window.divScanExtraCodes?window.divScanExtraCodes():[]).forEach(x=>add(x.code, x.name)); }catch(e){}
+  ['invest','investkq'].forEach(p=>{ try{ (chartPortRows(p)||[]).forEach(r=>add(r[0], r[1])); }catch(e){} });
+  ['kospi','kosdaq'].forEach(q=>{ try{ (window.divScanFallback?window.divScanFallback(q):[]).forEach(x=>add(x.code, x.name)); }catch(e){} });
+  _cslUni=out; _cslUniAt=Date.now();
+  return out;
+}
+/* CSL_SC 는 아래쪽 스크립트에서 let 으로 만들어진다 — 그 전에 부르면 오류가 나므로 감싸서 읽는다 */
+function cslScMap(){ try{ return CSL_SC; }catch(e){ return null; } }
+function selCslRows(){
+  const M=cslScMap(); if(!M) return [];
+  return selCslUniverse()
+    .filter(x=>{ const o=M[x.code]; return o && o.total!=null && o.total>=CSL_MIN; })
+    .sort((a,b)=>M[b.code].total-M[a.code].total)
+    .map(x=>[x.code, x.name]);
+}
+function selCslProgText(){
+  const M=cslScMap()||{}, u=selCslUniverse(), done=u.filter(x=>x.code in M).length;
+  const n=selCslRows().length;
+  return (done<u.length ? `<b style="color:#d29922">채점 중 ${done} / ${u.length}</b> · ` : `채점 ${done}종목 완료 · `)
+       + `${CSL_MIN}점 이상 <b style="color:#e6edf3">${n}</b>종목`;
+}
+async function selCslLoad(fresh){
+  if(_cslTabBusy) return; _cslTabBusy=true;
+  const onTab=()=>valMarket==='invpf' && selSub==='csl';
+  const key=()=>selCslRows().map(r=>r[0]).join(',');
+  let shown=key(), liveBusy=false;
+  const live=()=>{ if(liveBusy||!onTab()) return; liveBusy=true; fetchWatchLive().finally(()=>{ liveBusy=false; }); };
+  const tick=()=>{
+    if(!onTab()) return;
+    const k=key();
+    if(k!==shown){ shown=k; _WATCH_ROWS_invpf=null; WATCH_ROWS=null; selSyncRows(); renderWatchTable(); live(); }
+    else { const el=document.getElementById('selCslProg'); if(el) el.innerHTML=selCslProgText(); }
+  };
+  live();
+  const tm=setInterval(tick, 2500);
+  try{
+    _cslUni=null;
+    const uni=selCslUniverse().map(x=>x.code);
+    for(let i=0;i<300 && cslScBusy;i++) await new Promise(r=>setTimeout(r,1000));   // 한국(체) 표가 채점 중이면 끝나길 기다린다
+    await ensureCslScores(uni);
+  }catch(e){ console.warn('[CANSLIM] 채점 오류:', e); }
+  finally{ clearInterval(tm); _cslTabBusy=false; }
+  tick();
+  if(onTab()){ await selTop20Load(!!fresh); const el=document.getElementById('selCslProg'); if(el) el.innerHTML=selCslProgText(); }
 }
 /* 주간Top20 — 시세·목표가·ROE 를 받은 뒤 외국인·공매도·보고서 칸도 채운다.
    받은 종목명이 목록과 다르면(코드 오기) 알려 준다. */
@@ -16869,7 +16975,7 @@ function openCslView(port, code, name){
   $$('.tab').forEach(x=>x.classList.remove('on'));
   $$('section').forEach(x=>x.classList.remove('on'));
   const btn=$('#stkTabBtn'); if(btn) btn.classList.add('on');
-  cslPort=['kr','invest','investkq','invpf','long','ftrend'].includes(port||'')?port:'kr';
+  cslPort=['kr','invest','investkq','invpf','long','csl','ftrend'].includes(port||'')?port:'kr';
   const ps=$('#cslPortSel'); if(ps) ps.value=cslPort;
   cslBuildList();
   const want=/^\d[0-9A-Z]{5}$/.test(String(code||''))?String(code):'';
@@ -22385,8 +22491,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.16.-v1';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 모든 그래프에 주가 충격 회색 띠';
+const KG_APP_VER = '12.16.-v2';
+const KG_APP_BUILD = KG_APP_VER + ' 관심 장기보유 통합(국내·해외 체크) · CANSLIM 70+ 부메뉴';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
@@ -23810,7 +23916,7 @@ function srchInit(){
    이름을 누르면 그 포트폴리오 화면으로 간다. 없으면 '없음'. */
 const SRCH_PFS=[ ['kr','한국(체)'], ['invest','코스피200'], ['investkq','코스닥100'], ['usc','미국(체)'], ['us','미국(반)'],
                  ['etf','한·미 ETF'], ['dividend','배당'],
-                 ['invpf','관심보유'], ['wait','대기'], ['long1','장기보유1'], ['long2','장기보유2'], ['top20','주간Top20'] ];
+                 ['invpf','관심보유'], ['wait','대기'], ['long','장기보유'], ['top20','주간Top20'] ];
 const srchNormCode = c => String(c==null?'':c).trim().toUpperCase().replace(/^US:/,'').replace(/^STK:/,'');
 function srchFindPorts(code){
   const want=srchNormCode(code); const out=[];
@@ -23879,12 +23985,13 @@ function srchHlStart(code,name){
   }
 }
 function srchOpenPf(key){
-  const subs={invpf:'own', wait:'wait', long1:'long1', long2:'long2', top20:'top20'};
+  const subs={invpf:'own', wait:'wait', long:'long', long1:'long', long2:'long', top20:'top20'};
   const hlCode=SRCH.code, hlName=SRCH.name;
   // 표의 보기 필터(국내/국외·관망/투자)에 가려져 종목이 안 보이는 일이 없도록 이 종목이 보이게 푼다 (2026-12-10)
   try{
     if(typeof selFilter!=='undefined'){ if(SRCH.us){ if(!selFilter.us) selFilter.us=true; } else if(!selFilter.kr) selFilter.kr=true; }
     if(typeof selLongFilter!=='undefined'){ selLongFilter.watch=true; selLongFilter.inv=true; }
+    if(key==='long' && typeof selLongMkt!=='undefined' && selLongMkt!=='all' && selLongMkt!==(SRCH.us?'us':'kr')) selLongMktSet('all');
   }catch(e){}
   setTimeout(()=>srchHlStart(hlCode,hlName), 50);
   if(subs[key]){
@@ -24282,7 +24389,7 @@ function anlCurrentPort(){
     const fromDiv = !!(cfs && cfs.style.display!=='none' && cps && cps.value==='div');
     /* 챠트에서 관심 부메뉴 목록을 보고 있었으면 '관심' 을 눌렀을 때 같은 부메뉴를 연다 */
     const fromSelSub = (cfs && cfs.style.display!=='none' && cps)
-      ? ({invpf:'own', wait:'wait', long1:'long1', long2:'long2', top20:'top20'})[cps.value] : null;
+      ? ({invpf:'own', wait:'wait', long:'long', long1:'long', long2:'long', csl:'csl', top20:'top20'})[cps.value] : null;
     closeChartView(true); closeLongView(true); closeRptView(true); hubHide();
     if(typeof appChromeRestore==='function') appChromeRestore();
     document.body.classList.remove('anl-mode');
@@ -25866,7 +25973,7 @@ function openChart(code, name, rowsOverride) {
   /* 관심 탭은 부메뉴(관심보유·대기·장기보유1·2·다이버전스·주간Top20)를 그대로 넘겨
      챠트 왼쪽 목록이 보고 있던 표와 같아지게 한다 */
   if(valMarket==='invpf' && typeof selSub!=='undefined'){
-    port = ({own:'invpf', wait:'wait', long1:'long1', long2:'long2', div:'div', top20:'top20'})[selSub] || 'invpf';
+    port = ({own:'invpf', wait:'wait', long:'long', csl:'csl', div:'div', top20:'top20'})[selSub] || 'invpf';
   }
   if(typeof stkSetPort==='function') stkSetPort(port);
   if(typeof stkSet==='function' && code) stkSet(code, name);
@@ -26072,7 +26179,7 @@ function openChartView(initPort, initCode, initName, rowsOverride){
   // 포트: 지정값 또는 기본(지수)
   chartPort = initPort || STK.port || 'kr';
   if(chartPort==='guide') chartPort='idx';        // 해석 화면을 남긴 채 종목을 열지 않도록
-  if(chartPort==='long') chartPort='long1';       // 옛 '장기보유' → 장기보유1(국내)
+  if(chartPort==='long1'||chartPort==='long2') chartPort='long';   // 옛 장기보유1·2 → 장기보유(통합, 2026-12-16)
   if(typeof showChartGuide==='function') showChartGuide(false);
   // 표에서 넘어온 목록이 있으면 그 종목만, 없으면(홈→차트 등) 포트 전체
   chartRowsOverride = (rowsOverride && rowsOverride.length) ? { port: chartPort, rows: rowsOverride } : null;
@@ -26356,6 +26463,9 @@ function chartPortRows(port){
     const us=(port==='long2');
     if(typeof selLongRows==='function') return selLongRows(us?'us':'kr').map(r=>[r[0], r[1]]);
     return (chartPortRows('long')||[]).filter(r => us ? !/^\d[0-9A-Z]{5}$/.test(r[0]) : /^\d[0-9A-Z]{5}$/.test(r[0]));
+  }
+  if(port==='csl'){    // 관심 › CANSLIM — 70점 이상 국내 종목 (2026-12-16)
+    return (typeof selCslRows==='function') ? selCslRows().map(r=>[r[0], r[1]]) : [];
   }
   if(port==='top20'){  // 관심 › 주간Top20 (고정 목록)
     return (typeof SEL_TOP20!=='undefined') ? SEL_TOP20.map(r=>[r[0], r[1]]) : [];
@@ -26711,8 +26821,8 @@ function buildChartStockList(filter){
   if(!h){
     const msg=(chartPort==='invest'||chartPort==='investkq') ? '먼저 해당 탭을 한 번 열어 데이터를 불러오세요'
             : (chartPort==='wait' ? '대기 목록에 담긴 종목이 없습니다'
-            : (chartPort==='long1' ? '장기보유1(국내)에 담긴 종목이 없습니다'
-            : (chartPort==='long2' ? '장기보유2(해외)에 담긴 종목이 없습니다'
+            : (chartPort==='long' ? '장기보유에 담긴 종목이 없습니다'
+            : (chartPort==='csl' ? 'CANSLIM 70점 이상 종목이 아직 없습니다 — 관심 › CANSLIM 을 열면 채점합니다'
             : (chartPort==='top20' ? '주간Top20 목록이 비어 있습니다'
             : (chartPort==='invpf' ? '관심보유에 담긴 종목이 없습니다'
             : (chartPort==='ftrend' && !f ? '외국인 추세 자료를 불러오는 중…'
