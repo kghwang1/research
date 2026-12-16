@@ -10867,8 +10867,8 @@ function cpiMon(ym){ return +ym.slice(5,7)+'월'; }
 function cpiSer(){
   const o={
     A:[{k:'cp', nm:'근원PCE', col:'#4fc3a1', bar:2, mon:1, dec:1, u:'%', pts:CPI_M.map(r=>[cpiMid(r[0]), r[6], r[0].replace('-','.')])},
-       {k:'cc', nm:'근원CPI', col:'#ef8a50', dash:1, mon:1, dec:1, u:'%', pts:CPI_M.map(r=>[cpiMid(r[0]), r[5], r[0].replace('-','.')])},{k:'r2', nm:'2년물', col:'#3fb950', dec:2, u:'%', pts:CPI_RT.map(r=>[Date.parse(r[0]), r[1], r[0].replace(/-/g,'.')])},
-       {k:'r10', nm:'10년물', col:'#ef8a50', dec:2, u:'%', pts:CPI_RT.map(r=>[Date.parse(r[0]), r[2], r[0].replace(/-/g,'.')])}],
+       {k:'cc', nm:'근원CPI', col:'#ef8a50', dash:1, mon:1, dec:1, u:'%', pts:CPI_M.map(r=>[cpiMid(r[0]), r[5], r[0].replace('-','.')])},{k:'r2', nm:'2년물', col:'#3fb950', dec:2, u:'%', liveT:RT_LIVE&&RT_LIVE.t, pts:CPI_RT.map(r=>[Date.parse(r[0]), r[1], rtLbl(r)])},
+       {k:'r10', nm:'10년물', col:'#ef8a50', dec:2, u:'%', liveT:RT_LIVE&&RT_LIVE.t, pts:CPI_RT.map(r=>[Date.parse(r[0]), r[2], rtLbl(r)])}],
     B:[],
     U:CPI_UN ? [{k:'uu', nm:'미국', col:'#ef8a50', mon:1, dec:1, u:'%', pts:CPI_UN.us},
                 {k:'uk', nm:'한국', col:'#b48cff', mon:1, dec:1, u:'%', pts:CPI_UN.kr}].map(cpiClip).filter(se=>se.pts.length) : [],
@@ -10947,8 +10947,10 @@ function cpiSvg(id, S, o){
           +`<rect x="${(x-bw/2+0.4).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-0.8).toFixed(1)}" height="${Math.max(1,yc-y).toFixed(1)}" fill="${se.split.col}" fill-opacity=".9"/>`; return; }
       s+=`<rect x="${(x-bw/2+0.4).toFixed(1)}" y="${Math.min(y,yb).toFixed(1)}" width="${(bw-0.8).toFixed(1)}" height="${Math.max(1,Math.abs(yb-y)).toFixed(1)}" fill="${fc}" fill-opacity="${se.barOp!=null?se.barOp:(se.barCol?.75:(up?.68:.4))}"/>`; }); });
   S.forEach(se=>{ let seg=[], segs=[]; if(se.bar!=null){ const e=[...se.pts].reverse().find(p=>p[1]!=null); if(e) ends.push({se, x:cpiX(e[0]), y:Y(e[1]), v:se.raw?e[3]:e[1]}); return; }
-    se.pts.forEach(p=>{ if(p[1]==null){ if(seg.length) segs.push(seg); seg=[]; } else seg.push(cpiX(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)); });
+    const lvI=se.liveT?se.pts.findIndex(p=>p[0]>=se.liveT):-1, P0=lvI>0?se.pts.slice(0,lvI):se.pts;   /* liveT: 그 날부터는 점선 = 실시간 (2026-12-16) */
+    P0.forEach(p=>{ if(p[1]==null){ if(seg.length) segs.push(seg); seg=[]; } else seg.push(cpiX(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)); });
     if(seg.length) segs.push(seg);
+    if(lvI>0){ const g=se.pts.slice(lvI-1).filter(p=>p[1]!=null).map(p=>cpiX(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)); if(g.length>1) s+=`<polyline fill="none" stroke="${se.col}" stroke-width="2.1" stroke-dasharray="4 3" stroke-linejoin="round" points="${g.join(' ')}"/>`; }
     segs.forEach(g=>{ const pl=`<polyline fill="none" stroke="${se.col}" stroke-width="${se.dash?2.3:2.1}"${se.dash?' stroke-dasharray="5 4"':''} stroke-linejoin="round" points="${g.join(' ')}"/>`; s+=pl; if(se.top) topS+=pl; });   /* se.top: 범례 위에 다시 그림 (2026-12-12) */
     const e=[...se.pts].reverse().find(p=>p[1]!=null);
     if(e){ s+=`<circle cx="${cpiX(e[0]).toFixed(1)}" cy="${Y(e[1]).toFixed(1)}" r="3.3" fill="${se.col}"/>`; ends.push({se, x:cpiX(e[0]), y:Y(e[1]), v:se.raw?e[3]:e[1]}); }
@@ -11255,7 +11257,7 @@ function ecoSer(){
   for(let i=1;i<R.length;i++){ const t=cpiMid(R[i][0]), lb=R[i][0].replace('-','.');
     mom.push([t, +((R[i][1]/R[i-1][1]-1)*100).toFixed(2), lb]);
     const y=R.find(r=>r[0]===cpiYm(R[i][0],-12)); yoy.push([t, y?+((R[i][1]/y[1]-1)*100).toFixed(2):null, lb]); }
-  const spr=CPI_RT.map(r=>[Date.parse(r[0]), +(r[2]-r[1]).toFixed(2), r[0].replace(/-/g,'.')]);
+  const spr=CPI_RT.map(r=>[Date.parse(r[0]), +(r[2]-r[1]).toFixed(2), rtLbl(r)]);
   const fxp=k=>ECO_FX.pts[k].filter(p=>p[0]>=CPI_T0);
   const O={
     R:[{k:'rm', nm:'전월 대비', col:'#b48cff', mon:1, dec:1, u:'%', pts:mom},
@@ -11274,8 +11276,8 @@ function ecoSer(){
     F:[{k:'fu', nm:'미국 연준', col:'#ef8a50', dec:2, u:'%', pts:ecoStep(ECO_FED0, ECO_FED)},
        {k:'fk', nm:'한국은행', col:'#b48cff', dec:2, u:'%', pts:ecoStep(ECO_BOK0, ECO_BOK)}],
     Y:[{k:'ys', nm:'금리차 10년−2년', col:(spr.length&&spr[spr.length-1][1]<0)?'#ef5350':'#3fb950', barCol:['#3fb950','#ef5350'], bar:0, wk:1, dec:2, u:'%p', pts:spr},
-       {k:'y2', nm:'2년물', col:'#3fb950', dec:2, u:'%', pts:CPI_RT.map(r=>[Date.parse(r[0]), r[1], r[0].replace(/-/g,'.')])},
-       {k:'y10', nm:'10년물', col:'#ef8a50', dec:2, u:'%', pts:CPI_RT.map(r=>[Date.parse(r[0]), r[2], r[0].replace(/-/g,'.')])}],
+       {k:'y2', nm:'2년물', col:'#3fb950', dec:2, u:'%', liveT:RT_LIVE&&RT_LIVE.t, pts:CPI_RT.map(r=>[Date.parse(r[0]), r[1], rtLbl(r)])},
+       {k:'y10', nm:'10년물', col:'#ef8a50', dec:2, u:'%', liveT:RT_LIVE&&RT_LIVE.t, pts:CPI_RT.map(r=>[Date.parse(r[0]), r[2], rtLbl(r)])}],
     X:ECO_FX.pts ? [['krw','달러-원','#b48cff',0,'원'],['jpy','달러-엔','#5aa9ff',2,'엔']].filter(a=>ECO_FX.pts[a[0]]).map(([k,nm,col,dec,u])=>{   /* 달러-엔은 점선 (2026-12-05) */
         /* 눈금 없이 각자 높낮이만 — 자기 최저 10 ~ 최고 90 으로 펴서 그린다. 십자선·끝값은 원래 환율(p[3]) */
         const P=fxp(k), v=P.map(p=>p[1]), mn=Math.min(...v), mx=Math.max(...v);   /* 기간 안에서 최저·최고 (v19) */
@@ -11457,6 +11459,8 @@ function ecoRender(){
     const pol=(L,base,nm,col,rng)=>{ const a=L[L.length-1], prev=L.length>1?L[L.length-2][1]:base, d=a[1]-prev;
       return ecoCard({nm, col, bd:ecoDir(d,0.001).c, val:rng?(a[1]-0.25).toFixed(2)+'~'+a[1].toFixed(2):a[1].toFixed(2), unit:'%', sub:'변경 '+ecoYmd(a[0])}); };
     const yl=(ix,nm,col)=>{ const a=CPI_RT[CPI_RT.length-1], b=CPI_RT[CPI_RT.length-2], d=+(a[ix]-b[ix]).toFixed(2);
+      if(rtIsLive(a)){ const o=RT_LIVE.base, d2=+(a[ix]-o[ix]).toFixed(2);   /* 실시간 — 공식 마지막 마감 대비 (2026-12-16) */
+        return ecoCard({nm, col, bd:ecoDir(d2,0.005).c, val:a[ix].toFixed(2), unit:'%', sub:'실시간 · '+o[0].slice(5).replace('-','/')+' 마감 대비 '+ecoChg(d2,2,'%p')}); }
       return ecoCard({nm, col, bd:ecoDir(d,0.005).c, val:a[ix].toFixed(2), unit:'%', sub:a[0].slice(5).replace('-','/')+' · 전주대비 '+ecoChg(d,2,'%p')}); };
     $('#ecoNowR').innerHTML=pol(ECO_FED,ECO_FED0,'미국 기준금리','#ef8a50',1)+pol(ECO_BOK,ECO_BOK0,'한국 기준금리','#b48cff')+yl(1,'미국 2년물','#3fb950')+yl(2,'미국 10년물','#ef8a50');
   }
@@ -11989,7 +11993,8 @@ function ecoDtItem(nm, last, kind){
 function ecoDtHtml(it){
   if(!it.last) return `<span class="it"><b>${it.nm}</b> <span class="dm">자료 없음</span></span>`;
   let s=`<span class="it"><b>${it.nm}</b> ${it.lastLbl||'최근'} <span class="v">${ecoDtFmt(it.last)}${it.wkLbl?' 주':''}</span>`;
-  if(it.live) s+=it.late?` <span class="late">· 새 값을 못 받음</span>`:(it.next?` → 다음 <span class="v">${ecoDtFmt(it.next)}</span>`:' <span class="dm">· 실시간</span>');
+  if(it.rtNow) s+='';
+  else if(it.live) s+=it.late?` <span class="late">· 새 값을 못 받음</span>`:(it.next?` → 다음 <span class="v">${ecoDtFmt(it.next)}</span>`:' <span class="dm">· 실시간</span>');
   else if(it.next){
     s+=` → ${it.nextLbl||'다음'} <span class="v">${ecoDtFmt(it.next)}${it.wkLbl?' 주':''}</span>`;
     if(it.rel){ s+=it.late ? ` <span class="late">(${ecoDtMd(it.rel)} ${it.relLbl?'갱신일':'발표'} 지남 · 갱신 필요)</span>`
@@ -12007,7 +12012,7 @@ function ecoDtSpec(){
   const pmiLast=k=>{ const D=PMI_DATA, v=D.S[k].v; for(let i=v.length-1;i>=0;i--) if(v[i]!=null){ const m=D.months[i]; return '20'+m.slice(0,2)+'-'+m.slice(3,5); } return null; };
   const i2L=k=>{ try{ const S=i2Series(true); const P=S[k]; return P&&P.length?P[P.length-1][0]:null; }catch(e){ return null; } };
   const unUs=()=>ecoDtLastP(CPI_UN&&CPI_UN.us), unKr=()=>ecoDtLastP(CPI_UN&&CPI_UN.kr);
-  const crL=()=>ECO_CR[ECO_CR.length-1][0], rtL=()=>CPI_RT[CPI_RT.length-1][0];
+  const crL=()=>ECO_CR[ECO_CR.length-1][0], rtL=()=>{ const r=CPI_RT[CPI_RT.length-1]; return rtIsLive(r)?(RT_LIVE.orig||RT_LIVE.base)[0]:r[0]; };   /* 공식 마감 기준 (실시간 점은 따로) */
   const baaL=()=>{ const A=Object.fromEntries(ECO_AAA.map(r=>[r[0],1])); for(let i=ECO_BAA.length-1;i>=0;i--) if(A[ECO_BAA[i][0]]) return ECO_BAA[i][0]; return null; };
   const fx=k=>ECO_FX.pts&&ECO_FX.pts[k]?ecoDtLastT(ECO_FX.pts[k]):null;
   const stk=k=>CPI_ST.idx&&CPI_ST.idx[k]?ecoDtLastT(CPI_ST.idx[k]):null;
@@ -12020,7 +12025,7 @@ function ecoDtSpec(){
   const un=()=>[I('미국 실업률',unUs(),'emp'),I('한국 실업률',unKr(),'krun')];
   const pay=()=>[I('비농업 고용',ECO_PAY[ECO_PAY.length-1][0],'emp'),I('실업수당 청구',ECO_IC[ECO_IC.length-1][0],'ic')];
   const fed=()=>[I('미국 연준',ECO_FED[ECO_FED.length-1][0],'fomc'),I('한국은행',ECO_BOK[ECO_BOK.length-1][0],'bok')];
-  const rt=()=>[I('국채 2년·10년',rtL(),'wk')];
+  const rt=()=>[I('국채 2년·10년',rtL(),'wk')].concat(RT_LIVE&&rtIsLive(CPI_RT[CPI_RT.length-1])?[{nm:'실시간 시세', lastLbl:'(홈과 같음)', last:RT_LIVE.row[0], live:1, rtNow:1, next:null}]:[]);
   const fxx=()=>[I('달러-원',fx('krw'),'live'),I('달러-엔',fx('jpy'),'live')];
   const stks=()=>[['ks','코스피'],['sp','S&P500'],['nq','나스닥']].map(([k,nm])=>I(nm, stk(k), 'live'));
   return {
@@ -12067,7 +12072,37 @@ window.addEventListener('load', ()=>{
     g.__dt=1; window[n]=g; });
   ecoDtSoon();
 });
+/* ===== 미국 국채 금리 실시간 점 (2026-12-16) =====
+   CPI_RT(FRED 공식 마감, 주간 작업이 넣음) 끝에 홈 미리보기와 같은 실시간 시세를 한 점 붙인다 —
+   10년물 = 야후 ^TNX, 2년물 = 네이버 미국 2년물(UST2Y), 시황 중계서버 경유. 같은 주면 그 주 줄을 바꾸고, 다음 주면 새 줄.
+   그래프에서는 공식 마지막 점 → 실시간 점을 점선으로, 카드·날짜 줄에는 '실시간'. 화·금 주간 작업이 공식 값을 넣으면 그 날짜 이후만 실시간으로 남는다 */
+let RT_LIVE=null, RT_LIVE_AT=0, RT_LIVE_BUSY=false;
+function rtLiveDate(){ let d=new Date(Date.now()-5*3600000); while(d.getUTCDay()===0||d.getUTCDay()===6) d=new Date(d.getTime()-86400000); return d.toISOString().slice(0,10); }   /* 뉴욕 날짜, 주말이면 금요일 */
+function rtLiveStrip(){ if(RT_LIVE && CPI_RT[CPI_RT.length-1]===RT_LIVE.row){ CPI_RT.pop(); if(RT_LIVE.orig) CPI_RT.push(RT_LIVE.orig); } }
+function rtLiveApply(y2, y10){
+  rtLiveStrip();
+  const d=rtLiveDate(), last=CPI_RT[CPI_RT.length-1];
+  if(!(y2>0 && y10>0) || d<=last[0]){ RT_LIVE=null; return false; }   /* 공식 값이 이미 그날까지 있으면 실시간 점은 안 붙임 */
+  const wk=t=>Math.floor((Date.parse(t)/86400000+3)/7), row=[d, +y2.toFixed(2), +y10.toFixed(2)];
+  const same=wk(d)===wk(last[0]);
+  RT_LIVE={row, t:Date.parse(d), orig:same?last:null, base:same?CPI_RT[CPI_RT.length-2]:last};
+  if(same) CPI_RT.pop(); CPI_RT.push(row);
+  ecoEnd(Date.parse(d)); return true;
+}
+function rtIsLive(r){ return !!(RT_LIVE && r===RT_LIVE.row); }
+function rtLbl(r){ return r[0].replace(/-/g,'.')+(rtIsLive(r)?' 실시간':''); }
+async function rtLiveLoad(){
+  if(RT_LIVE_BUSY || !SRV_URL || Date.now()-RT_LIVE_AT<5*60*1000) return;
+  RT_LIVE_BUSY=true; RT_LIVE_AT=Date.now();
+  try{
+    const d=await (await fetch(SRV_URL+'/?symbols='+encodeURIComponent('^TNX,UST2Y'))).json(), it=(d&&d.items)||[];
+    const g=k=>{ const q=it.find(x=>x.symbol===k); return q&&q.ok&&q.price!=null?+q.price:null; };
+    if(rtLiveApply(g('UST2Y'), g('^TNX'))) ecoRedraw();
+  }catch(e){ console.error('[금리 실시간]', e); }
+  finally{ RT_LIVE_BUSY=false; }
+}
 function ecoRedraw(){
+  try{ rtLiveLoad(); }catch(e){}
   ecoSpanMark();
   const sec=$('#economy'); if(!sec || !sec.classList.contains('on')) return;
   try{ i2Render(); }catch(e){ console.error(e); }
@@ -22574,8 +22609,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.16.-v7';
-const KG_APP_BUILD = KG_APP_VER + ' 홈 맵 제목: 장 상태 · Map · 대형주 등락률';
+const KG_APP_VER = '12.16.-v8';
+const KG_APP_BUILD = KG_APP_VER + ' 미국 국채 금리 실시간 점(홈과 같은 시세)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
