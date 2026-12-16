@@ -6868,7 +6868,7 @@ function renderWatchTable(){
       + `<button type="button" data-selsub="own"${selSub==='own'?' class="on"':''}>관심보유</button>`
       + `<button type="button" data-selsub="wait"${selSub==='wait'?' class="on"':''}>대기 <b>${selReadRows(WAIT_KEY).filter(r=>String((Array.isArray(r)?r[0]:(r&&r.code))||'').trim()).length}</b></button>`
       + `<button type="button" data-selsub="long"${isLongTab()?' class="on"':''}>장기보유 <b>${lc.kr+lc.us}</b></button>`
-      + `<button type="button" data-selsub="csl"${selSub==='csl'?' class="on"':''} title="국내·해외 종목 중 CANSLIM 총점 70점 이상">CANSLIM <b>${selCslRows().length}</b></button>`
+      + `<button type="button" data-selsub="csl"${selSub==='csl'?' class="on"':''} title="국내·해외 종목 중 CANSLIM 총점 70점 이상">CANSLIM <b>${selCslMainCount()}</b></button>`
       + `<button type="button" data-selsub="div"${selSub==='div'?' class="on"':''} title="챠트 › 🎯 다이버전스 에서 찾은 국내 종목 (최근 10거래일)">다이버전스 <b>${new Set(selDivList().map(x=>x.code)).size}</b></button>`
       + `<button type="button" data-selsub="top20"${selSub==='top20'?' class="on"':''} title="한국 주간수익률 Top20 중 다빈도 등장 종목 (${SEL_TOP20_ASOF})">주간Top20 <b>${SEL_TOP20.length}</b></button>`
 
@@ -7012,7 +7012,8 @@ function renderWatchTable(){
                                             : `<td class="cls-cell">${clsCellHtmlUS(ticker, nm||ticker)}</td>`;
       const swTdUS = (isSel && !isLongSub) ? `<td class="cls-cell">${swaitCellHtml(rawCode)}</td>` : '';
       const cslTdUS = isCsl ? `<td class="mp-c cslc" data-code="${escHtml(cslKey(ticker))}" data-name="${escHtml(nm)}" style="cursor:pointer">${cslCellHtml(ticker)}</td>` : '';
-      h+=`<tr>${swTdUS}<td class="mp-l kr-stk kr-stk-wrap"${addedBgUS}>${stkCell}</td>${cslTdUS}${clsTdUS}<td class="wusl" data-code="${escHtml(ticker)}" data-name="${escHtml(nm)}"${usLiveStyle}>${liveCell}</td><td>${roeStr}</td><td></td><td>—</td><td></td><td class="mp-r">${highStr}</td><td class="mp-r">${tgtCell}</td><td><span class="rsub">—</span></td><td class="mp-l rpt">${repCellUS}</td></tr>`;
+      const dimUS = (isCsl && _cslBelow.has('US:'+ticker.toUpperCase())) ? ` style="opacity:.5" title="${CSL_MIN}점 미만 — 해외 상위 관찰 종목"` : '';
+      h+=`<tr${dimUS}>${swTdUS}<td class="mp-l kr-stk kr-stk-wrap"${addedBgUS}>${stkCell}</td>${cslTdUS}${clsTdUS}<td class="wusl" data-code="${escHtml(ticker)}" data-name="${escHtml(nm)}"${usLiveStyle}>${liveCell}</td><td>${roeStr}</td><td></td><td>—</td><td></td><td class="mp-r">${highStr}</td><td class="mp-r">${tgtCell}</td><td><span class="rsub">—</span></td><td class="mp-l rpt">${repCellUS}</td></tr>`;
       return;
     }
     if(isIdxRow && isDiv){
@@ -8496,20 +8497,31 @@ function selCslUniverse(){
 }
 /* CSL_SC 는 아래쪽 스크립트에서 let 으로 만들어진다 — 그 전에 부르면 오류가 나므로 감싸서 읽는다 */
 function cslScMap(){ try{ return CSL_SC; }catch(e){ return null; } }
+/* 해외는 70점 미만이어도 점수 상위 CSL_US_WATCH 개를 흐리게 붙인다 — 시장(M)이 나쁠 때 다음 후보를 지켜보려고 (2026-12-16) */
+const CSL_US_WATCH=10;
+let _cslBelow=new Set();          // 흐리게 붙인 해외 줄 ('US:티커')
 function selCslRows(){
-  const M=cslScMap(); if(!M) return [];
-  return selCslUniverse()
-    .filter(x=>{ const o=M[x.code]; return o && o.total!=null && o.total>=CSL_MIN; })
+  const M=cslScMap(); if(!M){ _cslBelow=new Set(); return []; }
+  const u=selCslUniverse(), has=x=>{ const o=M[x.code]; return o && o.total!=null; };
+  const main=u.filter(x=>has(x) && M[x.code].total>=CSL_MIN);
+  const watch=u.filter(x=>x.us && has(x) && M[x.code].total<CSL_MIN)
+    .sort((a,b)=>M[b.code].total-M[a.code].total).slice(0, CSL_US_WATCH);
+  const key=x=>x.us ? 'US:'+x.code : x.code;
+  _cslBelow=new Set(watch.map(key));
+  return main.concat(watch)
     .sort((a,b)=>M[b.code].total-M[a.code].total)
-    .map(x=>[x.us ? 'US:'+x.code : x.code, x.name]);
+    .map(x=>[key(x), x.name]);
 }
+/* 70점 이상만 센 수 (부메뉴 단추·안내 글) */
+function selCslMainCount(){ return selCslRows().filter(r=>!_cslBelow.has(r[0])).length; }
 function selCslProgText(){
   const M=cslScMap()||{}, u=selCslUniverse(), done=u.filter(x=>x.code in M).length;
   const usAll=u.filter(x=>x.us), usOk=usAll.filter(x=>M[x.code] && M[x.code].total!=null).length;
   const usTxt = usAll.length ? ` · 해외 채점 ${usOk}/${usAll.length}${usAll.length && !usOk && usAll.every(x=>x.code in M) ? ' <b style="color:#ef5350">(해외를 못 받음 — 워커 변수 SEC_UA 확인 후 ↻ 새로)</b>' : ''}` : '';
-  const n=selCslRows().length;
+  const n=selCslMainCount(), nb=_cslBelow.size;
   return (done<u.length ? `<b style="color:#d29922">채점 중 ${done} / ${u.length}</b> · ` : `채점 ${done}종목 완료 · `)
-       + `${CSL_MIN}점 이상 <b style="color:#e6edf3">${n}</b>종목` + usTxt;
+       + `${CSL_MIN}점 이상 <b style="color:#e6edf3">${n}</b>종목` + usTxt
+       + (nb ? ` · 해외 ${CSL_MIN}점 미만 상위 ${nb}종목은 흐리게 함께 표시` : '');
 }
 async function selCslLoad(fresh){
   if(_cslTabBusy) return; _cslTabBusy=true;
@@ -22525,8 +22537,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.16.-v4';
-const KG_APP_BUILD = KG_APP_VER + ' CANSLIM 못 받은 종목 다시 받기 · 해외 채점 수 표시';
+const KG_APP_VER = '12.16.-v5';
+const KG_APP_BUILD = KG_APP_VER + ' 관심 › CANSLIM 해외 상위 10종목 흐리게 함께 표시';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
