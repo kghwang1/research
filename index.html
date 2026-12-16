@@ -414,7 +414,7 @@
   .eco-sum b{color:#f0f2f6}
   .eco-sum .up{color:var(--up);font-weight:700} .eco-sum .dn{color:var(--dn);font-weight:700} .eco-sum .fl{color:#aab0bf;font-weight:700}
   .eco-sum .tl{font-size:15.5px;font-weight:800;margin-bottom:4px;color:#f2c800}
-  /* 금리 › 신용 스프레드 · 사각지대 (2026-12-07) */
+  /* 위험지표 › 신용 스프레드 · 사각지대 · 대출 기준 (2026-12-17 금리에서 옮김) */
   .eco-sec{font-size:16px;font-weight:800;color:#f2c800;margin:18px 0 8px;padding-top:12px;border-top:1px solid #3a4152}
   .eco-sec small{font-size:12.5px;font-weight:500;color:#aab0bf;margin-left:8px}
   .ecr-st{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:6px;font-size:13.5px}
@@ -442,11 +442,12 @@
   .eco-gg .gt .gz2{margin:0 0 0 6px;vertical-align:1px}
   /* 금리 화면 정리 (2026-12-07) — 카드 4·5칸을 핸드폰에서도 한 줄로, 테두리 = 신호 색, 기둥은 카드 오른쪽 */
   #ecoRate .eco-sec:first-of-type{margin-top:4px;border-top:0;padding-top:2px}
-  #ecoRate .eco-sec small{display:inline-block}
+  #ecoRate .eco-sec small, #trdIdx2 .eco-sec small{display:inline-block}
   .eco-gk{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:11.5px;font-weight:600;color:#aab0bf;vertical-align:1px}
   .eco-gk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-left:4px}
-  #ecoRate .eco-rd{margin:10px 0 4px}
-  #ecoRate .eco-rd h3{font-size:15px}
+  #ecoRate .eco-rd, #trdIdx2 .eco-rd{margin:10px 0 4px}
+  #ecoRate .eco-rd h3, #trdIdx2 .eco-rd h3{font-size:15px}
+  #trdIdx2 .eco-sec{margin-top:14px}   /* 신용 위험 묶음 (2026-12-17) */
   #ecoRate .i2-now{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   #ecoFx .i2-now{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}   /* 환율 카드 3칸 (2026-12-07) */
   #ecoRate .i2-now .it{border-width:2px;min-width:0}
@@ -3297,12 +3298,75 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- 위험지표(내부 이름 idx2, 처음 이름 지수분석2) — 하이일드 스프레드·MOVE·VIX 를 한 그래프에 + 현재값 + 지표별 설명 + 종합 해석 (2026-11-16, 예전 지수분석 칸은 삭제) -->
   <div id="trdIdx2" class="trd-pane" style="display:none">
    <div class="i2-now" id="i2Now"></div>
-   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
+   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-esp="10">10년</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixa-card">
     <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#f0f2f6">나스닥(흰 점선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">High Yield</b> - 신용등급이 낮은 회사의 채권 금리 − 미국 국채 금리(즉, 국채보다 더 받는 금리)</span><span class="pmi-sub" style="color:#c5cad8"><b style="color:#ef8a50;font-size:12px">MOVE</b> - 미국 국채 금리가 앞으로 한 달 동안 얼마나 크게 움직일 거라고 시장이 예상하는지(금리변동불안)</span></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
+   <!-- 신용 위험 — 금리 화면에서 옮김 (2026-12-17): 신용 스프레드 → 사각지대 → 사모신용 운용사 → 은행 대출 기준 -->
+   <div class="eco-sec">신용 스프레드 (금리)<small>회사채 금리 − 국채 금리 · 단위 %p</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
+   <div class="eco-gc" id="ecoGgCr" style="--n:4"></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>신용 위험이 번지는 순서&nbsp;—&nbsp;<i style="font-style:normal;color:#ef5350">CCC</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#3fb950">BB</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#5aa9ff">BBB−AA</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#f2c800">Baa−Aaa</i></b></div><div id="ecoChC4"></div></div>
+   <!-- 신용 스프레드 순서 (2026-12-17): 카드 4개 → 신용 위험이 번지는 순서 → 신호등 → 장기 흐름(+읽기) · 등급간 위험 수당 그래프는 번지는 순서와 겹쳐 삭제(CCC·BBB−AA 같고, CCC−BB 는 막대 위 붉은 부분) -->
+   <div class="eco-sum" id="ecoCrSig" style="margin-top:10px"></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>신용 스프레드 장기 흐름</b><span class="eco-sp"><button data-elsp="30">30년</button></span></div></div><div id="ecoLegBaa" class="cpi-leg"></div><div id="ecoChBaa"></div><div class="i2-zl" id="ecoZlBaa"></div></div>
+   <div class="eco-sum" id="ecoCrRead" style="margin-top:10px"></div>
+   <div class="pmi-box cpi-read eco-rd">
+    <h3>[해설]</h3>
+    <ul>
+     <li><b>신용 스프레드</b> - 회사채 금리가 같은 만기 국채보다 얼마나 높은지입니다. 부도 위험이 크다고 보면 벌어집니다. 단위는 %p(뉴스와 같은 단위, 1%p = 100bp).</li>
+     <li><b>신용 위험이 번지는 순서</b> - 한 막대에 BB(초록)와 CCC(붉은)를 겹쳐 그려, 막대 위 붉은 부분이 CCC 가 BB 보다 높은 만큼입니다. 위험은 보통 CCC → BB → BBB−AA → Baa−Aaa 순서로 번집니다. 붉은 부분만 자라면 약한 회사만 아픈 것, 초록 부분까지 자라고 선(BBB−AA·Baa−Aaa)이 오르면 우량 쪽까지 번지는 것입니다. 나스닥 흰 점선은 높낮이만 보여 줍니다.</li>
+     <li><b>나스닥·충격 띠</b> - 회색 점선은 나스닥이 그때까지의 최고점보다 몇 % 아래인지입니다(오른쪽 눈금). 회색 띠는 금리·시장에 충격을 준 시점이고, 마우스를 올리면 x축 아래에 노란 글자로 사건 이름이 나옵니다. 나스닥이 빠질 때 Baa−Aaa 막대까지 붉어지면 신용 문제를 동반한 하락, 막대가 조용하면 금리·심리 중심의 하락으로 봅니다(예: 2022년).</li>
+     <li><b>Baa−Aaa 간격(막대)</b> - 약한 회사(Baa)와 우량 회사(Aaa) 금리 차이입니다. 평소 1%p 안팎이고, 위기 때는 약한 회사부터 돈줄이 끊겨 크게 벌어집니다(2008년 12월 3.38). 1~1.5% 부분은 황토색, 1.5% 를 넘는 부분은 붉은색으로 표시됩니다. 1% 푸른 선은 1997년 이후 평균(약 0.96) 근처라 넘으면 주의 정도이고, 실제 경고는 1.5 붉은 선입니다(2001~02년 1.3~1.4 · 2015~16년 1.5 · 2020년 1.7 · 2008년 3.4).</li>
+     <li><b>Baa·Aaa</b> - 무디스가 매기는 회사채 등급입니다. Baa 는 투자등급 맨 아래(BBB급), Aaa 는 가장 우량한 회사입니다. 하이일드 1997~2023년 자료가 공개되지 않아 30년 흐름은 이 둘로 봅니다.</li>
+     <li><b>CCC−BB 등급차</b> - 정크 중 가장 약한 CCC 와 정크 상위 BB 의 차이입니다. 약한 기업만 아플 때 먼저 벌어지고, 10%p 근처면 2015·2020 위기 때 수준입니다(2008년 약 16%p).</li>
+     <li><b>BBB−AA 등급차</b> - 투자등급 안의 차이입니다. 이것까지 오르면 위험이 우량 기업 쪽으로 번진다는 뜻이라 경기 침체 신호로 격이 올라갑니다. 2015·2020년 약 2%p, 2008년 약 3.5%p 였습니다.</li>
+     <li><b>CCC·BB 스프레드</b> - CCC 는 가장 약한 정크 회사채, BB 는 정크 상위 회사채의 추가 금리입니다.</li>
+     <li><b>신용 신호등</b> - CCC 만 벌어짐 → BB 까지 벌어짐 → BBB−AA 도 오름 순서로 위험이 번지는지 봅니다. 시기를 맞히는 신호가 아니라 위험을 걸러 내는 필터로 씁니다.</li>
+     <li><b>주가와 함께 보기</b> - 스프레드가 오르는데 주가가 같이 꺾이면 신용 경색이 주식으로 옮겨 온 것, 스프레드만 오르고 주가가 버티면 아직 일부 기업 문제임.</li>
+    </ul>
+   </div>
+   <div class="eco-sec">사각지대 (ETF 주가)<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
+   <div class="eco-gc" id="ecoGgBd" style="--n:3"></div>
+   <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0">1년 최고가 대비 하락률 · <b style="color:#c5cad8">왼쪽 눈금</b> = BKLN·SRLN(움직임 2배 확대) · <b style="color:#ef5350">오른쪽 눈금</b> = BIZD·S&amp;P500</div><div id="ecoChBd"></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmBd" style="margin-top:10px"></div>
+   <div class="pmi-box cpi-read eco-rd">
+    <h3>[해설]</h3>
+    <ul>
+     <li><b>사각지대</b> - 지난 10년 동안 약한 기업의 대출이 공개 채권시장에서 사모신용·레버리지론으로 옮겨가, 위 스프레드만으로는 전체 위험이 다 보이지 않습니다. 채권 지수에 잡히지 않는 이 대출을 상장 ETF 로 간접적으로 봅니다.</li>
+     <li><b>BDC (BIZD)</b> - 사모신용 대출을 들고 있는 상장 회사(BDC) 묶음입니다. S&amp;P500 보다 크게 빠지면 시장이 사모신용 부실을 의심.</li>
+     <li><b>BKLN</b> - 레버리지론(신용이 낮은 기업에 은행이 주선한 변동금리 대출) 묶음 ETF. 지수를 그대로 따라 담습니다.</li>
+     <li><b>SRLN</b> - 같은 레버리지론 묶음 ETF 인데, 블랙스톤이 대출을 골라 담는 방식. BKLN 과 함께 빠지면 대출 시장 전체, SRLN 만 덜 빠지면 고른 대출은 버틴다는 뜻.</li>
+     <li><b>레버리지 ETF 부실 신호 기준 −4%인 이유</b> - 레버리지론 ETF는 평소 가격이 거의 움직이지 않습니다. 대출 원금 근처에서 거래되고, 수익 대부분이 이자.<br>1년 고점에서 4% 넘게 빠진 경우: 대출 시장에 스트레스가 있던 때.<br>2015~16년 에너지 부실, 2018년 말, 2020년 코로나, 2022년입니다.</li>
+    </ul>
+   </div>
+   <div class="eco-sec">사모신용 운용사 (주가)<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
+   <div class="eco-gc nar" id="ecoGgPc" style="--n:5"></div>
+   <div class="ixa-card"><div id="ecoChPc"></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
+   <div class="pmi-box cpi-read eco-rd">
+    <h3>[해설]</h3>
+    <ul>
+     <li><b>사모신용 운용사</b> - 사모신용 돈을 굴리는 회사들로, 이 업계 건전성의 체감 지표입니다. 함께 S&amp;P500 보다 약하면 경고입니다.</li>
+     <li><b>OWL</b> Blue Owl(사모신용 대출) · <b>ARES</b> Ares(사모신용 대형) · <b>APO</b> Apollo(사모신용·보험) · <b>BX</b> Blackstone(세계 최대 대체투자) · <b>KKR</b> KKR(사모펀드·사모신용)</li>
+     <li><b>그래프</b> - 주마다 그때의 1년 최고가 대비 하락률입니다(0 = 1년 최고가). 그래프 끝 값 = 카드 큰 숫자. 회색 점선 = S&amp;P500(비교).</li>
+    </ul>
+   </div>
+   <div class="eco-sec">은행 대출 기준 (SLOOS)<small>기준을 조인 은행 % − 푼 은행 % · 기업대출 · 분기</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
+   <div class="eco-gc" id="ecoGgSl" style="--n:2"></div>
+   <div class="ixa-card"><div id="ecoLegSl" class="cpi-leg"></div><div id="ecoChSl"></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmSl" style="margin-top:10px"></div>
+   <div class="pmi-box cpi-read eco-rd">
+    <h3>[해설]</h3>
+    <ul>
+     <li><b>방법</b> - 연준이 분기마다 미국 은행들에게 묻는 설문 결과입니다.</li>
+     <li><b>계산</b> - 대출 기준 강화 은행 % − 대출 기준 완화 은행 %</li>
+     <li><b>상승</b> - 대출 기준 강화로 은행이 기업에 돈 빌려주기를 까다롭게 한다는 뜻입니다. 기업 투자·고용이 줄기 쉬워 경기·주가에 나쁜 신호입니다.</li>
+     <li><b>하락</b> - 대출 기준 완화로 돈이 잘 돌아 경기에 좋은 신호입니다.</li>
+    </ul>
+   </div>
+   <div class="pmi-src" id="ecoSrcCr" style="margin-bottom:10px"></div>
    <div class="ixa-card" style="margin-top:10px">
     <div class="ixa-h i2-h"><b>심리 지표</b><div class="i2-kind"><span style="color:#ef8a50">VIX</span> · <span style="color:#3fb950">Fear &amp; Greed Index</span><span class="pmi-sub" id="i2RangeB"></span></div></div>
     <div id="i2ChartB"></div>
@@ -3435,78 +3499,22 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sec">기준금리 · 국채 금리<small>카드 테두리 = 지난번 대비 방향 (빨강 오름 · 초록 내림 · 회색 그대로)</small></div>
    <div class="i2-now" id="ecoNowR"></div>
    <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-esp="10">10년</button><button data-efc>FOMC 전망</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
-   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 나스닥 고점 대비(회색 점선, 오른쪽 눈금) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
+   <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · 나스닥 고점 대비(회색 점선, 오른쪽 눈금) · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>실질 기준금리</b></div><span class="pmi-sub">기준금리 − 물가 · 미국(연준 − 근원 PCE, 초록) · 미국 10년 실질(물가연동국채, 붉은) · 한국(한국은행 − 소비자물가, 보라) · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegRR" class="cpi-leg"></div><div id="ecoChRR"></div><div class="eco-sum" id="ecoRRSum" style="margin-top:8px"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기대 물가 vs 실제 물가</b></div><span class="pmi-sub">10년 기대 물가(10년물 − 10년 실질) · 근원 PCE 전년비 · 연준 목표 2%(점선) · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegBE" class="cpi-leg"></div><div id="ecoChBE"></div><div class="eco-sum" id="ecoBESum" style="margin-top:8px"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmR" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
     <ul>
+     <li><b>실질 기준금리</b> - 기준금리에서 물가 상승률을 뺀 값입니다. 미국은 연준이 보는 근원 PCE, 한국은 소비자물가를 뺍니다. 0 위로 높을수록 돈줄을 죄는 긴축, 0 아래면 금리가 물가보다 낮아 여전히 느슨한 상태입니다. 미국은 대략 +1%p 안팎을 중립으로 봅니다. 실질 기준금리가 높게 오래 머물면 연준이 금리를 내릴 여유가 생기고, 내려가면 인하 여유가 줄어듭니다. 물가 자료가 2021년 12월부터라 그 이전은 그리지 않습니다.</li>
+     <li><b>미국 10년 실질금리</b> - 10년 물가연동국채(TIPS) 수익률로, 시장이 매기는 앞으로 10년의 실질 금리입니다(FRED DFII10 월평균). 성장주 이익의 할인율이라 나스닥과 반대로 움직이는 경향이 가장 뚜렷합니다. 2020~21년 −1% 근처에서 나스닥이 크게 올랐고, 2022년 +1.5% 근처로 급등하자 나스닥이 약 33% 빠졌습니다. 2 이상이면 높은 수준으로 봅니다.</li>
+     <li><b>기대 물가 vs 실제 물가</b> - 파란 선은 시장이 앞으로 10년 물가를 얼마로 보는지(10년물 − 10년 실질금리, FRED T10YIE 월평균), 초록 선은 실제 물가(근원 PCE 전년비), 점선은 연준 목표 2%입니다. 근원 PCE 가 파란 선 쪽으로 내려오면 시장 기대가 맞아 가는 것이고, 반대로 파란 선이 근원 PCE 쪽으로 올라가면 시장이 연준을 못 믿기 시작했다는 경고입니다. 기대 물가는 원래 잘 움직이지 않아 0.2~0.3%p 변화도 큰 편입니다(2022년 3~4월 2.9 근처가 최근 고점).</li>
+     <li><b>나스닥 고점 대비</b> - 기준금리 그래프의 회색 점선은 나스닥이 그때까지의 최고점보다 몇 % 아래인지입니다(오른쪽 눈금, 0% = 최고점). 연준이 금리를 빠르게 올릴 때 점선이 아래로 꺾이는지 보면 금리가 주가에 주는 부담을 확인할 수 있습니다(예: 2022년 연준 0.25 → 4.5 · 나스닥 약 −33%). 다만 주가는 기준금리보다 시장 금리(10년물·10년 실질금리)를 먼저 따라 움직이는 편입니다.</li>
      <li><b>FOMC 전망</b> - 전망은 목표 범위의 가운데 값이라, 그래프 선과 맞추려고 0.125를 더한 범위 위쪽 값으로 그립니다.</li>
      <li><b>한·미 금리차</b> - 미국 금리가 한국보다 많이 높으면 돈이 달러 쪽으로 가기 쉬워 원화가 약해지고 외국인 매도 요인이 됩니다.</li>
      <li><b>2년물·10년물</b> - 2년물은 앞으로의 기준금리 예상, 10년물은 성장과 물가 예상을 담습니다. 10년물이 오르면 미래 이익의 현재 가치가 줄어 성장주에 특히 부담입니다.</li>
      <li><b>장단기 금리차</b> - 10년물 − 2년물입니다. 마이너스(역전)가 오래 이어지면 경기 침체 신호로 읽혀 왔고, 역전이 풀리며 다시 플러스로 올라오는 때를 특히 주의해서 봅니다.</li>
-     <li><b>나스닥 고점 대비</b> - 회색 점선은 나스닥이 그때까지의 최고점보다 몇 % 아래인지입니다(오른쪽 눈금, 0% = 최고점). 10년물이 빠르게 오를 때 점선이 아래로 꺾이는지 보면 금리가 성장주에 주는 부담을 확인할 수 있습니다(예: 2022년 10년물 급등 · 나스닥 약 −33%).</li>
-    </ul>
-   </div>
-   <div class="eco-sec">신용 스프레드<small>회사채 금리 − 국채 금리 · 단위 %p</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
-   <div class="eco-gc" id="ecoGgCr" style="--n:4"></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>신용 위험이 번지는 순서&nbsp;—&nbsp;<i style="font-style:normal;color:#ef5350">CCC</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#3fb950">BB</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#5aa9ff">BBB−AA</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#f2c800">Baa−Aaa</i></b></div><div id="ecoChC4"></div></div>
-   <!-- 신용 스프레드 순서 (2026-12-17): 카드 4개 → 신용 위험이 번지는 순서 → 신호등 → 장기 흐름(+읽기) · 등급간 위험 수당 그래프는 번지는 순서와 겹쳐 삭제(CCC·BBB−AA 같고, CCC−BB 는 막대 위 붉은 부분) -->
-   <div class="eco-sum" id="ecoCrSig" style="margin-top:10px"></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>신용 스프레드 장기 흐름</b><span class="eco-sp"><button data-elsp="30">30년</button></span></div></div><div id="ecoLegBaa" class="cpi-leg"></div><div id="ecoChBaa"></div><div class="i2-zl" id="ecoZlBaa"></div></div>
-   <div class="eco-sum" id="ecoCrRead" style="margin-top:10px"></div>
-   <div class="pmi-box cpi-read eco-rd">
-    <h3>[해설]</h3>
-    <ul>
-     <li><b>신용 스프레드</b> - 회사채 금리가 같은 만기 국채보다 얼마나 높은지입니다. 부도 위험이 크다고 보면 벌어집니다. 단위는 %p(뉴스와 같은 단위, 1%p = 100bp).</li>
-     <li><b>신용 위험이 번지는 순서</b> - 한 막대에 BB(초록)와 CCC(붉은)를 겹쳐 그려, 막대 위 붉은 부분이 CCC 가 BB 보다 높은 만큼입니다. 위험은 보통 CCC → BB → BBB−AA → Baa−Aaa 순서로 번집니다. 붉은 부분만 자라면 약한 회사만 아픈 것, 초록 부분까지 자라고 선(BBB−AA·Baa−Aaa)이 오르면 우량 쪽까지 번지는 것입니다. 나스닥 흰 점선은 높낮이만 보여 줍니다.</li>
-     <li><b>나스닥·충격 띠</b> - 회색 점선은 나스닥이 그때까지의 최고점보다 몇 % 아래인지입니다(오른쪽 눈금). 회색 띠는 금리·시장에 충격을 준 시점이고, 마우스를 올리면 x축 아래에 노란 글자로 사건 이름이 나옵니다. 나스닥이 빠질 때 Baa−Aaa 막대까지 붉어지면 신용 문제를 동반한 하락, 막대가 조용하면 금리·심리 중심의 하락으로 봅니다(예: 2022년).</li>
-     <li><b>Baa−Aaa 간격(막대)</b> - 약한 회사(Baa)와 우량 회사(Aaa) 금리 차이입니다. 평소 1%p 안팎이고, 위기 때는 약한 회사부터 돈줄이 끊겨 크게 벌어집니다(2008년 12월 3.38). 1~1.5% 부분은 황토색, 1.5% 를 넘는 부분은 붉은색으로 표시됩니다. 1% 푸른 선은 1997년 이후 평균(약 0.96) 근처라 넘으면 주의 정도이고, 실제 경고는 1.5 붉은 선입니다(2001~02년 1.3~1.4 · 2015~16년 1.5 · 2020년 1.7 · 2008년 3.4).</li>
-     <li><b>Baa·Aaa</b> - 무디스가 매기는 회사채 등급입니다. Baa 는 투자등급 맨 아래(BBB급), Aaa 는 가장 우량한 회사입니다. 하이일드 1997~2023년 자료가 공개되지 않아 30년 흐름은 이 둘로 봅니다.</li>
-     <li><b>CCC−BB 등급차</b> - 정크 중 가장 약한 CCC 와 정크 상위 BB 의 차이입니다. 약한 기업만 아플 때 먼저 벌어지고, 10%p 근처면 2015·2020 위기 때 수준입니다(2008년 약 16%p).</li>
-     <li><b>BBB−AA 등급차</b> - 투자등급 안의 차이입니다. 이것까지 오르면 위험이 우량 기업 쪽으로 번진다는 뜻이라 경기 침체 신호로 격이 올라갑니다. 2015·2020년 약 2%p, 2008년 약 3.5%p 였습니다.</li>
-     <li><b>CCC·BB 스프레드</b> - CCC 는 가장 약한 정크 회사채, BB 는 정크 상위 회사채의 추가 금리입니다.</li>
-     <li><b>신용 신호등</b> - CCC 만 벌어짐 → BB 까지 벌어짐 → BBB−AA 도 오름 순서로 위험이 번지는지 봅니다. 시기를 맞히는 신호가 아니라 위험을 걸러 내는 필터로 씁니다.</li>
-     <li><b>주가와 함께 보기</b> - 스프레드가 오르는데 주가가 같이 꺾이면 신용 경색이 주식으로 옮겨 온 것, 스프레드만 오르고 주가가 버티면 아직 일부 기업 문제임.</li>
-    </ul>
-   </div>
-   <div class="eco-sec">사각지대 — 사모신용 · 레버리지론<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
-   <div class="eco-gc" id="ecoGgBd" style="--n:3"></div>
-   <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0">1년 최고가 대비 하락률 · <b style="color:#c5cad8">왼쪽 눈금</b> = BKLN·SRLN(움직임 2배 확대) · <b style="color:#ef5350">오른쪽 눈금</b> = BIZD·S&amp;P500</div><div id="ecoChBd"></div></div>
-   <div class="eco-sum eco-cm" id="ecoCmBd" style="margin-top:10px"></div>
-   <div class="pmi-box cpi-read eco-rd">
-    <h3>[해설]</h3>
-    <ul>
-     <li><b>사각지대</b> - 지난 10년 동안 약한 기업의 대출이 공개 채권시장에서 사모신용·레버리지론으로 옮겨가, 위 스프레드만으로는 전체 위험이 다 보이지 않습니다. 채권 지수에 잡히지 않는 이 대출을 상장 ETF 로 간접적으로 봅니다.</li>
-     <li><b>BDC (BIZD)</b> - 사모신용 대출을 들고 있는 상장 회사(BDC) 묶음입니다. S&amp;P500 보다 크게 빠지면 시장이 사모신용 부실을 의심.</li>
-     <li><b>BKLN</b> - 레버리지론(신용이 낮은 기업에 은행이 주선한 변동금리 대출) 묶음 ETF. 지수를 그대로 따라 담습니다.</li>
-     <li><b>SRLN</b> - 같은 레버리지론 묶음 ETF 인데, 블랙스톤이 대출을 골라 담는 방식. BKLN 과 함께 빠지면 대출 시장 전체, SRLN 만 덜 빠지면 고른 대출은 버틴다는 뜻.</li>
-     <li><b>레버리지 ETF 부실 신호 기준 −4%인 이유</b> - 레버리지론 ETF는 평소 가격이 거의 움직이지 않습니다. 대출 원금 근처에서 거래되고, 수익 대부분이 이자.<br>1년 고점에서 4% 넘게 빠진 경우: 대출 시장에 스트레스가 있던 때.<br>2015~16년 에너지 부실, 2018년 말, 2020년 코로나, 2022년입니다.</li>
-    </ul>
-   </div>
-   <div class="eco-sec">사모신용 운용사 주가<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
-   <div class="eco-gc nar" id="ecoGgPc" style="--n:5"></div>
-   <div class="ixa-card"><div id="ecoChPc"></div></div>
-   <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
-   <div class="pmi-box cpi-read eco-rd">
-    <h3>[해설]</h3>
-    <ul>
-     <li><b>사모신용 운용사</b> - 사모신용 돈을 굴리는 회사들로, 이 업계 건전성의 체감 지표입니다. 함께 S&amp;P500 보다 약하면 경고입니다.</li>
-     <li><b>OWL</b> Blue Owl(사모신용 대출) · <b>ARES</b> Ares(사모신용 대형) · <b>APO</b> Apollo(사모신용·보험) · <b>BX</b> Blackstone(세계 최대 대체투자) · <b>KKR</b> KKR(사모펀드·사모신용)</li>
-     <li><b>그래프</b> - 주마다 그때의 1년 최고가 대비 하락률입니다(0 = 1년 최고가). 그래프 끝 값 = 카드 큰 숫자. 회색 점선 = S&amp;P500(비교).</li>
-    </ul>
-   </div>
-   <div class="eco-sec">은행 대출 기준 (SLOOS)<small>기준을 조인 은행 % − 푼 은행 % · 기업대출 · 분기</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
-   <div class="eco-gc" id="ecoGgSl" style="--n:2"></div>
-   <div class="ixa-card"><div id="ecoLegSl" class="cpi-leg"></div><div id="ecoChSl"></div></div>
-   <div class="eco-sum eco-cm" id="ecoCmSl" style="margin-top:10px"></div>
-   <div class="pmi-box cpi-read eco-rd">
-    <h3>[해설]</h3>
-    <ul>
-     <li><b>방법</b> - 연준이 분기마다 미국 은행들에게 묻는 설문 결과입니다.</li>
-     <li><b>계산</b> - 대출 기준 강화 은행 % − 대출 기준 완화 은행 %</li>
-     <li><b>상승</b> - 대출 기준 강화로 은행이 기업에 돈 빌려주기를 까다롭게 한다는 뜻입니다. 기업 투자·고용이 줄기 쉬워 경기·주가에 나쁜 신호입니다.</li>
-     <li><b>하락</b> - 대출 기준 완화로 돈이 잘 돌아 경기에 좋은 신호입니다.</li>
     </ul>
    </div>
    <div class="pmi-src" id="ecoSrcRt"></div>
@@ -10888,7 +10896,7 @@ function cpiSvg(id, S, o){
   /* 경제 화면의 모든 그래프에 주가 충격 회색 띠 (2026-12-16) — 주가지수 그래프와 같은 사건(ECO_EV). 이미 다른 띠(금리·시장 충격)를 받은 그래프는 그대로 */
   if(o.ev==null && typeof eaEvMarks==='function'){ const el=document.getElementById(id); if(el && el.closest('#economy')) o=Object.assign({}, o, {ev:eaEvMarks()}); }
   /* 금리 화면 — 범례를 그래프 밖 아래 한 줄로 (2026-12-16) */
-  const legOut=!!(o.leg && (o.legOut || (()=>{ const el=document.getElementById(id); return !!(el && el.closest('#ecoRate')); })()));
+  const legOut=!!(o.leg && (o.legOut || (()=>{ const el=document.getElementById(id); return !!(el && el.closest('#ecoRate, #trdIdx2')); })()));
   const W=CPI_W, H=o.h||CPI_H, L=CPI_L, R=CPI_R, T=CPI_T, B=CPI_B, lo=o.lo, hi=o.hi;
   const Y=v=>T+(H-T-B)*(hi-Math.min(Math.max(v,lo),hi))/(hi-lo);
   /* 차트마다 시작일을 달리 쓸 수 있다(o.t0, 기본 CPI_T0) — 십자선은 같은 날짜로 함께 움직인다 (2026-12-05) */
@@ -11516,18 +11524,58 @@ function ecoRender(){
     /* 연준 점도표 전망 (2026-12-10) — 가운데 값 + 0.125 = 범위 위쪽 (그래프 선과 같은 기준) */
     const fu=ecoLastPt(S.F[0]), fc=ecoFcOn()&&fu?{t0:CPI_TEND, ttl:fcTtl()+' · 범위 위쪽', items:[{col:S.F[0].col, dec:2, from:[fu[0], fu[1]], pts:FOMC_SEP.ffr.filter(r=>fcT(r[0])>fu[0]+40*86400000).map(r=>[fcT(r[0]), r[1]+0.125])}],
       lr:{v:FOMC_SEP.ffrLR+0.125, col:S.F[0].col, txt:'장기 '+(FOMC_SEP.ffrLR+0.125).toFixed(1)}}:null;
-    cpiSvg('ecoChF', S.F, Object.assign({lo:Math.max(0,Math.min(2,r.lo)), hi:Math.max(6,r.hi), step:r.hi-r.lo>5?1:0.5, u:'%', leg:true}, fc?{t1:FC_T1, fc}:{}));
+    const fLo=Math.max(0,Math.min(2,r.lo)), fHi=Math.max(6,r.hi), fSt=r.hi-r.lo>5?1:0.5, nq=ecoNqOv(fLo, fHi, fSt, 'fnq');   /* 나스닥 고점 대비 (2026-12-17) */
+    cpiSvg('ecoChF', nq?S.F.concat([nq.se]):S.F, Object.assign({lo:fLo, hi:fHi, step:fSt, u:'%', leg:true}, nq?{ax2out:1, ax2:nq.ax2}:{}, fc?{t1:FC_T1, fc}:{}));
     const u=ecoLastPt(S.F[0]), k=ecoLastPt(S.F[1]);
     const lf=ECO_FED[ECO_FED.length-1], lk=ECO_BOK[ECO_BOK.length-1];
     $('#ecoLegF').innerHTML=`<span class="it"><span class="c">한·미 금리차(미국 위쪽 − 한국) <b style="color:#e6e9f0">${(u[1]-k[1]).toFixed(2)}%p</b></span></span>`; }
+  /* 실질 기준금리 (2026-12-17) — 달 가운데 날의 기준금리 − 그 달 물가(미국 근원 PCE 전년비, 한국 CPI 전년비). 자료 없는 달은 그리지 않음 */
+  if($('#ecoChRR')){
+    const rateAt=(b0,L,t)=>{ let v=b0; for(const [d,x] of L){ if(Date.parse(d)<=t) v=x; else break; } return v; };
+    const mk=(b0,L,col)=>CPI_M.filter(r=>r[col]!=null).map(r=>{ const t=cpiMid(r[0]); return [t, +(rateAt(b0,L,t)-r[col]).toFixed(2), r[0].replace('-','.')]; });
+    /* 순서·색 (2026-12-17): 미국 실질 초록 → 미국 10년 실질 붉은 → 한국 실질 보라 */
+    const SR=[{k:'rru', nm:'미국 실질', col:'#3fb950', mon:1, dec:2, u:'%p', pts:mk(ECO_FED0, ECO_FED, 6)},
+              {k:'rr10', nm:'미국 10년 실질', col:'#ef5350', mon:1, dec:2, u:'%', pts:ECO_TIPS.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
+              {k:'rrk', nm:'한국 실질', col:'#b48cff', mon:1, dec:2, u:'%p', pts:mk(ECO_BOK0, ECO_BOK, 2)},   /* 한국 보라 실선 (2026-12-17) */];   /* 10년 물가연동국채 (2026-12-17) */
+    const r=ecoRange(SR,1,0.2), yLo=Math.min(-2,r.lo), yHi=Math.max(3,r.hi), yN=Math.round(yHi-yLo);
+    cpiSvg('ecoChRR', SR, {lo:yLo, hi:yHi, step:1, ref:0, u:'%', leg:true});   /* 나스닥은 기준금리 그래프로 옮김 (2026-12-17) */
+    const lg=se=>{ const p=ecoLastPt(se); if(!p) return ''; const j=se.pts.indexOf(p), q=se.pts[Math.max(0,j-3)];
+      return ecoLegItem(se, (p[1]>0?'+':'')+p[1].toFixed(2)+'%p', p[2]+' · 3개월 전 '+(q[1]>0?'+':'')+q[1].toFixed(2)); };
+    $('#ecoLegRR').innerHTML=lg(SR[0])+lg(SR[1])+lg(SR[2]);
+    const u=ecoLastPt(SR[0]), k=ecoLastPt(SR[2]);
+    const rd=v=>v>=2?'<b style="color:#e53935">강한 긴축</b>':(v>=1?'<b style="color:#ef8a50">긴축</b>':(v>=0?'<b style="color:#f2c800">중립 근처</b>':'<b style="color:#3fb950">완화(금리 &lt; 물가)</b>'));
+    $('#ecoRRSum').innerHTML=`<div class="tl">실질 기준금리 읽기</div>`
+      +(u?`미국 <b>${(u[1]>0?'+':'')+u[1].toFixed(2)}%p</b>(${u[2]}) → ${rd(u[1])}${u[1]>=1?' — 물가보다 금리가 충분히 높아 연준이 금리를 내릴 여유가 있는 쪽':(u[1]<0?' — 금리가 물가보다 낮아 아직 느슨한 쪽':' — 인하 여유가 크지 않은 쪽')}<br>`:'')
+      +(()=>{ const t=ecoLastPt(SR[1]); if(!t) return ''; const P=SR[1].pts, j=P.indexOf(t), q=P[Math.max(0,j-3)], d=t[1]-q[1];
+          return `미국 10년 실질 <b>${t[1].toFixed(2)}%</b>(${t[2]}) · 3개월 ${d>=0?'+':''}${d.toFixed(2)} → `
+            +(t[1]>=2?'<b style="color:#e53935">높은 수준</b> — 미래 이익의 할인율이 커 성장주(나스닥)에 부담':(t[1]>=1?'<b style="color:#f2c800">보통</b>':(t[1]>=0?'<b style="color:#3fb950">낮은 수준</b> — 성장주에 우호적':'<b style="color:#3fb950">마이너스</b> — 성장주에 매우 우호적')))
+            +(d>=0.3?' · <b style="color:var(--up)">빠르게 오르는 중</b>':(d<=-0.3?' · <b style="color:var(--dn)">빠르게 내리는 중</b>':''))+'<br>'; })()
+      +(k?`한국 <b>${(k[1]>0?'+':'')+k[1].toFixed(2)}%p</b>(${k[2]}) → ${rd(k[1])}`:'')
+      +`<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 위 그래프의 숫자로 자동 판단한 것입니다 · 구간: 0 미만 완화 · 0~1 중립 근처 · 1~2 긴축 · 2 이상 강한 긴축 · 10년 실질은 0 미만 마이너스 · 0~1 낮음 · 1~2 보통 · 2 이상 높음</div>`;
+  }
+  /* 기대 물가 vs 실제 물가 (2026-12-17) — 시장 기대(10년 브레이크이븐)가 실제 물가(근원 PCE)와 어떻게 움직이는지, 연준 목표 2% */
+  if($('#ecoChBE')){
+    const SB=[{k:'be10', nm:'10년 기대 물가', col:'#5aa9ff', mon:1, dec:2, u:'%', pts:ECO_BE.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
+              {k:'bepce', nm:'근원 PCE', col:'#4fc3a1', mon:1, dec:2, u:'%', pts:CPI_M.filter(r=>r[6]!=null).map(r=>[cpiMid(r[0]), r[6], r[0].replace('-','.')])}];
+    const r=ecoRange(SB,0.5,0.1); cpiSvg('ecoChBE', SB, {lo:Math.min(1,r.lo), hi:Math.max(3.5,r.hi), step:0.5, u:'%', leg:true, hl:[{v:2, col:'#c5cad8', txt:'연준 목표 2%', left:1}]});
+    const lg=se=>{ const p=ecoLastPt(se); if(!p) return ''; const j=se.pts.indexOf(p), q=se.pts[Math.max(0,j-3)];
+      return ecoLegItem(se, p[1].toFixed(2)+'%', p[2]+' · 3개월 전 '+q[1].toFixed(2)); };
+    $('#ecoLegBE').innerHTML=lg(SB[0])+lg(SB[1]);
+    const b=ecoLastPt(SB[0]), c=ecoLastPt(SB[1]);
+    if(b && c){ const B=SB[0].pts, C=SB[1].pts, b3=B[Math.max(0,B.indexOf(b)-3)], c3=C[Math.max(0,C.indexOf(c)-3)], db=b[1]-b3[1], dc=c[1]-c3[1], gap=c[1]-b[1];
+      const bTxt = b[1]>=2.5?'<b style="color:#e53935">높음</b> — 시장이 물가가 쉽게 안 잡힌다고 봄':(b[1]>=1.8?'<b style="color:#3fb950">2% 근처에 안정</b> — 시장이 연준을 믿는 쪽':'<b style="color:#f2c800">낮음</b> — 경기 둔화·물가 하락 쪽 기대');
+      const tr = (db>=0.15 && dc<=0)?'<b style="color:#e53935">실제 물가는 그대로인데 기대 물가가 오름</b> — 연준 신뢰가 흔들리는 경고'
+        : (dc<=-0.15 && db<=0.1)?'<b style="color:#3fb950">실제 물가가 내려오는 중</b> — 시장 기대가 맞아 가는 쪽'
+        : (dc>=0.15)?'<b style="color:#ef8a50">실제 물가가 다시 오르는 중</b> — 기대 물가도 따라 오르는지 지켜볼 때'
+        : '둘 다 3개월 동안 큰 변화 없음';
+      $('#ecoBESum').innerHTML=`<div class="tl">기대 물가 vs 실제 물가 읽기</div>`
+        +`10년 기대 물가 <b>${b[1].toFixed(2)}%</b>(${b[2]}, 3개월 ${db>=0?'+':''}${db.toFixed(2)}) → ${bTxt}<br>`
+        +`근원 PCE <b>${c[1].toFixed(2)}%</b>(${c[2]}, 3개월 ${dc>=0?'+':''}${dc.toFixed(2)}) · 기대 물가와 차이 <b>${gap>=0?'+':''}${gap.toFixed(2)}%p</b> ${gap>=0.5?'— 실제 물가가 시장 기대보다 꽤 높음':''}<br>`
+        +`흐름: ${tr}`
+        +`<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 위 그래프의 숫자로 자동 판단한 것입니다 · 기대 물가 = 10년물 − 10년 실질금리(FRED T10YIE) · 2.5 이상 높음 · 1.8~2.5 안정 · 1.8 미만 낮음</div>`; }
+  }
   if($('#ecoChY')){ const r=ecoRange(S.Y,1,0.1), yLo=Math.min(-1,r.lo), yHi=Math.max(6,r.hi), yN=Math.round(yHi-yLo);
-    /* 나스닥 고점 대비 하락률 (2026-12-17) — 신용 스프레드 장기 흐름과 같은 방식. 0%=맨 위, 오른쪽 눈금. 고점 = 받은 10년 주간 자료 안의 최고치(2015년 이후라 사상 최고와 같음) */
-    let SY=S.Y, ax2=null;
-    if(CPI_ST.idx && CPI_ST.idx.nq && CPI_ST.idx.nq.length>2){ let mx=0; const DD=CPI_ST.idx.nq.map(p=>{ if(p[3]>mx) mx=p[3]; return [p[0], (p[3]/mx-1)*100, p[2]]; });
-      const Dw=DD.filter(p=>p[0]>=CPI_T0-14*86400000), mn=Math.min(-5, ...Dw.map(p=>p[1])), dst=Math.max(1, Math.ceil(-mn*1.05/yN/(-mn>40?5:1))*(-mn>40?5:1)), dLo=-dst*yN;
-      SY=S.Y.concat([{k:'ynq', nm:'나스닥 고점 대비', col:'#9aa0a6', dash:1, top:1, raw:1, dec:1, u:'%', pts:DD.map(p=>[p[0], yHi+(yHi-yLo)*p[1]/(-dLo), p[2], p[1]])}]);
-      ax2={lo:dLo, hi:0, col:'#9aa0a6', u:'%'}; }
-    cpiSvg('ecoChY', SY, Object.assign({lo:yLo, hi:yHi, step:1, ref:0, u:'%', leg:true}, ax2?{ax2out:1, ax2}:{}));
+    cpiSvg('ecoChY', S.Y, {lo:yLo, hi:yHi, step:1, ref:0, u:'%', leg:true});   /* 나스닥은 실질 기준금리 그래프로 옮김 (2026-12-17) */
     const sp=ecoLastPt(S.Y[0]), y2=ecoLastPt(S.Y[1]), y10=ecoLastPt(S.Y[2]);
     $('#ecoLegY').innerHTML=ecoLegItem(S.Y[0], (sp[1]>0?'+':'')+sp[1].toFixed(2)+'%p', sp[1]<0?'역전(10년 &lt; 2년)':'정상(10년 &gt; 2년)')
       ; }
@@ -11551,7 +11599,8 @@ function ecoRender(){
   if($('#pmiStk')){ const m0=PMI_DATA.months[0]; cpiStkDraw('pmiStk', Math.max(CPI_T0, Date.UTC(+('20'+m0.slice(0,2)), +m0.slice(3,5)-1, 1))); }
   if(I2_RANGE) cpiStkDraw('i2Stk', I2_RANGE.t0, I2_RANGE.t1);
   try{ ecoCrRender(); }catch(e){ console.error('[eco cr]', e); }   /* 금리 › 신용 스프레드 · 사각지대 (2026-12-07) */
-  $('#ecoSrcRt') && ($('#ecoSrcRt').innerHTML='출처: 미국 기준금리 — 연준 FOMC 결정(목표 범위, FRED DFEDTARU 와 대조) · 한국 기준금리 — 한국은행 금융통화위원회 결정 · 국채 금리 — FRED DGS2·DGS10(주마다 마지막 거래일) · 신용 스프레드 — ICE BofA 등급별 OAS(FRED BAMLC0A2CAA·BAMLC0A4CBBB·BAMLH0A1HYBB·BAMLH0A3HYC, 주간 평균, 직접 적어 둔 값으로 '+ECO_CR[ECO_CR.length-1][0].replace(/-/g,'.')+' 주까지 · FRED 는 이 자료를 3년치만 줌) · 주가·ETF — 시황 중계서버(야후 주봉) · 대출 기준 — 연준 SLOOS(FRED DRTSCILM·DRTSCIS, '+ecoSlLbl(ECO_SL[ECO_SL.length-1][0])+'까지)');
+  $('#ecoSrcRt') && ($('#ecoSrcRt').innerHTML='출처: 미국 기준금리 — 연준 FOMC 결정(목표 범위, FRED DFEDTARU 와 대조) · 한국 기준금리 — 한국은행 금융통화위원회 결정 · 물가 — 근원 PCE·한국 CPI(물가 화면과 같은 자료) · 10년 실질금리 — FRED DFII10 월평균 · 10년 기대 물가 — FRED T10YIE 월평균 · 국채 금리 — FRED DGS2·DGS10(주마다 마지막 거래일) · 나스닥 — 시황 중계서버(야후 주봉)');
+  $('#ecoSrcCr') && ($('#ecoSrcCr').innerHTML='출처: 신용 스프레드 — ICE BofA 등급별 OAS(FRED BAMLC0A2CAA·BAMLC0A4CBBB·BAMLH0A1HYBB·BAMLH0A3HYC, 주간 평균, 직접 적어 둔 값으로 '+ECO_CR[ECO_CR.length-1][0].replace(/-/g,'.')+' 주까지 · FRED 는 이 자료를 3년치만 줌) · 주가·ETF — 시황 중계서버(야후 주봉) · 대출 기준 — 연준 SLOOS(FRED DRTSCILM·DRTSCIS, '+ecoSlLbl(ECO_SL[ECO_SL.length-1][0])+'까지)');
   $('#ecoSrcX') && ($('#ecoSrcX').innerHTML='출처: 환율 — 시황 중계서버(야후 KRW=X·JPY=X 주봉)');
 }
 async function ecoFxLoad(){
@@ -11575,6 +11624,10 @@ async function ecoFxLoad(){
    ECO_SL: [조사 분기 첫 달, 대형·중견기업 %, 소기업 %] — 연준 SLOOS 기업대출 기준 강화 비율(순), FRED DRTSCILM·DRTSCIS
    ETF·운용사 주가는 시황 중계서버(?yahooChart=..&range=5y&interval=1wk)에서 받는다 */
 const ECO_CR=[['2023-12-08',0.56,1.39,2.33,9.60],['2023-12-15',0.54,1.34,2.26,9.35],['2023-12-22',0.55,1.32,2.11,8.85],['2023-12-29',0.55,1.30,2.04,8.59],['2024-01-05',0.58,1.32,2.22,9.37],['2024-01-12',0.57,1.29,2.17,9.44],['2024-01-19',0.54,1.25,2.18,9.35],['2024-01-26',0.53,1.23,2.09,9.16],['2024-02-02',0.55,1.25,2.13,9.33],['2024-02-09',0.55,1.24,2.08,9.40],['2024-02-16',0.53,1.21,2.01,9.26],['2024-02-23',0.51,1.18,1.96,9.17],['2024-03-01',0.54,1.22,2.01,8.83],['2024-03-08',0.55,1.24,2.04,8.70],['2024-03-15',0.52,1.19,1.97,8.55],['2024-03-22',0.48,1.15,1.87,8.45],['2024-03-29',0.50,1.16,1.89,8.56],['2024-04-05',0.50,1.15,1.92,8.73],['2024-04-12',0.48,1.12,1.88,8.75],['2024-04-19',0.51,1.17,2.05,9.11],['2024-04-26',0.49,1.14,1.91,8.99],['2024-05-03',0.49,1.13,1.87,9.07],['2024-05-10',0.48,1.11,1.81,9.14],['2024-05-17',0.49,1.12,1.84,9.11],['2024-05-24',0.49,1.10,1.81,9.00],['2024-05-31',0.48,1.09,1.85,9.13],['2024-06-07',0.51,1.12,1.88,9.30],['2024-06-14',0.52,1.13,1.89,9.21],['2024-06-21',0.56,1.18,1.93,9.35],['2024-06-28',0.56,1.18,1.86,9.41],['2024-07-05',0.54,1.16,1.88,9.56],['2024-07-12',0.53,1.14,1.85,9.50],['2024-07-19',0.53,1.15,1.77,9.33],['2024-07-26',0.54,1.16,1.74,9.30],['2024-08-02',0.57,1.22,2.00,9.49],['2024-08-09',0.64,1.31,2.23,10.07],['2024-08-16',0.59,1.25,2.07,9.72],['2024-08-23',0.55,1.21,1.90,9.54],['2024-08-30',0.54,1.19,1.85,9.40],['2024-09-06',0.56,1.22,1.94,9.48],['2024-09-13',0.57,1.24,2.08,9.25],['2024-09-20',0.54,1.19,1.94,8.67],['2024-09-27',0.51,1.15,1.91,8.59],['2024-10-04',0.51,1.14,1.88,8.00],['2024-10-11',0.48,1.08,1.83,7.89],['2024-10-18',0.46,1.05,1.80,7.75],['2024-10-25',0.48,1.07,1.82,7.69],['2024-11-01',0.48,1.07,1.75,7.54],['2024-11-08',0.46,1.02,1.70,7.37],['2024-11-15',0.44,0.99,1.60,7.21],['2024-11-22',0.46,1.00,1.63,7.16],['2024-11-29',0.47,1.01,1.64,7.21],['2024-12-06',0.47,1.01,1.63,7.31],['2024-12-13',0.46,0.99,1.63,7.18],['2024-12-20',0.46,1.00,1.75,7.24],['2024-12-27',0.47,1.01,1.82,7.30],['2025-01-03',0.48,1.02,1.84,7.40],['2025-01-10',0.48,1.03,1.75,7.32],['2025-01-17',0.47,1.03,1.72,7.20],['2025-01-24',0.46,1.01,1.60,6.96],['2025-01-31',0.46,1.01,1.65,7.07],['2025-02-07',0.47,1.03,1.65,7.11],['2025-02-14',0.46,1.02,1.60,7.10],['2025-02-21',0.45,0.99,1.63,7.21],['2025-02-28',0.49,1.04,1.77,7.39],['2025-03-07',0.51,1.10,1.87,7.82],['2025-03-14',0.56,1.16,2.06,8.47],['2025-03-21',0.53,1.14,1.98,8.55],['2025-03-28',0.52,1.14,2.00,8.55],['2025-04-04',0.60,1.26,2.42,9.79],['2025-04-11',0.70,1.47,2.93,11.02],['2025-04-18',0.64,1.41,2.66,10.52],['2025-04-25',0.60,1.36,2.46,10.08],['2025-05-02',0.59,1.35,2.39,9.77],['2025-05-09',0.57,1.31,2.23,9.47],['2025-05-16',0.50,1.19,1.85,8.75],['2025-05-23',0.49,1.16,1.95,8.96],['2025-05-30',0.49,1.15,1.95,8.94],['2025-06-06',0.49,1.13,1.86,9.21],['2025-06-13',0.48,1.09,1.78,9.26],['2025-06-20',0.49,1.10,1.83,9.11],['2025-06-27',0.50,1.11,1.76,8.95],['2025-07-04',0.47,1.04,1.65,8.71],['2025-07-11',0.46,1.03,1.73,8.57],['2025-07-18',0.45,1.02,1.75,8.54],['2025-07-25',0.44,1.00,1.68,8.37],['2025-08-01',0.44,1.00,1.75,8.38],['2025-08-08',0.46,1.02,1.84,8.39],['2025-08-15',0.43,0.98,1.79,8.20],['2025-08-22',0.42,0.97,1.78,8.20],['2025-08-29',0.44,0.99,1.73,7.91],['2025-09-05',0.45,1.02,1.81,8.04],['2025-09-12',0.44,0.99,1.78,7.99],['2025-09-19',0.42,0.95,1.71,8.00],['2025-09-26',0.43,0.95,1.70,7.96],['2025-10-03',0.43,0.96,1.77,8.08],['2025-10-10',0.44,0.97,1.85,8.29],['2025-10-17',0.46,1.01,1.97,8.59],['2025-10-24',0.45,1.00,1.86,8.49],['2025-10-31',0.44,0.98,1.73,8.35],['2025-11-07',0.48,1.04,1.92,8.91],['2025-11-14',0.48,1.05,1.84,8.96],['2025-11-21',0.49,1.07,1.94,9.18],['2025-11-28',0.48,1.06,1.82,9.16],['2025-12-05',0.48,1.03,1.76,8.86],['2025-12-12',0.47,1.00,1.77,8.77],['2025-12-19',0.49,1.03,1.81,8.87],['2025-12-26',0.48,1.01,1.72,8.77],['2026-01-02',0.49,1.01,1.71,8.81],['2026-01-09',0.49,1.00,1.68,8.72],['2026-01-16',0.47,0.98,1.64,8.60],['2026-01-23',0.45,0.95,1.61,8.52],['2026-01-30',0.45,0.94,1.66,8.49],['2026-02-06',0.46,0.95,1.73,8.81],['2026-02-13',0.49,0.98,1.72,8.93],['2026-02-20',0.49,1.00,1.73,8.92],['2026-02-27',0.51,1.03,1.80,9.23],['2026-03-06',0.53,1.06,1.84,9.50],['2026-03-13',0.56,1.10,1.95,9.60],['2026-03-20',0.57,1.13,2.02,9.71],['2026-03-27',0.55,1.11,2.01,9.85],['2026-04-03',0.55,1.11,2.04,9.94],['2026-04-10',0.51,1.06,1.82,9.62],['2026-04-17',0.49,1.02,1.75,9.29],['2026-04-24',0.50,1.00,1.75,9.15],['2026-05-01',0.51,1.01,1.73,9.08],['2026-05-08',0.51,0.99,1.70,9.13],['2026-05-15',0.49,0.96,1.69,9.31],['2026-05-22',0.47,0.94,1.68,9.42],['2026-05-29',0.46,0.93,1.61,9.37],['2026-06-05',0.48,0.93,1.64,9.46],['2026-06-12',0.49,0.93,1.67,9.52],['2026-06-19',0.50,0.93,1.59,9.43],['2026-06-26',0.51,0.94,1.65,9.62],['2026-07-03',0.52,0.94,1.65,9.69],['2026-07-10',0.53,0.94,1.59,9.70],['2026-07-17',0.56,0.97,1.61,9.72],['2026-07-24',0.57,0.97,1.62,9.85],['2026-07-31',0.60,1.00,1.73,10.12],['2026-08-07',0.57,0.97,1.63,10.20],['2026-08-14',0.58,0.98,1.59,10.19],['2026-08-21',0.60,1.00,1.61,10.29],['2026-08-28',0.59,0.99,1.55,10.33],['2026-09-04',0.60,0.99,1.53,10.50],['2026-09-11',0.60,0.98,1.55,10.64],['2026-09-18',0.58,0.96,1.57,10.80],['2026-09-25',0.58,0.96,1.62,10.97],['2026-10-02',0.60,1.03,1.92,11.80],['2026-10-09',0.58,1.02,1.90,12.32],['2026-10-16',0.60,1.04,1.96,12.75],['2026-10-23',0.64,1.10,2.03,13.28],['2026-10-30',0.65,1.11,1.94,13.25],['2026-11-06',0.69,1.16,2.06,13.14],['2026-11-13',0.65,1.12,1.91,13.20],['2026-11-20',0.68,1.16,2.09,13.51],['2026-11-27',0.71,1.22,2.24,14.07],['2026-12-04',0.68,1.19,2.07,13.56],['2026-12-11',0.69,1.21,2.21,13.71]];
+/* 미국 10년 실질금리 — FRED DFII10(10년 물가연동국채 수익률) 월평균, 2026-12-17 넣음. 주간 작업이 새 달 값을 덧붙인다 */
+const ECO_TIPS=[['2015-10',0.57],['2015-11',0.69],['2015-12',0.73],['2016-01',0.67],['2016-02',0.47],['2016-03',0.34],['2016-04',0.19],['2016-05',0.21],['2016-06',0.17],['2016-07',0.04],['2016-08',0.09],['2016-09',0.12],['2016-10',0.10],['2016-11',0.32],['2016-12',0.56],['2017-01',0.42],['2017-02',0.40],['2017-03',0.49],['2017-04',0.39],['2017-05',0.47],['2017-06',0.46],['2017-07',0.55],['2017-08',0.43],['2017-09',0.37],['2017-10',0.50],['2017-11',0.50],['2017-12',0.50],['2018-01',0.54],['2018-02',0.76],['2018-03',0.75],['2018-04',0.74],['2018-05',0.84],['2018-06',0.79],['2018-07',0.77],['2018-08',0.79],['2018-09',0.88],['2018-10',1.04],['2018-11',1.11],['2018-12',1.02],['2019-01',0.92],['2019-02',0.80],['2019-03',0.66],['2019-04',0.60],['2019-05',0.57],['2019-06',0.37],['2019-07',0.31],['2019-08',0.04],['2019-09',0.11],['2019-10',0.15],['2019-11',0.17],['2019-12',0.14],['2020-01',0.04],['2020-02',-0.11],['2020-03',-0.12],['2020-04',-0.45],['2020-05',-0.44],['2020-06',-0.54],['2020-07',-0.83],['2020-08',-1.01],['2020-09',-0.98],['2020-10',-0.92],['2020-11',-0.84],['2020-12',-0.98],['2021-01',-1.00],['2021-02',-0.92],['2021-03',-0.66],['2021-04',-0.71],['2021-05',-0.85],['2021-06',-0.82],['2021-07',-1.01],['2021-08',-1.07],['2021-09',-0.97],['2021-10',-0.95],['2021-11',-1.06],['2021-12',-0.99],['2022-01',-0.69],['2022-02',-0.52],['2022-03',-0.72],['2022-04',-0.14],['2022-05',0.21],['2022-06',0.53],['2022-07',0.53],['2022-08',0.39],['2022-09',1.14],['2022-10',1.59],['2022-11',1.52],['2022-12',1.36],['2023-01',1.29],['2023-02',1.41],['2023-03',1.36],['2023-04',1.19],['2023-05',1.36],['2023-06',1.55],['2023-07',1.60],['2023-08',1.83],['2023-09',2.04],['2023-10',2.41],['2023-11',2.20],['2023-12',1.84],['2024-01',1.79],['2024-02',1.93],['2024-03',1.90],['2024-04',2.15],['2024-05',2.15],['2024-06',2.05],['2024-07',1.97],['2024-08',1.76],['2024-09',1.62],['2024-10',1.81],['2024-11',2.03],['2024-12',2.09],['2025-01',2.23],['2025-02',2.03],['2025-03',1.95],['2025-04',2.04],['2025-05',2.11],['2025-06',2.09],['2025-07',2.01],['2025-08',1.88],['2025-09',1.75],['2025-10',1.76],['2025-11',1.83],['2025-12',1.90],['2026-01',1.91],['2026-02',1.82],['2026-03',1.91],['2026-04',1.94],['2026-05',2.04],['2026-06',2.18],['2026-07',2.35],['2026-08',2.40],['2026-09',2.64],['2026-10',2.78],['2026-11',2.77]];
+/* 미국 10년 기대 물가(브레이크이븐) — FRED T10YIE(10년물 − 10년 물가연동국채) 월평균, 2026-12-17 넣음. 주간 작업이 새 달 값을 덧붙인다 */
+const ECO_BE=[['2015-10',1.50],['2015-11',1.57],['2015-12',1.52],['2016-01',1.42],['2016-02',1.31],['2016-03',1.55],['2016-04',1.61],['2016-05',1.59],['2016-06',1.47],['2016-07',1.47],['2016-08',1.47],['2016-09',1.51],['2016-10',1.67],['2016-11',1.82],['2016-12',1.94],['2017-01',2.01],['2017-02',2.02],['2017-03',2.00],['2017-04',1.91],['2017-05',1.84],['2017-06',1.73],['2017-07',1.77],['2017-08',1.78],['2017-09',1.83],['2017-10',1.86],['2017-11',1.86],['2017-12',1.90],['2018-01',2.04],['2018-02',2.10],['2018-03',2.09],['2018-04',2.13],['2018-05',2.14],['2018-06',2.12],['2018-07',2.11],['2018-08',2.10],['2018-09',2.12],['2018-10',2.11],['2018-11',2.00],['2018-12',1.82],['2019-01',1.79],['2019-02',1.88],['2019-03',1.91],['2019-04',1.94],['2019-05',1.83],['2019-06',1.70],['2019-07',1.75],['2019-08',1.59],['2019-09',1.59],['2019-10',1.56],['2019-11',1.64],['2019-12',1.72],['2020-01',1.72],['2020-02',1.62],['2020-03',0.99],['2020-04',1.10],['2020-05',1.12],['2020-06',1.27],['2020-07',1.46],['2020-08',1.66],['2020-09',1.66],['2020-10',1.70],['2020-11',1.71],['2020-12',1.92],['2021-01',2.08],['2021-02',2.18],['2021-03',2.28],['2021-04',2.35],['2021-05',2.47],['2021-06',2.34],['2021-07',2.33],['2021-08',2.35],['2021-09',2.34],['2021-10',2.54],['2021-11',2.62],['2021-12',2.46],['2022-01',2.45],['2022-02',2.46],['2022-03',2.85],['2022-04',2.88],['2022-05',2.69],['2022-06',2.62],['2022-07',2.36],['2022-08',2.51],['2022-09',2.38],['2022-10',2.39],['2022-11',2.37],['2022-12',2.26],['2023-01',2.24],['2023-02',2.33],['2023-03',2.30],['2023-04',2.27],['2023-05',2.21],['2023-06',2.20],['2023-07',2.30],['2023-08',2.34],['2023-09',2.34],['2023-10',2.39],['2023-11',2.30],['2023-12',2.18],['2024-01',2.27],['2024-02',2.28],['2024-03',2.31],['2024-04',2.39],['2024-05',2.33],['2024-06',2.26],['2024-07',2.27],['2024-08',2.11],['2024-09',2.11],['2024-10',2.29],['2024-11',2.32],['2024-12',2.30],['2025-01',2.40],['2025-02',2.42],['2025-03',2.33],['2025-04',2.24],['2025-05',2.31],['2025-06',2.30],['2025-07',2.38],['2025-08',2.38],['2025-09',2.37],['2025-10',2.31],['2025-11',2.27],['2025-12',2.24],['2026-01',2.31],['2026-02',2.30],['2026-03',2.34],['2026-04',2.38],['2026-05',2.45],['2026-06',2.29],['2026-07',2.25],['2026-08',2.29],['2026-09',2.35],['2026-10',2.35],['2026-11',2.20]];
 const ECO_SL=[['2016-01',8.2,4.2],['2016-04',11.6,5.8],['2016-07',8.5,7.1],['2016-10',1.5,-1.5],['2017-01',1.4,0.0],['2017-04',-2.8,-2.9],['2017-07',-3.9,-4.1],['2017-10',-8.5,-8.8],['2018-01',-10.0,0.0],['2018-04',-11.3,-3.0],['2018-07',-15.9,-7.6],['2018-10',-15.9,-3.1],['2019-01',2.8,4.3],['2019-04',-4.2,0.0],['2019-07',-2.8,-5.8],['2019-10',5.4,5.6],['2020-01',0.0,-1.4],['2020-04',41.5,39.7],['2020-07',71.2,70.0],['2020-10',37.7,31.3],['2021-01',5.5,11.4],['2021-04',-15.1,-12.9],['2021-07',-32.4,-25.7],['2021-10',-18.2,-11.1],['2022-01',-14.5,-9.4],['2022-04',-1.5,0.0],['2022-07',24.2,22.2],['2022-10',39.1,31.8],['2023-01',44.8,43.8],['2023-04',46.0,46.7],['2023-07',50.8,49.2],['2023-10',33.9,30.4],['2024-01',14.5,18.6],['2024-04',15.6,19.7],['2024-07',7.9,8.2],['2024-10',0.0,13.3],['2025-01',6.2,11.1],['2025-04',18.5,15.9],['2025-07',9.5,8.2],['2025-10',6.5,8.3],['2026-01',5.3,8.9],['2026-04',8.1,6.6],['2026-07',0.0,1.8],['2026-10',1.7,5.1]];
 const ECO_CRS=[   /* 사각지대 — g: 'bd' BDC·레버리지론 ETF, 'pc' 사모신용 운용사 */
   /* ds: 짧은 소개 · B: 위험 기둥 경계(1년 최고가 대비 하락률 %, 평온|경계|위기|극한위기) (2026-12-07) */
@@ -11680,6 +11733,13 @@ async function ecoNqLoad(){
       const a=(j&&j.ok&&Array.isArray(j.ohlcv)?j.ohlcv:[]).filter(x=>x&&x.date&&isFinite(x.close)&&x.close>0);
       if(a.length>=120){ ECO_NQL.pts=a.map(x=>[Date.parse(x.date), +x.close, String(x.date).slice(0,7).replace('-','.')]); break; } }catch(e){} }
   ECO_NQL.busy=false; if(ECO_NQL.pts) try{ ecoCr2Render(); }catch(e){ console.error(e); }
+}
+/* 그래프에 나스닥 고점 대비 하락률 겹치기 (2026-12-17) — 0%=맨 위, 오른쪽 회색 눈금(왼쪽 칸과 맞춤). 고점 = 받은 10년 주간 자료 안 최고치(2015년 이후라 사상 최고와 같음) */
+function ecoNqOv(lo, hi, step, k){
+  if(!(CPI_ST.idx && CPI_ST.idx.nq && CPI_ST.idx.nq.length>2)) return null;
+  let mx=0; const DD=CPI_ST.idx.nq.map(p=>{ if(p[3]>mx) mx=p[3]; return [p[0], (p[3]/mx-1)*100, p[2]]; });
+  const yN=Math.max(1, Math.round((hi-lo)/step)), Dw=DD.filter(p=>p[0]>=CPI_T0-14*86400000), mn=Math.min(-5, ...Dw.map(p=>p[1])), k5=-mn>40?5:1, dst=Math.max(1, Math.ceil(-mn*1.05/yN/k5)*k5), dLo=-dst*yN;
+  return {se:{k:k||'nqov', nm:'나스닥 고점 대비', col:'#9aa0a6', dash:1, top:1, raw:1, dec:1, u:'%', pts:DD.map(p=>[p[0], hi+(hi-lo)*p[1]/(-dLo), p[2], p[1]])}, ax2:{lo:dLo, hi:0, col:'#9aa0a6', u:'%'}};
 }
 function nqDD(){ if(!ECO_NQL.pts) return null; let mx=0; return ECO_NQL.pts.map(p=>{ if(p[1]>mx) mx=p[1]; return [p[0], (p[1]/mx-1)*100, p[2]]; }); }
 const NBER_REC=[['1990-07','1991-03','걸프전'],['2001-03','2001-11','IT버블 붕괴'],['2007-12','2009-06','금융위기'],['2020-02','2020-04','코로나']];   /* 미국 경기침체 (NBER, 월) */
@@ -11944,11 +12004,11 @@ function setEcoView(v){
   try{ rtLiveLoad(); }catch(e){}   /* 미국 국채 금리 실시간 점 — 메뉴를 눌러 들어올 때도 (2026-12-16) */
   try{
     if(v==='all'){ pmiBuild(); ecoAllRender(); idx2Build(); cpiBuild(); ecoFxLoad(); }   /* 경제종합 — 위험지표·주가·환율을 받아 그린다 (v20) */
-    if(v==='risk'){ idx2Build(); cpiBuild(); }   /* cpiBuild: 주가지수(S&P500·나스닥)를 받아 경제 화면 주가 그래프를 그린다 */
+    if(v==='risk'){ idx2Build(); cpiBuild(); ecoRender(); ecoCrLoad(); }   /* 신용 스프레드·사각지대·대출 기준 (2026-12-17 금리에서 옮김) */   /* cpiBuild: 주가지수(S&P500·나스닥)를 받아 경제 화면 주가 그래프를 그린다 */
     if(v==='biz'){ pmiBuild(); ecoRender(); cpiBuild(); }
     if(v==='cpi' || v==='job') cpiBuild();
     if(v==='job' || v==='rate' || v==='fx') ecoRender();
-    if(v==='rate'){ cpiBuild(); ecoCrLoad(); }   /* 신용 스프레드 그래프의 S&P500·나스닥, 사각지대 ETF·운용사 주가 (2026-12-07) */
+    if(v==='rate'){ cpiBuild(); }   /* 국채 금리 그래프의 나스닥 */
     if(v==='fx') ecoFxLoad();
   }catch(e){ console.error(e); }
 }
@@ -12064,7 +12124,7 @@ function ecoDtSpec(){
     ecoChQ:()=>[I('PPI',ECO_PPI[ECO_PPI.length-1][0],'ppi'),I('근원PCE',ecoDtLastM(CPI_M,6),'pce')],
     cpiChU:un, ecoChS:()=>[I('삼의 법칙(미국 실업률)',ECO_SAHM[ECO_SAHM.length-1][0],'emp')],
     ecoChE:()=>[I('고용률·참가율',ecoDtLastM(ECO_EP,1),'emp')],
-    ecoChP:pay, ecoChF:fed, ecoChY:rt,
+    ecoChP:pay, ecoChF:fed, ecoChY:rt, ecoChRR:()=>[I('근원PCE',ecoDtLastM(CPI_M,6),'pce'),I('한국 CPI',ecoDtLastM(CPI_M,2),'krcpi'),I('10년 실질',ECO_TIPS[ECO_TIPS.length-1][0],'fredm')], ecoChBE:()=>[I('10년 기대 물가',ECO_BE[ECO_BE.length-1][0],'fredm'),I('근원PCE',ecoDtLastM(CPI_M,6),'pce')],
     ecoChC4:()=>[I('CCC·BB·BBB·AA',crL(),'wk'),I('Baa−Aaa',baaL(),'fredm')],
     ecoChCr:()=>[I('CCC·BB·BBB·AA',crL(),'wk')],
     ecoChBaa:()=>[I('하이일드',hy(),'wk'),I('Baa−Aaa',baaL(),'fredm')],
@@ -22636,8 +22696,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v11';
-const KG_APP_BUILD = KG_APP_VER + ' 금리 화면: 국채 금리 그래프에 나스닥 고점 대비 하락률 · Baa−Aaa 막대 색 구간';
+const KG_APP_VER = '12.17.-v19';
+const KG_APP_BUILD = KG_APP_VER + ' 금리 화면: 실질 기준금리 선 색·순서(미국 초록 · 10년 붉은 · 한국 보라)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
