@@ -868,6 +868,10 @@
   .hm-hh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#f2c800;margin:0 0 4px;cursor:pointer}
   .hm-hh span:not(.hm-go){font-size:12.5px;font-weight:800}
   .hm-hh .hm-go{margin-left:auto;color:var(--sub);font-size:15px}
+  /* 홈 맵 제목 — '장중 ● 코스피 Map (대형주 +0.55%)' (2026-12-16) */
+  .hm-hh .hm-st{font-size:12px;font-weight:700;margin-right:-2px;color:var(--sub)}   /* 글자는 회색, 색은 원에만 */
+  .hm-hh .hm-lg{color:var(--sub);font-weight:700}
+  .hm-hh .hm-lg span{font-size:inherit}
   .hm-map.hm-mini{min-height:170px}
   .hm-mini .hm-sh{font-size:10px;height:13px;line-height:13px}
   .pmi-box h3{margin:0 0 6px;font-size:14px;color:#f2c800}
@@ -1721,8 +1725,8 @@ function krDigits(x){
 
   <!-- 홈 히트맵 (2026-12-08) — 코스피·코스닥 카드와 같은 너비로 나란히. 왼쪽 코스피, 오른쪽 S&P(미국 시총 상위 100). 칸을 누르면 종목분석, 제목을 누르면 추세 › 히트맵 -->
   <div class="card-grid hm-home">
-   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('kr')" title="크게 보기 — 추세 › 히트맵"><i class="hm-ld" id="hmHomeKRd"></i>코스피 맵 <span id="hmHomeKRr"></span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeKR"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
-   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('us')" title="크게 보기 — 추세 › 히트맵"><i class="hm-ld" id="hmHomeUSd"></i>S&amp;P 맵 <span id="hmHomeUSr"></span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeUS"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
+   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('kr')" title="크게 보기 — 추세 › 히트맵"><span class="hm-st" id="hmHomeKRs"></span><i class="hm-ld" id="hmHomeKRd"></i>코스피 Map <span class="hm-lg" title="대형주 = 맵에 그린 시가총액 상위 200종목의 시가총액 가중 평균 등락률 (지수와 조금 다를 수 있음)">(대형주 <span id="hmHomeKRr"></span>)</span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeKR"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
+   <div class="hm-hcol"><div class="hm-hh" onclick="hmGoTrend('us')" title="크게 보기 — 추세 › 히트맵"><span class="hm-st" id="hmHomeUSs"></span><i class="hm-ld" id="hmHomeUSd"></i>S&amp;P Map <span class="hm-lg" title="대형주 = 맵에 그린 시가총액 상위 100종목의 시가총액 가중 평균 등락률 (지수와 조금 다를 수 있음)">(대형주 <span id="hmHomeUSr"></span>)</span><span class="hm-go">›</span></div><div class="hm-map hm-mini" id="hmHomeUS"><div class="hm-msg" style="padding:14px 6px;font-size:12px">불러오는 중…</div></div></div>
   </div>
 
 
@@ -10410,7 +10414,12 @@ function hmHomePaint(mk){
   let wv=0, wm=0; items.forEach(it=>{ if(it.r!=null){ wv+=it.m*it.r; wm+=it.m; } });
   const wr=wm?wv/wm:null;
   if(hd){ hd.textContent=hmPct(wr); hd.style.color=wr>0?'#ff6b6b':wr<0?'#6ea8ff':'#c5cad8'; }
-  const dot=$(mk==='us'?'#hmHomeUSd':'#hmHomeKRd'); if(dot){ const S=hmMkt(mk, D); dot.style.background=S.col; dot.title=S.tip; }
+  const dot=$(mk==='us'?'#hmHomeUSd':'#hmHomeKRd'), stl=$(mk==='us'?'#hmHomeUSs':'#hmHomeKRs'), S=hmMkt(mk, D);
+  if(dot){ dot.style.background=S.col; dot.title=S.tip; }
+  if(stl){   /* 이름 앞 장 상태 글자 (2026-12-16) */
+    let wd=null; try{ wd=mk==='us' ? new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})).getDay() : new Date(Date.now()+9*3600000).getUTCDay(); }catch(e){}
+    stl.textContent=({REGULAR:'장중',PRE:'장전',POST:'시간외'}[S.st]) || ((wd===0||wd===6)?'휴장':'마감');
+    stl.title=S.tip; }
 }
 async function hmHome(force){
   const sec=$('#market'); if(!sec || !$('#hmHomeKR')) return;
@@ -22565,8 +22574,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.16.-v6';
-const KG_APP_BUILD = KG_APP_VER + ' 종목분석 › CANSLIM 왼쪽 목록에 70점 이상 점수 표시';
+const KG_APP_VER = '12.16.-v7';
+const KG_APP_BUILD = KG_APP_VER + ' 홈 맵 제목: 장 상태 · Map · 대형주 등락률';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
