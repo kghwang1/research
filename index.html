@@ -17039,13 +17039,39 @@ function cslBuildList(filter){
     const code=cslKey(r[0]), name=r[1]||code;
     if(!code || seen.has(code)) return; seen.add(code);
     if(f && !String(name).toLowerCase().includes(f) && !code.toLowerCase().includes(f)) return;
-    h+=`<div class="cs-item${code===cslCode?' on':''}" data-code="${code}" data-name="${escHtml(name)}"><span class="cs-txt"><span class="cs-name">${escHtml(name)}</span><span class="cs-code">${code}</span></span></div>`;
+    h+=`<div class="cs-item${code===cslCode?' on':''}" data-code="${code}" data-name="${escHtml(name)}" style="display:flex;align-items:center;gap:6px"><span class="cs-txt" style="flex:1;min-width:0"><span class="cs-name">${escHtml(name)}</span><span class="cs-code">${code}</span></span>${cslListScore(code)}</div>`;
   });
   if(!f && cslCode && !seen.has(cslCode))
-    h=`<div class="cs-item on" data-code="${cslCode}" data-name="${escHtml(cslName||cslCode)}"><span class="cs-txt"><span class="cs-name">${escHtml(cslName||cslCode)}</span><span class="cs-code">${cslCode} · 목록 밖</span></span></div>`+h;
+    h=`<div class="cs-item on" data-code="${cslCode}" data-name="${escHtml(cslName||cslCode)}" style="display:flex;align-items:center;gap:6px"><span class="cs-txt" style="flex:1;min-width:0"><span class="cs-name">${escHtml(cslName||cslCode)}</span><span class="cs-code">${cslCode} · 목록 밖</span></span>${cslListScore(cslCode)}</div>`+h;
   box.innerHTML=h||'<div style="padding:14px;color:#8b949e;font-size:12px">종목이 없습니다.</div>';
   box.querySelectorAll('.cs-item').forEach(el=>el.onclick=()=>cslPick(el.dataset.code, el.dataset.name));
+  cslListEnsure();
 }
+/* 왼쪽 목록 점수 — 장기투자 목록처럼 이름 오른쪽에. 70점 이상만 보인다 (2026-12-16) */
+function cslListScore(code){
+  const o=(typeof CSL_SC!=='undefined') ? CSL_SC[code] : null;
+  if(!o || o.total==null || o.total<CSL_MIN) return '';
+  return `<span class="cs-sc" style="font-weight:700;font-size:12px;min-width:24px;text-align:right;flex-shrink:0;color:${cslScCol(o.total)}">${o.total}</span>`;
+}
+/* 목록 종목 중 아직 점수가 없는 것을 받아 두고, 받는 동안 몇 초마다 목록을 다시 그린다 */
+let _cslListBusy=false;
+async function cslListEnsure(){
+  if(_cslListBusy) return;
+  const codes=(chartPortRows(cslPort)||[]).map(r=>cslKey(r[0])).filter(Boolean);
+  if(!codes.some(c=>!(c in CSL_SC))) return;
+  _cslListBusy=true;
+  const open=()=>{ const ov=$('#cslFullScreen'); return ov && ov.style.display!=='none'; };
+  const redraw=()=>{ if(open()){ _cslListBusy=true; const sc=$('#cslSearch'); const keep=$('#cslList')?$('#cslList').scrollTop:0;
+      cslBuildListNoFetch(sc?sc.value:''); const b=$('#cslList'); if(b) b.scrollTop=keep; } };
+  const tm=setInterval(redraw, 3000);
+  try{
+    for(let i=0;i<120 && cslScBusy;i++) await new Promise(r=>setTimeout(r,1000));
+    if(open()) await ensureCslScores(codes);
+  }catch(e){}
+  finally{ clearInterval(tm); _cslListBusy=false; }
+  redraw();
+}
+function cslBuildListNoFetch(filter){ const b=_cslListBusy; _cslListBusy=true; try{ cslBuildList(filter); } finally{ _cslListBusy=b; } }
 async function cslPick(code, name){
   cslCode=cslKey(code); cslName=name||(typeof kgNameOf==='function'?kgNameOf(cslCode):'')||cslCode;
   if(cslCode && typeof stkSet==='function') stkSet(cslCode, cslName);
@@ -17570,6 +17596,8 @@ function cslRender(D, el, brief){
   const m=el||$('#cslMain'); if(!m) return;
   const S=cslScore(D), K=['C','A','N','S','L','I','M'];
   const got=K.map(k=>S[k].score).filter(v=>v!=null), tot=got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):null;
+  try{ const k=cslKey(D.code); if(k && tot!=null && !(CSL_SC[k] && CSL_SC[k].total!=null)){ CSL_SC[k]={total:tot, s:Object.fromEntries(K.map(x=>[x,S[x].score]))}; cslScSave();
+    if(!el){ const it=document.querySelector('#cslList .cs-item[data-code="'+k+'"]'); if(it && !it.querySelector('.cs-sc')) it.insertAdjacentHTML('beforeend', cslListScore(k)); } } }catch(e){}
   const col=v=>v==null?'#8b92a6':v>=80?'#ef5350':v>=60?'#f2c800':v>=40?'#4dd0e1':'#2e9e4f';
   const verdict=v=>v==null?'자료 없음':v>=80?'충족':v>=60?'대체로 충족':v>=40?'일부 충족':'미달';
   const grade=tot==null?'-':tot>=80?'CAN SLIM 후보':tot>=60?'일부 충족':'기준 미달';
@@ -22537,8 +22565,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.16.-v5';
-const KG_APP_BUILD = KG_APP_VER + ' 관심 › CANSLIM 해외 상위 10종목 흐리게 함께 표시';
+const KG_APP_VER = '12.16.-v6';
+const KG_APP_BUILD = KG_APP_VER + ' 종목분석 › CANSLIM 왼쪽 목록에 70점 이상 점수 표시';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
