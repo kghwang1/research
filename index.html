@@ -11571,7 +11571,11 @@ function ecoRender(){
       $('#ecoBESum').innerHTML=`<div class="tl">기대 물가 vs 실제 물가 읽기</div>`
         +`10년 기대 물가 <b>${b[1].toFixed(2)}%</b>(${b[2]}, 3개월 ${db>=0?'+':''}${db.toFixed(2)}) → ${bTxt}<br>`
         +`근원 PCE <b>${c[1].toFixed(2)}%</b>(${c[2]}, 3개월 ${dc>=0?'+':''}${dc.toFixed(2)}) · 기대 물가와 차이 <b>${gap>=0?'+':''}${gap.toFixed(2)}%p</b> ${gap>=0.5?'— 실제 물가가 시장 기대보다 꽤 높음':''}<br>`
-        +`흐름: ${tr}`
+        +`흐름: ${tr}<br>`
+        +(()=>{ const g3=c3[1]-b3[1], dg=gap-g3;   /* 간격 변화 (2026-12-17) */
+            return `두 곡선의 간격이 줄어드는 것은 <b>'물가가 잡히는 신호'</b>이자 <b>'물가가 잡혀서 생기는 금리 인하 여유'</b>로 함께 읽을 수 있습니다(신용 스프레드가 조용할 때 — 스프레드가 벌어지며 내리는 인하는 경기 악화 신호). `
+              +`지금 간격 <b>${gap.toFixed(2)}%p</b>(3개월 전 ${g3.toFixed(2)}) → `
+              +(dg<=-0.1?'<b style="color:#3fb950">줄어드는 중</b>':(dg>=0.1?'<b style="color:#e53935">벌어지는 중</b>':'<b style="color:#c5cad8">거의 그대로</b>')); })()
         +`<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 위 그래프의 숫자로 자동 판단한 것입니다 · 기대 물가 = 10년물 − 10년 실질금리(FRED T10YIE) · 2.5 이상 높음 · 1.8~2.5 안정 · 1.8 미만 낮음</div>`; }
   }
   if($('#ecoChY')){ const r=ecoRange(S.Y,1,0.1), yLo=Math.min(-1,r.lo), yHi=Math.max(6,r.hi), yN=Math.round(yHi-yLo);
@@ -22696,8 +22700,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v19';
-const KG_APP_BUILD = KG_APP_VER + ' 금리 화면: 실질 기준금리 선 색·순서(미국 초록 · 10년 붉은 · 한국 보라)';
+const KG_APP_VER = '12.17.-v21';
+const KG_APP_BUILD = KG_APP_VER + ' 금리 화면: 기대 물가 vs 실제 물가 카드 문장 다듬음(물가가 잡혀서 생기는 인하 여유)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
