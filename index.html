@@ -8505,9 +8505,11 @@ function selCslRows(){
 }
 function selCslProgText(){
   const M=cslScMap()||{}, u=selCslUniverse(), done=u.filter(x=>x.code in M).length;
+  const usAll=u.filter(x=>x.us), usOk=usAll.filter(x=>M[x.code] && M[x.code].total!=null).length;
+  const usTxt = usAll.length ? ` · 해외 채점 ${usOk}/${usAll.length}${usAll.length && !usOk && usAll.every(x=>x.code in M) ? ' <b style="color:#ef5350">(해외를 못 받음 — 워커 변수 SEC_UA 확인 후 ↻ 새로)</b>' : ''}` : '';
   const n=selCslRows().length;
   return (done<u.length ? `<b style="color:#d29922">채점 중 ${done} / ${u.length}</b> · ` : `채점 ${done}종목 완료 · `)
-       + `${CSL_MIN}점 이상 <b style="color:#e6edf3">${n}</b>종목`;
+       + `${CSL_MIN}점 이상 <b style="color:#e6edf3">${n}</b>종목` + usTxt;
 }
 async function selCslLoad(fresh){
   if(_cslTabBusy) return; _cslTabBusy=true;
@@ -8527,7 +8529,7 @@ async function selCslLoad(fresh){
     _cslUni=null;
     const uni=selCslUniverse().map(x=>x.code);
     for(let i=0;i<300 && cslScBusy;i++) await new Promise(r=>setTimeout(r,1000));   // 한국(체) 표가 채점 중이면 끝나길 기다린다
-    await ensureCslScores(uni);
+    await ensureCslScores(uni, {retry:true, force:!!fresh});
   }catch(e){ console.warn('[CANSLIM] 채점 오류:', e); }
   finally{ clearInterval(tm); _cslTabBusy=false; }
   tick();
@@ -16961,9 +16963,15 @@ function cslCellHtml(code){
 function cslPaintCells(codes){
   codes.forEach(c=>document.querySelectorAll('td.cslc[data-code="'+c+'"]').forEach(td=>td.innerHTML=cslCellHtml(c)));
 }
-async function ensureCslScores(codes){
+/* retry — 관심 › CANSLIM 에서 부른다: 못 받은 종목(null·fail)을 20분이 지나면 다시 받는다.
+   force(↻ 새로) 이면 바로 다시 받는다. 한국(체) 표는 예전처럼 하루 한 번만 (2026-12-16) */
+async function ensureCslScores(codes, opt){
   if(cslScBusy || typeof NARB_URL==='undefined') return;
-  const todo=[...new Set((codes||[]).map(cslKey).filter(c=>c && !(c in CSL_SC)))];
+  const o2=opt||{}, now=Date.now();
+  const again=c=>{ const v=CSL_SC[c]; if(v && v.total!=null) return false;
+    if(o2.force) return true; if(!o2.retry) return false;
+    return !(v && v.fail) || now-v.fail>20*60*1000; };
+  const todo=[...new Set((codes||[]).map(cslKey).filter(c=>c && (!(c in CSL_SC) || again(c))))];
   if(!todo.length) return;
   cslScBusy=true;
   const batches=[]; for(let i=0;i<todo.length;i+=3) batches.push(todo.slice(i,i+3));
@@ -16971,9 +16979,9 @@ async function ensureCslScores(codes){
     try{
       const d=await (await fetch(NARB_URL.replace(/\/+$/,'')+'/?cslscore='+b.join(','))).json();
       const got=new Set();
-      ((d&&d.items)||[]).forEach(it=>{ if(it&&it.code){ const k=cslKey(it.code)||it.code; got.add(k); CSL_SC[k]=it.ok?{total:it.total, s:it.s}:null; } });
-      b.forEach(c=>{ if(!got.has(c)) CSL_SC[c]=null; });
-    }catch(e){ b.forEach(c=>{ CSL_SC[c]=null; }); }
+      ((d&&d.items)||[]).forEach(it=>{ if(it&&it.code){ const k=cslKey(it.code)||it.code; got.add(k); CSL_SC[k]=it.ok?{total:it.total, s:it.s}:{fail:Date.now()}; } });
+      b.forEach(c=>{ if(!got.has(c)) CSL_SC[c]={fail:Date.now()}; });
+    }catch(e){ b.forEach(c=>{ CSL_SC[c]={fail:Date.now()}; }); }
     cslPaintCells(b);
   };
   try{
@@ -22517,8 +22525,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.16.-v3';
-const KG_APP_BUILD = KG_APP_VER + ' CANSLIM 미국 종목 채점(SEC 재무) · 관심 › CANSLIM 해외 포함';
+const KG_APP_VER = '12.16.-v4';
+const KG_APP_BUILD = KG_APP_VER + ' CANSLIM 못 받은 종목 다시 받기 · 해외 채점 수 표시';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
