@@ -1792,7 +1792,7 @@ function krDigits(x){
     <div class="srch-h">챠트 분석<span class="srch-sub">일봉 기준 · 종목분석 › 챠트 분석과 같은 내용</span></div>
     <div id="srchTa"></div>
    </div>
-   <!-- CANSLIM (2026-11-27) — 국내 종목만. 검색 화면에서는 점수 요약만 (2026-12-14) -->
+   <!-- CANSLIM (2026-11-27) — 국내·미국. 검색 화면에서는 점수 요약만 (2026-12-14) -->
    <div class="srch-sec" id="srchCslSec">
     <div class="srch-h">CANSLIM<span class="srch-sub">윌리엄 오닐 성장주 7항목 점수 · 자세한 내용은 종목분석 › CANSLIM</span></div>
     <div id="srchCsl"></div>
@@ -2462,7 +2462,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </ul>
 
    <h3>이 앱의 CANSLIM 점수 (종목분석 › CANSLIM)</h3>
-   <p>네이버 증권 자료로 일곱 항목을 각각 0~100점으로 매기고 평균을 냅니다. 항목별 기준은 아래와 같습니다. <b>N의 '새로운 것'(신제품·신사업)은 숫자로 잴 수 없어 주가 위치만 채점</b>하니, 사업 내용은 직접 확인하세요.</p>
+   <p>국내 종목은 네이버 증권 자료로, 미국 종목은 SEC 공시 재무와 야후 주가로 일곱 항목을 각각 0~100점으로 매기고 평균을 냅니다(미국은 기관 매수 I 자료가 없어 6항목 평균). 항목별 기준은 아래와 같습니다. <b>N의 '새로운 것'(신제품·신사업)은 숫자로 잴 수 없어 주가 위치만 채점</b>하니, 사업 내용은 직접 확인하세요.</p>
    <table>
     <tr><th>항목</th><th>쓰는 자료</th><th>100점</th><th>0점</th></tr>
     <tr><td>C</td><td>최근 실적 분기 EPS의 전년 같은 분기 대비 증가율</td><td>+25% 이상</td><td>감소</td></tr>
@@ -6858,7 +6858,7 @@ function renderWatchTable(){
     const cw = selReadRows('kg_watch_rows').filter(r=>String((Array.isArray(r)?r[0]:r&&r.code)||'').trim()).length;
     const ci = selReadRows('kg_invpf_rows').filter(r=>String((Array.isArray(r)?r[0]:r&&r.code)||'').trim()).length;
     const ck=(id,lbl,on)=>`<label class="div-chk" style="display:inline-flex;align-items:center;gap:3px;margin-right:8px;font-weight:500"><input type="checkbox" id="${id}"${on?' checked':''}><span>${lbl}</span></label>`;
-    capFilter = ck('selKr','국내',selFilter.kr) + ck('selUs','국외',selFilter.us)
+    capFilter = ck('selKr','국내',selFilterNow().kr) + ck('selUs','국외',selFilterNow().us)
               + `<span style="font-size:10.5px;color:#8b949e;margin-left:4px">관심 ${cw} · 보유 ${ci} · 추가 ${selReadRows('kg_addstk_rows').filter(r=>String((Array.isArray(r)?r[0]:(r&&r.code))||'').trim()).length}</span>`;
   }
   // 관심보유 · 장기종목 · 새로고침 순서로 한 줄에 둔다
@@ -6868,7 +6868,7 @@ function renderWatchTable(){
       + `<button type="button" data-selsub="own"${selSub==='own'?' class="on"':''}>관심보유</button>`
       + `<button type="button" data-selsub="wait"${selSub==='wait'?' class="on"':''}>대기 <b>${selReadRows(WAIT_KEY).filter(r=>String((Array.isArray(r)?r[0]:(r&&r.code))||'').trim()).length}</b></button>`
       + `<button type="button" data-selsub="long"${isLongTab()?' class="on"':''}>장기보유 <b>${lc.kr+lc.us}</b></button>`
-      + `<button type="button" data-selsub="csl"${selSub==='csl'?' class="on"':''} title="국내 종목 중 CANSLIM 총점 70점 이상">CANSLIM <b>${selCslRows().length}</b></button>`
+      + `<button type="button" data-selsub="csl"${selSub==='csl'?' class="on"':''} title="국내·해외 종목 중 CANSLIM 총점 70점 이상">CANSLIM <b>${selCslRows().length}</b></button>`
       + `<button type="button" data-selsub="div"${selSub==='div'?' class="on"':''} title="챠트 › 🎯 다이버전스 에서 찾은 국내 종목 (최근 10거래일)">다이버전스 <b>${new Set(selDivList().map(x=>x.code)).size}</b></button>`
       + `<button type="button" data-selsub="top20"${selSub==='top20'?' class="on"':''} title="한국 주간수익률 Top20 중 다빈도 등장 종목 (${SEL_TOP20_ASOF})">주간Top20 <b>${SEL_TOP20.length}</b></button>`
 
@@ -7011,7 +7011,8 @@ function renderWatchTable(){
       const clsTdUS = (isSel && !isLongSub) ? `<td class="cls-cell">${invCellHtml(rawCode)}</td>`
                                             : `<td class="cls-cell">${clsCellHtmlUS(ticker, nm||ticker)}</td>`;
       const swTdUS = (isSel && !isLongSub) ? `<td class="cls-cell">${swaitCellHtml(rawCode)}</td>` : '';
-      h+=`<tr>${swTdUS}<td class="mp-l kr-stk kr-stk-wrap"${addedBgUS}>${stkCell}</td>${clsTdUS}<td class="wusl" data-code="${escHtml(ticker)}" data-name="${escHtml(nm)}"${usLiveStyle}>${liveCell}</td><td>${roeStr}</td><td></td><td>—</td><td></td><td class="mp-r">${highStr}</td><td class="mp-r">${tgtCell}</td><td><span class="rsub">—</span></td><td class="mp-l rpt">${repCellUS}</td></tr>`;
+      const cslTdUS = isCsl ? `<td class="mp-c cslc" data-code="${escHtml(cslKey(ticker))}" data-name="${escHtml(nm)}" style="cursor:pointer">${cslCellHtml(ticker)}</td>` : '';
+      h+=`<tr>${swTdUS}<td class="mp-l kr-stk kr-stk-wrap"${addedBgUS}>${stkCell}</td>${cslTdUS}${clsTdUS}<td class="wusl" data-code="${escHtml(ticker)}" data-name="${escHtml(nm)}"${usLiveStyle}>${liveCell}</td><td>${roeStr}</td><td></td><td>—</td><td></td><td class="mp-r">${highStr}</td><td class="mp-r">${tgtCell}</td><td><span class="rsub">—</span></td><td class="mp-l rpt">${repCellUS}</td></tr>`;
       return;
     }
     if(isIdxRow && isDiv){
@@ -7140,7 +7141,8 @@ function renderWatchTable(){
   else if(isCsl){
     h+=`<tr class="add-row"><td colspan="13" style="padding:8px 6px;font-size:10.5px;color:#6e7681;text-align:left;white-space:normal;line-height:1.6">
       <span id="selCslProg">${selCslProgText()}</span><br>
-      범위: 한국(체) · 코스피200 · 코스닥100 · 관심보유 · 대기 · 장기보유 · 주간Top20 의 국내 종목 — 해외 종목은 CANSLIM 점수가 없어 빠집니다<br>
+      범위: 국내 — 한국(체) · 코스피200 · 코스닥100 · 관심보유 · 대기 · 장기보유 · 주간Top20 / 해외 — 미국(체) · 미국(반) · 관심보유 · 대기 · 장기보유<br>
+      해외는 SEC 공시 재무 + 야후 주가로 채점하고, 기관 매수(I) 자료가 없어 나머지 6항목 평균입니다 · SEC 재무가 없는 ETF 는 빠집니다<br>
       점수는 하루 동안 기억합니다 · CANSLIM 칸을 누르면 종목분석 › CANSLIM 으로 갑니다 · 높은 점수 순</td></tr>`;
   }
   else if(isTop20){
@@ -7304,7 +7306,7 @@ function renderWatchTable(){
   const rdb=$('#watchDataBtn'); if(rdb) rdb.onclick=()=>refreshWatchAll(rdb);
   // 선정주 필터 (시장 국내/국외 · 보기 관심/투자)
   if(watchPort==='invpf'){
-    const bindF=(id,key)=>{ const el=document.getElementById(id); if(el) el.onchange=()=>{ selFilter[key]=el.checked; renderWatchTable(); }; };
+    const bindF=(id,key)=>{ const el=document.getElementById(id); if(el) el.onchange=()=>{ selFilterNow()[key]=el.checked; renderWatchTable(); }; };
     bindF('selKr','kr'); bindF('selUs','us');
   }
   bindPinEvents(t, renderWatchTable, 'watch');
@@ -7854,6 +7856,8 @@ function etfResetMarket(market, tableEl, cfg, btn){
 // ══════ 선정주 포트폴리오 (관심·투자 통합, 배당 페이지와 동일 구조) ══════
 /* 선정주 거르기 — 국내·국외 둘 다 해제면 전부 보여준다 (기본값) */
 let selFilter = { kr:true, us:false };   // 처음 열면 국내만 보이게 한다 (둘 다 해제하면 전부)
+let selCslFilter = { kr:true, us:true };  // 관심 › CANSLIM 은 따로 — 처음엔 국내·해외 모두 (2026-12-16)
+const selFilterNow = () => (typeof selSub!=='undefined' && selSub==='csl') ? selCslFilter : selFilter;
 let selData = {};  // code → {price, rate, roe, ...}
 
 // 통합 종목 목록: kg_watch_rows(관심) + kg_invpf_rows(투자) 전부 병합
@@ -8144,8 +8148,10 @@ function selAllRows(){
   if(selSub==='top20'){
     return SEL_TOP20.map(r=>({code:r[0], name:r[1], isUS:false, watch:false, invest:false, cnt:r[2], mark:!!r[3]}));
   }
-  if(selSub==='csl'){       // CANSLIM 70점 이상 — 높은 점수 순
-    return selCslRows().map(r=>({code:r[0], name:r[1], isUS:false, watch:false, invest:false}));
+  if(selSub==='csl'){       // CANSLIM 70점 이상 — 높은 점수 순 · 위 국내/국외 체크를 따른다
+    const f=selCslFilter;
+    return selCslRows().map(r=>({code:r[0], name:r[1], isUS:/^US:/.test(r[0]), watch:false, invest:false}))
+      .filter(it=>(!f.kr && !f.us) ? true : (it.isUS ? !!f.us : !!f.kr));
   }
   if(selSub==='div'){       // 다이버전스 — 한 종목에 ▲▼ 가 함께 있어도 한 줄
     const seen=new Set();
@@ -8475,6 +8481,16 @@ function selCslUniverse(){
   try{ (window.divScanExtraCodes?window.divScanExtraCodes():[]).forEach(x=>add(x.code, x.name)); }catch(e){}
   ['invest','investkq'].forEach(p=>{ try{ (chartPortRows(p)||[]).forEach(r=>add(r[0], r[1])); }catch(e){} });
   ['kospi','kosdaq'].forEach(q=>{ try{ (window.divScanFallback?window.divScanFallback(q):[]).forEach(x=>add(x.code, x.name)); }catch(e){} });
+  /* 해외 — 미국(체) · 미국(반) · 관심보유 · 대기 · 장기보유의 미국 티커 (2026-12-16) */
+  const addUs=(c,n)=>{ const raw=String(c||'').trim(); if(/^\d/.test(raw)) return add(raw, n);
+    const k=(typeof usTk==='function') ? usTk(raw) : ''; if(!k || seen.has(k)) return; seen.add(k);
+    out.push({code:k, us:true, name:String(n||'').trim()||k}); };
+  ['usc','us'].forEach(p=>{ try{ (chartPortRows(p)||[]).forEach(r=>addUs(r[0], r[1])); }catch(e){} });
+  ['kg_watch_rows','kg_addstk_rows','kg_invpf_rows',WAIT_KEY].forEach(k=>{
+    try{ selReadRows(k).forEach(r=>{ const c=String((Array.isArray(r)?r[0]:(r&&r.code))||'').trim();
+      if(/^US:/i.test(c) || (typeof isUsCode==='function' && isUsCode(c))) addUs(c, Array.isArray(r)?r[1]:(r&&r.name)); }); }catch(e){}
+  });
+  try{ selLongAll().forEach(r=>{ if(!/^\d/.test(r[0])) addUs(r[0], r[1]); }); }catch(e){}
   _cslUni=out; _cslUniAt=Date.now();
   return out;
 }
@@ -8485,7 +8501,7 @@ function selCslRows(){
   return selCslUniverse()
     .filter(x=>{ const o=M[x.code]; return o && o.total!=null && o.total>=CSL_MIN; })
     .sort((a,b)=>M[b.code].total-M[a.code].total)
-    .map(x=>[x.code, x.name]);
+    .map(x=>[x.us ? 'US:'+x.code : x.code, x.name]);
 }
 function selCslProgText(){
   const M=cslScMap()||{}, u=selCslUniverse(), done=u.filter(x=>x.code in M).length;
@@ -16928,8 +16944,15 @@ let CSL_SC={};               // code -> {total, s} | null(못 받음)
 let cslScBusy=false;
 (function(){ try{ const o=JSON.parse(localStorage.getItem(CSL_SC_KEY)||'null'); if(o && o.date===invToday() && o.m) CSL_SC=o.m; }catch(e){} })();
 function cslScSave(){ try{ localStorage.setItem(CSL_SC_KEY, JSON.stringify({date:invToday(), m:CSL_SC})); }catch(e){} }
+/* CANSLIM 점수 키 — 국내 6자리 그대로, 미국은 'US:' 를 뗀 대문자 티커 (2026-12-16 미국 추가) */
+function cslKey(c){
+  const s=String(c==null?'':c).trim().toUpperCase().replace(/^US:/,'');
+  if(/^\d[0-9A-Z]{5}$/.test(s)) return s;
+  return (/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) ? s : '';
+}
 function cslScCol(v){ return v==null?'#8b92a6':v>=80?'#ef5350':v>=60?'#f2c800':v>=40?'#4dd0e1':'#2e9e4f'; }
 function cslCellHtml(code){
+  code=cslKey(code)||code;
   if(!(code in CSL_SC)) return '<span class="rsub">…</span>';
   const o=CSL_SC[code]; if(!o || o.total==null) return '<span class="rsub">—</span>';
   const tip=o.s?Object.entries(o.s).map(([k,v])=>k+' '+(v==null?'-':v)).join(' · '):'';
@@ -16940,7 +16963,7 @@ function cslPaintCells(codes){
 }
 async function ensureCslScores(codes){
   if(cslScBusy || typeof NARB_URL==='undefined') return;
-  const todo=[...new Set((codes||[]).filter(c=>/^\d[0-9A-Z]{5}$/.test(c) && !(c in CSL_SC)))];
+  const todo=[...new Set((codes||[]).map(cslKey).filter(c=>c && !(c in CSL_SC)))];
   if(!todo.length) return;
   cslScBusy=true;
   const batches=[]; for(let i=0;i<todo.length;i+=3) batches.push(todo.slice(i,i+3));
@@ -16948,7 +16971,7 @@ async function ensureCslScores(codes){
     try{
       const d=await (await fetch(NARB_URL.replace(/\/+$/,'')+'/?cslscore='+b.join(','))).json();
       const got=new Set();
-      ((d&&d.items)||[]).forEach(it=>{ if(it&&it.code){ got.add(it.code); CSL_SC[it.code]=it.ok?{total:it.total, s:it.s}:null; } });
+      ((d&&d.items)||[]).forEach(it=>{ if(it&&it.code){ const k=cslKey(it.code)||it.code; got.add(k); CSL_SC[k]=it.ok?{total:it.total, s:it.s}:null; } });
       b.forEach(c=>{ if(!got.has(c)) CSL_SC[c]=null; });
     }catch(e){ b.forEach(c=>{ CSL_SC[c]=null; }); }
     cslPaintCells(b);
@@ -16978,8 +17001,8 @@ function openCslView(port, code, name){
   cslPort=['kr','invest','investkq','invpf','long','csl','ftrend'].includes(port||'')?port:'kr';
   const ps=$('#cslPortSel'); if(ps) ps.value=cslPort;
   cslBuildList();
-  const want=/^\d[0-9A-Z]{5}$/.test(String(code||''))?String(code):'';
-  const first=(chartPortRows(cslPort)||[]).map(r=>String(r[0]||'')).find(c=>/^\d[0-9A-Z]{5}$/.test(c));
+  const want=cslKey(code);
+  const first=(chartPortRows(cslPort)||[]).map(r=>cslKey(r[0])).find(Boolean);
   cslPick(want||first||'', want?(name||''):'');
   cslBind();
 }
@@ -16993,9 +17016,9 @@ function cslBuildList(filter){
   const f=String(filter||'').toLowerCase(), seen=new Set();
   let h='';
   (chartPortRows(cslPort)||[]).forEach(r=>{
-    const code=String(r[0]||'').trim(), name=r[1]||code;
-    if(!/^\d[0-9A-Z]{5}$/.test(code) || seen.has(code)) return; seen.add(code);
-    if(f && !String(name).toLowerCase().includes(f) && !code.includes(f)) return;
+    const code=cslKey(r[0]), name=r[1]||code;
+    if(!code || seen.has(code)) return; seen.add(code);
+    if(f && !String(name).toLowerCase().includes(f) && !code.toLowerCase().includes(f)) return;
     h+=`<div class="cs-item${code===cslCode?' on':''}" data-code="${code}" data-name="${escHtml(name)}"><span class="cs-txt"><span class="cs-name">${escHtml(name)}</span><span class="cs-code">${code}</span></span></div>`;
   });
   if(!f && cslCode && !seen.has(cslCode))
@@ -17004,7 +17027,7 @@ function cslBuildList(filter){
   box.querySelectorAll('.cs-item').forEach(el=>el.onclick=()=>cslPick(el.dataset.code, el.dataset.name));
 }
 async function cslPick(code, name){
-  cslCode=String(code||''); cslName=name||(typeof kgNameOf==='function'?kgNameOf(cslCode):'')||cslCode;
+  cslCode=cslKey(code); cslName=name||(typeof kgNameOf==='function'?kgNameOf(cslCode):'')||cslCode;
   if(cslCode && typeof stkSet==='function') stkSet(cslCode, cslName);
   cslBuildList($('#cslSearch')?$('#cslSearch').value:'');
   const m=$('#cslMain'); if(!m) return;
@@ -17023,10 +17046,12 @@ async function cslPick(code, name){
 function cslBind(){
   const ps=$('#cslPortSel');
   if(ps && !ps._b){ ps._b=true; ps.onchange=()=>{ cslPort=ps.value; if(typeof stkSetPort==='function') stkSetPort(cslPort);
-    cslCode=''; cslBuildList(); const rows=chartPortRows(cslPort)||[]; const r=rows.find(x=>/^\d[0-9A-Z]{5}$/.test(String(x[0]||''))); cslPick(r?String(r[0]):'', r?r[1]:''); }; }
+    cslCode=''; cslBuildList(); const rows=chartPortRows(cslPort)||[]; const r=rows.find(x=>cslKey(x[0])); cslPick(r?cslKey(r[0]):'', r?r[1]:''); }; }
   const sc=$('#cslSearch');
   if(sc && !sc._b){ sc._b=true; sc.oninput=()=>cslBuildList(sc.value);
-    sc.onkeydown=e=>{ if(e.key!=='Enter') return; const c=krDigits(String(sc.value||'').trim()); if(c.length===6){ e.preventDefault(); cslPick(c, (typeof kgNameOf==='function'&&kgNameOf(c))||c); } }; }
+    sc.onkeydown=e=>{ if(e.key!=='Enter') return; const v=String(sc.value||'').trim(); const c=krDigits(v);
+      if(c.length===6){ e.preventDefault(); cslPick(c, (typeof kgNameOf==='function'&&kgNameOf(c))||c); }
+      else if(/^(US:)?[A-Za-z][A-Za-z.\-]{0,9}$/.test(v)){ e.preventDefault(); cslPick(v, ''); } }; }
   const tg=$('#cslSideToggle'), sd=$('#cslSide');
   if(tg && sd && !tg._b){ tg._b=true; const rz=$('#cslResizer');
     const paint=()=>{ const off=sd.style.display==='none'; if(rz) rz.style.display=off?'none':'block'; tg.classList.toggle('on',!off); };
@@ -17406,6 +17431,7 @@ const cslPct=(a,b)=>(a==null||b==null||b===0)?null:(a-b)/Math.abs(b)*100;
 const cslLvl=(v,steps)=>{ for(const [t,s] of steps) if(v>=t) return s; return 0; };
 const cslF=(v,d=1,u='%')=>(v==null||!isFinite(v))?'-':((v>0?'+':'')+(d===0?Math.round(v).toLocaleString('en-US'):v.toFixed(d))+u);
 function cslMA(arr, n, end){ if(end+1<n) return null; let s=0; for(let i=end-n+1;i<=end;i++) s+=arr[i]; return s/n; }
+const cslMkName = D => D.market==='US' ? 'S&P500' : (D.market==='KOSDAQ' ? '코스닥' : '코스피');
 function cslScore(D){
   const out={};
   /* C — 최근 실적 분기 EPS 전년 같은 분기 대비 */
@@ -17482,7 +17508,7 @@ function cslScore(D){
     const IX=D.idx||[], im=new Map(IX.map(r=>[r[0],r[1]]));
     const ret=(k)=>{ if(n<=k) return null; const a=px[n-1], b=px[n-1-k]; const ia=im.get(a[0]), ib=im.get(b[0]); if(ia==null||ib==null) return null;
       return {s:(a[1]/b[1]-1)*100, i:(ia/ib-1)*100, rel:((a[1]/b[1])/(ia/ib)-1)*100}; };
-    const r3=ret(63), r12=ret(Math.min(249,n-1)), mk=D.market==='KOSDAQ'?'코스닥':'코스피';
+    const r3=ret(63), r12=ret(Math.min(249,n-1)), mk=cslMkName(D);
     if(r3 && r12){
       const rel=r3.rel*.4+r12.rel*.6;
       it.score=rel>=30?100:rel>=10?70:rel>=0?40:0;
@@ -17501,12 +17527,12 @@ function cslScore(D){
       const fr0=T.find(r=>r.fr!=null), fr1=T.slice().reverse().find(r=>r.fr!=null);
       it.lines.push(`최근 ${T.length}거래일(${T[0].d.slice(5).replace('-','/')}~${T[T.length-1].d.slice(5).replace('-','/')}) 외국인 <b style="color:${narbCol(f)}">${cslF(f,0,'주')}</b> · 기관 <b style="color:${narbCol(o)}">${cslF(o,0,'주')}</b>`);
       if(fr0&&fr1) it.lines.push(`외국인 지분율 ${fr0.fr.toFixed(2)}% → ${fr1.fr.toFixed(2)}% (${cslF(fr1.fr-fr0.fr,2,'%p')})`);
-    } else it.lines.push('외국인·기관 매매 자료가 없습니다.');
+    } else it.lines.push(D.market==='US' ? '미국 종목은 기관 순매수 자료를 받지 못해 이 항목은 총점에서 뺍니다.' : '외국인·기관 매매 자료가 없습니다.');
     out.I=it;
   }
   {
     const it={k:'M', nm:'시장 방향', score:null, lines:[]};
-    const IC=(D.idx||[]).map(r=>r[1]), m=IC.length, mk=D.market==='KOSDAQ'?'코스닥':'코스피';
+    const IC=(D.idx||[]).map(r=>r[1]), m=IC.length, mk=cslMkName(D);
     if(m>=60){
       const last=IC[m-1], ma50=cslMA(IC,50,m-1), ma50p=cslMA(IC,50,m-11), ma200=m>=200?cslMA(IC,200,m-1):null;
       const a50=last>ma50, up50=ma50>ma50p, a200=ma200==null?null:last>ma200;
@@ -17529,7 +17555,7 @@ function cslRender(D, el, brief){
   const grade=tot==null?'-':tot>=80?'CAN SLIM 후보':tot>=60?'일부 충족':'기준 미달';
   const mBad=S.M.score===0;
   const pass=K.filter(k=>(S[k].score||0)>=80).join('·')||'없음', fail=K.filter(k=>S[k].score!=null && S[k].score<40).join('·')||'없음';
-  let h=`<div class="csl-head"><div><div class="csl-nm">${escHtml(D.name||(el?'':cslName)||D.code)} <span>${escHtml(D.code)} · ${D.market==='KOSDAQ'?'코스닥':'코스피'}</span></div>`
+  let h=`<div class="csl-head"><div><div class="csl-nm">${escHtml(D.name||(el?'':cslName)||D.code)} <span>${escHtml(D.code)} · ${D.market==='US'?'미국':cslMkName(D)}</span></div>`
    +`<div class="csl-sub">충족 ${pass} · 미달 ${fail}${mBad?' · <b style="color:#ef5350">시장(M) 하락 추세 — 신규 매수 보류</b>':''}</div></div>`
    +`<div class="csl-tot" style="border-color:${col(tot)}"><b style="color:${col(tot)}">${tot==null?'-':tot}</b><span>/100</span><em style="color:${col(tot)}">${grade}</em></div></div>`
    +`<div class="csl-bars">${K.map(k=>{ const v=S[k].score; return `<div class="csl-bar"><span class="l">${k}</span><span class="t"><i style="width:${v||0}%;background:${col(v)}"></i></span><span class="v" style="color:${col(v)}">${v==null?'-':v}</span></div>`; }).join('')}</div>`;
@@ -17538,7 +17564,7 @@ function cslRender(D, el, brief){
     return `<div class="csl-card" style="border-left-color:${col(v)}"><div class="csl-ch"><span class="csl-k" style="background:${col(v)}">${k}</span><b>${it.nm}</b><span class="csl-v" style="color:${col(v)}">${v==null?'-':v+'점'} · ${verdict(v)}</span></div>`
      +`<div class="csl-rule">기준: ${CSL_RULE[k]}</div><ul>${it.lines.map(t=>`<li>${t}</li>`).join('')}</ul></div>`; }).join('');
   const w=(D.warnings||[]).length?' · 알림: '+D.warnings.map(escHtml).join(' / '):'';
-  h+=`<div class="pmi-src">출처: 네이버 증권(m.stock.naver.com) 재무·시세·투자자 매매 — kg-nonarb 워커 ?csl=. 점수는 참고용 계산이며 자세한 기준은 STUDY › CANSLIM 에 있습니다. 자료 받은 때 ${String(D.fetchedAt||'').replace('T',' ').slice(0,16)} (UTC)${w}</div>`;
+  h+=`<div class="pmi-src">출처: ${D.market==='US' ? 'SEC EDGAR XBRL 공시 재무(분기는 달력 분기 기준) · 야후 주가·S&P500 — 기관 매수(I)는 자료가 없어 총점에서 뺌' : '네이버 증권(m.stock.naver.com) 재무·시세·투자자 매매'} — kg-nonarb 워커 ?csl=. 점수는 참고용 계산이며 자세한 기준은 STUDY › CANSLIM 에 있습니다. 자료 받은 때 ${String(D.fetchedAt||'').replace('T',' ').slice(0,16)} (UTC)${w}</div>`;
   m.innerHTML=h;
 }
 
@@ -22491,8 +22517,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.16.-v2';
-const KG_APP_BUILD = KG_APP_VER + ' 관심 장기보유 통합(국내·해외 체크) · CANSLIM 70+ 부메뉴';
+const KG_APP_VER = '12.16.-v3';
+const KG_APP_BUILD = KG_APP_VER + ' CANSLIM 미국 종목 채점(SEC 재무) · 관심 › CANSLIM 해외 포함';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
@@ -24149,7 +24175,7 @@ function srchInfoDraw(d){
   }
 }
 
-/* ⑤ CANSLIM — 국내 종목만 (2026-11-27) */
+/* ⑤ CANSLIM — 국내 + 미국(2026-12-16) */
 /* 챠트 분석 칸 (2026-12-14) — 종목분석 › 챠트 분석의 계산·카드를 그대로 쓴다 */
 async function srchLoadTa(code, seq){
   const sec=$('#srchTaSec'), el=$('#srchTa'); if(!sec||!el) return;
@@ -24167,7 +24193,8 @@ async function srchLoadTa(code, seq){
 }
 async function srchLoadCsl(code, us, seq){
   const sec=$('#srchCslSec'), el=$('#srchCsl'); if(!sec||!el) return;
-  if(us || !/^\d[0-9A-Z]{5}$/.test(code)){ sec.style.display='none'; return; }
+  code=cslKey(code);                                  // 미국 종목도 (2026-12-16)
+  if(!code){ sec.style.display='none'; return; }
   sec.style.display='';
   const hit=CSL_CACHE[code];
   if(hit && Date.now()-hit.at<3*3600*1000){ cslRender(hit.d, el, true); return; }
