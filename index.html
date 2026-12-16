@@ -11915,6 +11915,7 @@ function setEcoView(v){
   const show=(id,on)=>{ const el=$('#'+id); if(el) el.style.display=on?'':'none'; };
   show('ecoAll', v==='all'); show('trdIdx2', v==='risk'); show('trdPmi', v==='biz'); show('trdCpi', v==='cpi'); show('ecoJob', v==='job'); show('ecoRate', v==='rate'); show('ecoFx', v==='fx');
   const sec=$('#economy'); if(!sec || !sec.classList.contains('on')) return;   /* 경제 화면이 열려 있을 때만 그래프를 불러온다 */
+  try{ rtLiveLoad(); }catch(e){}   /* 미국 국채 금리 실시간 점 — 메뉴를 눌러 들어올 때도 (2026-12-16) */
   try{
     if(v==='all'){ pmiBuild(); ecoAllRender(); idx2Build(); cpiBuild(); ecoFxLoad(); }   /* 경제종합 — 위험지표·주가·환율을 받아 그린다 (v20) */
     if(v==='risk'){ idx2Build(); cpiBuild(); }   /* cpiBuild: 주가지수(S&P500·나스닥)를 받아 경제 화면 주가 그래프를 그린다 */
@@ -22609,8 +22610,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.16.-v8';
-const KG_APP_BUILD = KG_APP_VER + ' 미국 국채 금리 실시간 점(홈과 같은 시세)';
+const KG_APP_VER = '12.16.-v9';
+const KG_APP_BUILD = KG_APP_VER + ' 금리 실시간 점이 메뉴로 들어올 때도 붙도록';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
