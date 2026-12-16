@@ -3436,7 +3436,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowR"></div>
    <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-esp="10">10년</button><button data-efc>FOMC 전망</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 나스닥 고점 대비(회색 점선, 오른쪽 눈금) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmR" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
@@ -3445,6 +3445,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>한·미 금리차</b> - 미국 금리가 한국보다 많이 높으면 돈이 달러 쪽으로 가기 쉬워 원화가 약해지고 외국인 매도 요인이 됩니다.</li>
      <li><b>2년물·10년물</b> - 2년물은 앞으로의 기준금리 예상, 10년물은 성장과 물가 예상을 담습니다. 10년물이 오르면 미래 이익의 현재 가치가 줄어 성장주에 특히 부담입니다.</li>
      <li><b>장단기 금리차</b> - 10년물 − 2년물입니다. 마이너스(역전)가 오래 이어지면 경기 침체 신호로 읽혀 왔고, 역전이 풀리며 다시 플러스로 올라오는 때를 특히 주의해서 봅니다.</li>
+     <li><b>나스닥 고점 대비</b> - 회색 점선은 나스닥이 그때까지의 최고점보다 몇 % 아래인지입니다(오른쪽 눈금, 0% = 최고점). 10년물이 빠르게 오를 때 점선이 아래로 꺾이는지 보면 금리가 성장주에 주는 부담을 확인할 수 있습니다(예: 2022년 10년물 급등 · 나스닥 약 −33%).</li>
     </ul>
    </div>
    <div class="eco-sec">신용 스프레드<small>회사채 금리 − 국채 금리 · 단위 %p</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
@@ -3460,7 +3461,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>신용 스프레드</b> - 회사채 금리가 같은 만기 국채보다 얼마나 높은지입니다. 부도 위험이 크다고 보면 벌어집니다. 단위는 %p(뉴스와 같은 단위, 1%p = 100bp).</li>
      <li><b>신용 위험이 번지는 순서</b> - 한 막대에 BB(초록)와 CCC(붉은)를 겹쳐 그려, 막대 위 붉은 부분이 CCC 가 BB 보다 높은 만큼입니다. 위험은 보통 CCC → BB → BBB−AA → Baa−Aaa 순서로 번집니다. 붉은 부분만 자라면 약한 회사만 아픈 것, 초록 부분까지 자라고 선(BBB−AA·Baa−Aaa)이 오르면 우량 쪽까지 번지는 것입니다. 나스닥 흰 점선은 높낮이만 보여 줍니다.</li>
      <li><b>나스닥·충격 띠</b> - 회색 점선은 나스닥이 그때까지의 최고점보다 몇 % 아래인지입니다(오른쪽 눈금). 회색 띠는 금리·시장에 충격을 준 시점이고, 마우스를 올리면 x축 아래에 노란 글자로 사건 이름이 나옵니다. 나스닥이 빠질 때 Baa−Aaa 막대까지 붉어지면 신용 문제를 동반한 하락, 막대가 조용하면 금리·심리 중심의 하락으로 봅니다(예: 2022년).</li>
-     <li><b>Baa−Aaa 간격(막대)</b> - 약한 회사(Baa)와 우량 회사(Aaa) 금리 차이입니다. 평소 1%p 안팎이고, 위기 때는 약한 회사부터 돈줄이 끊겨 크게 벌어집니다(2008년 12월 3.38). 1% 를 넘는 부분은 진한 붉은색으로 표시됩니다. 1% 푸른 선은 1997년 이후 평균(약 0.96) 근처라 넘으면 주의 정도이고, 실제 경고는 1.5 붉은 선입니다(2001~02년 1.3~1.4 · 2015~16년 1.5 · 2020년 1.7 · 2008년 3.4).</li>
+     <li><b>Baa−Aaa 간격(막대)</b> - 약한 회사(Baa)와 우량 회사(Aaa) 금리 차이입니다. 평소 1%p 안팎이고, 위기 때는 약한 회사부터 돈줄이 끊겨 크게 벌어집니다(2008년 12월 3.38). 1~1.5% 부분은 황토색, 1.5% 를 넘는 부분은 붉은색으로 표시됩니다. 1% 푸른 선은 1997년 이후 평균(약 0.96) 근처라 넘으면 주의 정도이고, 실제 경고는 1.5 붉은 선입니다(2001~02년 1.3~1.4 · 2015~16년 1.5 · 2020년 1.7 · 2008년 3.4).</li>
      <li><b>Baa·Aaa</b> - 무디스가 매기는 회사채 등급입니다. Baa 는 투자등급 맨 아래(BBB급), Aaa 는 가장 우량한 회사입니다. 하이일드 1997~2023년 자료가 공개되지 않아 30년 흐름은 이 둘로 봅니다.</li>
      <li><b>CCC−BB 등급차</b> - 정크 중 가장 약한 CCC 와 정크 상위 BB 의 차이입니다. 약한 기업만 아플 때 먼저 벌어지고, 10%p 근처면 2015·2020 위기 때 수준입니다(2008년 약 16%p).</li>
      <li><b>BBB−AA 등급차</b> - 투자등급 안의 차이입니다. 이것까지 오르면 위험이 우량 기업 쪽으로 번진다는 뜻이라 경기 침체 신호로 격이 올라갑니다. 2015·2020년 약 2%p, 2008년 약 3.5%p 였습니다.</li>
@@ -10950,6 +10951,11 @@ function cpiSvg(id, S, o){
       const fc=se.barCol?(up?se.barCol[0]:se.barCol[1]):se.col;   /* barCol: [기준 위 색, 아래 색] (2026-12-05) */
       /* split: 다른 선(물가) 값을 넘는 윗부분만 다른 색 (2026-12-09) — 소매판매 전년비 중 물가 위 = 실제 소비 증가 */
       const sp=se.split && up ? (se.split.v!=null ? se.split.v : (()=>{ const P=(S.find(x=>x.k===se.split.k)||{pts:[]}).pts; let c=null; for(const q of P){ if(q[1]!=null && q[2]<=p[2]) c=q[1]; } return c; })()) : null;
+      /* split2: 둘째 경계 위는 또 다른 색 (2026-12-17) — Baa−Aaa 1~1.5 황토 · 1.5 이상 붉은색 */
+      if(sp!=null && se.split2 && p[1]>se.split2.v && se.split2.v>sp && sp>=se.bar){ const yc=Y(sp), y2=Y(se.split2.v), X=(x-bw/2+0.4).toFixed(1), Wd=(bw-0.8).toFixed(1);
+        s+=`<rect x="${X}" y="${yc.toFixed(1)}" width="${Wd}" height="${Math.max(0.5,yb-yc).toFixed(1)}" fill="${fc}" fill-opacity=".68"/>`
+          +`<rect x="${X}" y="${y2.toFixed(1)}" width="${Wd}" height="${Math.max(0.5,yc-y2).toFixed(1)}" fill="${se.split.col}" fill-opacity=".9"/>`
+          +`<rect x="${X}" y="${y.toFixed(1)}" width="${Wd}" height="${Math.max(1,y2-y).toFixed(1)}" fill="${se.split2.col}" fill-opacity=".9"/>`; return; }
       if(sp!=null && p[1]>sp && sp>=se.bar){ const yc=Y(sp);
         s+=`<rect x="${(x-bw/2+0.4).toFixed(1)}" y="${yc.toFixed(1)}" width="${(bw-0.8).toFixed(1)}" height="${Math.max(0.5,yb-yc).toFixed(1)}" fill="${fc}" fill-opacity=".68"/>`
           +`<rect x="${(x-bw/2+0.4).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-0.8).toFixed(1)}" height="${Math.max(1,yc-y).toFixed(1)}" fill="${se.split.col}" fill-opacity=".9"/>`; return; }
@@ -11514,7 +11520,14 @@ function ecoRender(){
     const u=ecoLastPt(S.F[0]), k=ecoLastPt(S.F[1]);
     const lf=ECO_FED[ECO_FED.length-1], lk=ECO_BOK[ECO_BOK.length-1];
     $('#ecoLegF').innerHTML=`<span class="it"><span class="c">한·미 금리차(미국 위쪽 − 한국) <b style="color:#e6e9f0">${(u[1]-k[1]).toFixed(2)}%p</b></span></span>`; }
-  if($('#ecoChY')){ const r=ecoRange(S.Y,1,0.1); cpiSvg('ecoChY', S.Y, {lo:Math.min(-1,r.lo), hi:Math.max(6,r.hi), step:1, ref:0, u:'%', leg:true});
+  if($('#ecoChY')){ const r=ecoRange(S.Y,1,0.1), yLo=Math.min(-1,r.lo), yHi=Math.max(6,r.hi), yN=Math.round(yHi-yLo);
+    /* 나스닥 고점 대비 하락률 (2026-12-17) — 신용 스프레드 장기 흐름과 같은 방식. 0%=맨 위, 오른쪽 눈금. 고점 = 받은 10년 주간 자료 안의 최고치(2015년 이후라 사상 최고와 같음) */
+    let SY=S.Y, ax2=null;
+    if(CPI_ST.idx && CPI_ST.idx.nq && CPI_ST.idx.nq.length>2){ let mx=0; const DD=CPI_ST.idx.nq.map(p=>{ if(p[3]>mx) mx=p[3]; return [p[0], (p[3]/mx-1)*100, p[2]]; });
+      const Dw=DD.filter(p=>p[0]>=CPI_T0-14*86400000), mn=Math.min(-5, ...Dw.map(p=>p[1])), dst=Math.max(1, Math.ceil(-mn*1.05/yN/(-mn>40?5:1))*(-mn>40?5:1)), dLo=-dst*yN;
+      SY=S.Y.concat([{k:'ynq', nm:'나스닥 고점 대비', col:'#9aa0a6', dash:1, top:1, raw:1, dec:1, u:'%', pts:DD.map(p=>[p[0], yHi+(yHi-yLo)*p[1]/(-dLo), p[2], p[1]])}]);
+      ax2={lo:dLo, hi:0, col:'#9aa0a6', u:'%'}; }
+    cpiSvg('ecoChY', SY, Object.assign({lo:yLo, hi:yHi, step:1, ref:0, u:'%', leg:true}, ax2?{ax2out:1, ax2}:{}));
     const sp=ecoLastPt(S.Y[0]), y2=ecoLastPt(S.Y[1]), y10=ecoLastPt(S.Y[2]);
     $('#ecoLegY').innerHTML=ecoLegItem(S.Y[0], (sp[1]>0?'+':'')+sp[1].toFixed(2)+'%p', sp[1]<0?'역전(10년 &lt; 2년)':'정상(10년 &gt; 2년)')
       ; }
@@ -11675,9 +11688,9 @@ function ecoCr2Render(){
   if($('#ecoChBaa')){   /* 동영상형 장기 그래프 (2026-12-10) */
     const mp=A=>A.filter(r=>r[0]>='1997-01').map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')]);
     const hy=HY6.map(r=>[Date.UTC(2000+ +r[0].slice(0,2), +r[0].slice(2,4)-1, +r[0].slice(4,6)), r[1], '20'+r[0].slice(0,2)+'.'+r[0].slice(2,4)+'.'+r[0].slice(4,6)]);
-    /* Baa−Aaa 간격 막대 (2026-12-12) — 1% 넘는 부분은 진한 붉은색 (1% 붉은 선과 같은 기준) */
+    /* Baa−Aaa 간격 막대 — 1~1.5 황토색, 1.5 넘는 부분은 붉은색 (2026-12-17) */
     const AA=Object.fromEntries(ECO_AAA.map(r=>[r[0],r[1]])), GAP=ECO_BAA.filter(r=>r[0]>='1997-01' && AA[r[0]]!=null).map(r=>[r[0], +(r[1]-AA[r[0]]).toFixed(2)]);
-    const S0=[{k:'lgap', nm:'Baa−Aaa 간격', col:'#5aa9ff', bar:0, split:{v:1.0, col:'#b71c1c'}, mon:1, dec:2, u:'%p', pts:GAP.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
+    const S0=[{k:'lgap', nm:'Baa−Aaa 간격', col:'#5aa9ff', bar:0, split:{v:1.0, col:'#c98b2b'}, split2:{v:1.5, col:'#e53935'}, mon:1, dec:2, u:'%p', pts:GAP.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
              {k:'lhy', nm:'하이일드', col:'#ef5350', dec:2, u:'%p', pts:hy},
              {k:'lbaa', nm:'Baa', col:'#3fb950', mon:1, dec:2, u:'%p', pts:mp(ECO_BAA)},
              {k:'laaa', nm:'Aaa', col:'#f2c800', mon:1, dec:2, u:'%p', pts:mp(ECO_AAA)}];
@@ -22623,8 +22636,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v9';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 그래프 숫자 카드 반투명 · 금리 화면 경고선';
+const KG_APP_VER = '12.17.-v11';
+const KG_APP_BUILD = KG_APP_VER + ' 금리 화면: 국채 금리 그래프에 나스닥 고점 대비 하락률 · Baa−Aaa 막대 색 구간';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
