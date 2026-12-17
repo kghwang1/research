@@ -937,6 +937,7 @@
   .cpi-now .lead{font-size:14px;font-weight:700;color:#f2c800}
   /* 추세 › 지수분석2 (2026-11-16) */
   .i2-now{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 0 10px}
+  #i2Now{grid-template-columns:1fr 1fr}   /* 위험지표 카드 2개 (2026-12-18) */
   @media(max-width:700px){ .i2-now{grid-template-columns:1fr 1fr} }
   .i2-now .it{border:1px solid #6b7385;border-radius:8px;padding:6px 8px;background:var(--panel2)}   /* 회색 테두리 (2026-12-05) */
   .i2-now .nm{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}
@@ -3357,8 +3358,9 @@ DPS ÷ 배당수익률 = ?</code></pre>
     </ul>
    </div>
    <div class="eco-sec">사모신용 — BDC · 운용사 (주가)<small>기둥 = S&amp;P 대비 3개월</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
+   <div class="pmi-sub" style="padding:0 2px 8px;font-size:14.3px;color:#f2c800">S&amp;P 대비 3개월<span style="font-size:12.9px;color:#ffffff"> · 흰선 0 = S&amp;P500 과 같음 · 빨간 점선 −5% = 경고 · 배당 포함</span></div><!-- 제목 아래로 옮김 (2026-12-18) -->
    <div class="eco-gc" id="ecoGgPc" style="--n:3"></div>
-   <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0;font-size:14.3px;color:#f2c800">S&amp;P 대비 3개월<span style="font-size:12.9px;color:#ffffff"> · 흰선 0 = S&amp;P500 과 같음 · 빨간 점선 −5% = 경고 · 배당 포함</span></div><div id="ecoChPc"></div></div>
+   <div class="ixa-card"><div id="ecoChPc"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
@@ -13032,7 +13034,7 @@ function i2Render(){
   $('#i2ZoneA').innerHTML=yZoneLegend(['hy','move']); $('#i2ZoneB').innerHTML=yZoneLegend(['vix','fg']);
   /* 하이일드·MOVE·VIX 카드를 누르면 STUDY 의 해당 부메뉴로 (2026-11-25) */
   window.i2GoStudy=k=>{ goSub('study'); const b=document.querySelector('.stu-bar .sf[data-s="'+k+'"]'); if(b) b.click(); };
-  $('#i2Now').innerHTML=K.map(k=>{ const D=I2_DEF[k], t=T[k], z=D.zone(t.v);
+  $('#i2Now').innerHTML=['hy','move'].map(k=>{ const D=I2_DEF[k], t=T[k], z=D.zone(t.v);   /* VIX·공포탐욕 카드 삭제 (2026-12-18) */
     const go=(k==='hy'||k==='move'||k==='vix')?` onclick="i2GoStudy('${k}')" style="cursor:pointer" title="STUDY › ${D.nm} 로 가기"`:'';
     return `<div class="it"${go}><div class="nm" style="color:${D.col}"><i style="background:${D.col}"></i>${D.sh}<span class="zn" style="color:${z.c}">${z.t}</span></div>`
      +`<div class="vv" style="color:${D.col}">${i2Fmt(k,t.v)}<small>${{hy:'%p',move:'bp',vix:'%',fg:'점'}[k]}</small></div>`
@@ -22787,8 +22789,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v2';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 레버리지론 제목·−4% 기준선·카드 등락 표기·해설 정리';
+const KG_APP_VER = '12.18.-v3';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: VIX·공포탐욕 카드 삭제 · 사모신용 설명 줄을 제목 아래로';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
