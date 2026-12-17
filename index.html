@@ -3370,9 +3370,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <ul>
      <li><b>핵심</b> - BIZD만 빠지면 대출 부실 쪽(즉 돈을 빌린 회사가 부실해짐)이고, 운용사만 빠지면 돈이 빠져나가는 사업 쪽 문제입니다.</li>
      <li><b>BDC (BIZD)</b> - BDC 는 은행 대출이나 회사채가 어려운 중견 기업에 직접 돈을 빌려주는 상장 회사이고, BIZD 는 그 묶음 ETF 입니다. 대출을 직접 들고 있어 사모신용 부실에 가장 먼저 반응합니다.</li>
-     <li><b>배당 포함</b> - S&amp;P 대비 값은 모두 배당을 포함한 가격(SPY 포함)으로 계산합니다.</li>
      <li><b>사모신용 운용사</b> - 사모신용 돈을 굴리고 수수료를 받는 회사</li>
-     <li><b>S&amp;P 대비 3개월</b> - 최근 3개월 동안 S&amp;P500(SPY)보다 몇 % 더 오르거나 빠졌는지입니다. 선의 각 점이 그 주의 "S&amp;P 대비 3개월" 값입니다. 매주 그 시점에서 거꾸로 3개월을 계산해 이은 선입니다.<br>흰선 0 = S&amp;P 와 같음, 빨간 점선 −5% = 경고 기준.</li>
      <li><b>운용사 판단</b> - 운용사 주가는 시장보다 크게 움직이는 주식이라 S&amp;P 가 빠질 때 더 빠지는 게 보통입니다. 그 몫(베타, 최근 2년 주간 수익률로 계산)을 감안하고도 5%p 넘게 더 빠질 때만 약하다고 봅니다.</li>
      <li><b>1년 최고가 대비</b> - 1년 중 가장 높았던 주가에서 떨어진 정도입니다(주가 기준). <span id="ecoPcDD">불러오는 중</span></li>
     </ul>
@@ -22793,8 +22791,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v51';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 해설 핵심 "돈을 빌린 회사"';
+const KG_APP_VER = '12.17.-v52';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 해설 배당 포함·S&P 대비 3개월 줄 삭제';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
