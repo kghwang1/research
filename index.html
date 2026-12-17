@@ -3307,8 +3307,9 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </div>
    <!-- 신용 위험 — 금리 화면에서 옮김 (2026-12-17): 신용 스프레드 → 사각지대 → 사모신용 운용사 → 은행 대출 기준 -->
    <div class="eco-sec">금리 스프레드<small>회사채 금리 − 국채 금리 · 단위 %p</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
+   <div class="pmi-sub" style="padding:0 2px 8px;font-size:14.3px;font-weight:700;color:#f2c800">신용 위험이 번지는 순서 — <i style="font-style:normal;color:#ef5350">CCC</i> · <i style="font-style:normal;color:#3fb950">BB</i> · <i style="font-style:normal;color:#5aa9ff">BBB−AA</i> · <i style="font-style:normal;color:#f2c800">Baa−Aaa</i></div><!-- 제목 아래로 옮김 (2026-12-18) -->
    <div class="eco-gc" id="ecoGgCr" style="--n:4"></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>신용 위험이 번지는 순서&nbsp;—&nbsp;<i style="font-style:normal;color:#ef5350">CCC</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#3fb950">BB</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#5aa9ff">BBB−AA</i>&nbsp;·&nbsp;<i style="font-style:normal;color:#f2c800">Baa−Aaa</i></b></div><div id="ecoChC4"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div id="ecoChC4"></div></div>
    <!-- 신용 스프레드 순서 (2026-12-17): 카드 4개 → 신용 위험이 번지는 순서 → 신호등 → 장기 흐름(+읽기) · 등급간 위험 수당 그래프는 번지는 순서와 겹쳐 삭제(CCC·BBB−AA 같고, CCC−BB 는 막대 위 붉은 부분) -->
    <div class="eco-sum" id="ecoCrSig" style="margin-top:10px"></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>금리 스프레드 장기 흐름</b><span class="eco-sp"><button data-elsp="30">30년</button></span></div></div><div id="ecoLegBaa" class="cpi-leg"></div><div id="ecoChBaa"></div><div class="i2-zl" id="ecoZlBaa"></div></div>
@@ -22789,8 +22790,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v3';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: VIX·공포탐욕 카드 삭제 · 사모신용 설명 줄을 제목 아래로';
+const KG_APP_VER = '12.18.-v4';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 신용 위험이 번지는 순서 줄을 금리 스프레드 제목 아래로';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
