@@ -11665,8 +11665,8 @@ const ECO_CRS=[   /* g: 'bd' 레버리지론 ETF(사각지대), 'pc' 사모신�
   /* 선 색 (2026-12-17): BKLN 붉은색 · SRLN 황토색(Baa−Aaa 막대와 같은 #c98b2b) · HYG 회색 실선 */
   /* HYG — 하이일드 채권 ETF, 대출(BKLN·SRLN)과 채권 비교용 (2026-12-17). 고정금리라 금리에도 움직인다. 기준: 2018년 말 약 −6% · 2022년 약 −15% · 2020년 3월 약 −20% */
   {k:'HYG', nm:'HYG', col:'#9aa0a6', g:'bd', ds:'하이일드 채권 묶음 ETF 주가 — 고정금리라 금리에도 움직임', B:[0,3,8,15,30]},
-  {k:'BIZD', nm:'BIZD', col:'#b48cff', g:'pc', ds:'사모신용 대출을 직접 들고 있는 상장회사(BDC) 묶음 ETF 주가', B:[0,5,12,25,50]},
-  {k:'OWL', nm:'OWL', col:'#ef5350', g:'pc', ds:'Blue Owl — 사모신용 대출 운용사 주가', B:[0,15,30,50,75]},
+  {k:'BIZD', nm:'BIZD', col:'#ef5350', g:'pc', ds:'사모신용 대출을 직접 들고 있는 상장회사(BDC) 묶음 ETF 주가', B:[0,5,12,25,50]},
+  {k:'OWL', nm:'OWL', col:'#5aa9ff', g:'pc', ds:'Blue Owl — 사모신용 대출 운용사 주가', B:[0,15,30,50,75]},
   {k:'ARES', nm:'ARES', col:'#3fb950', g:'pc', ds:'Ares — 사모신용 대형 운용사 주가', B:[0,15,30,50,75]},
   /* APO·BX·KKR 삭제 (2026-12-17) — 보험·부동산·사모펀드 비중이 커 사모신용 신호가 흐려짐. 사모신용이 본업에 가까운 OWL·ARES 만 남김 */
   ];
@@ -22793,8 +22793,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v48';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 부도율 표 하이일드·대출 사이 세로줄';
+const KG_APP_VER = '12.17.-v49';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 선 색 BIZD 빨강 · OWL 파랑 · ARES 초록';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
