@@ -3366,7 +3366,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </div>
    <div class="eco-sec">사모신용 — BDC · 운용사 (주가)<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="eco-gc" id="ecoGgPc" style="--n:3"></div>
-   <div class="ixa-card"><div id="ecoChPc"></div></div>
+   <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0">S&amp;P500(SPY) 대비 상대강도 · 기간 처음 = 100 · 100 위 = S&amp;P 보다 강함 · 배당 포함</div><div id="ecoChPc"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
@@ -3375,7 +3375,10 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>BIZD 비교 방법</b> - BIZD 는 배당이 연 10% 안팎이라 주가끼리 비교하면 분기마다 2~3%p 약하게 나옵니다. 그래서 판단 문구는 배당을 포함한 3개월 수익률로 S&amp;P500(SPY)과 비교합니다. 카드 기둥(1년 최고가 대비 하락률)은 주가 그대로입니다.</li>
      <li><b>사모신용 운용사</b> - 사모신용 돈을 굴리고 수수료를 받는 회사들로, 이 업계 건전성의 체감 지표입니다. 함께 S&amp;P500 보다 약하면 경고입니다.</li>
      <li><b>OWL</b> Blue Owl(사모신용 대출) · <b>ARES</b> Ares(사모신용 대형) - 사모신용이 본업에 가까운 두 곳만 봅니다. Apollo·Blackstone·KKR 은 보험·부동산·사모펀드 비중이 커 사모신용 신호가 흐려져 뺐습니다.</li>
-     <li><b>그래프</b> - 주마다 그때의 1년 최고가 대비 하락률입니다(0 = 1년 최고가). 그래프 끝 값 = 카드 큰 숫자.</li>
+     <li><b>그래프</b> - BIZD·OWL·ARES 를 S&amp;P500(SPY)으로 나눈 상대강도입니다. 기간 처음 = 100, 선이 오르면 S&amp;P 보다 강하고 내리면 약합니다. 배당 포함 가격으로 계산합니다.</li>
+     <li><b>S&amp;P 대비 추세</b> - 상대강도가 자기 40주(약 200일) 평균 아래로 내려가 있으면 S&amp;P 보다 약한 흐름이 이어지는 중입니다.</li>
+     <li><b>시장 영향을 뺀 비교</b> - 운용사 주가는 시장보다 크게 움직이는 주식(베타)이라, S&amp;P 가 빠지면 더 빠지는 게 보통입니다. 그래서 '베타 × S&amp;P 변동'을 기대 변동으로 보고, 실제가 그보다 5%p 넘게 더 빠질 때만 경고합니다. 베타는 최근 2년 주간 수익률로 계산합니다.</li>
+     <li><b>카드 기둥</b> - 각자의 1년 최고가 대비 하락률입니다(주가 기준).</li>
     </ul>
    </div>
    <div class="eco-sec">은행 대출 기준 (SLOOS)<small>기준을 조인 은행 % − 푼 은행 % · 기업대출 · 분기</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
@@ -11712,7 +11715,7 @@ async function ecoCrLoad(){
   try{ const got=await Promise.all([...ECO_CRS.map(d=>one(d.k)), one('SPY')]);   /* SPY = S&P500 배당 포함 비교용 (2026-12-17) */
     const spy=got.pop();
     if(got.some(Boolean)){ const o={}, oa={}; ECO_CRS.forEach((d,i)=>{ if(got[i]){ o[d.k]=got[i].p; if(got[i].a) oa[d.k]=got[i].a; } });
-      ECO_CRL.pts=o; ECO_CRL.adj=oa; ECO_CRL.spyAdj=spy&&spy.a; ECO_CRL.at=Date.now(); ECO_CRL.err=''; }
+      ECO_CRL.pts=o; ECO_CRL.adj=oa; ECO_CRL.spyAdj=spy&&spy.a; ECO_CRL.spyP=spy&&spy.p; ECO_CRL.at=Date.now(); ECO_CRL.err=''; }
     else ECO_CRL.err='주가를 불러오지 못했습니다 (시황 중계서버 응답 없음)';
   }catch(e){ ECO_CRL.err='주가를 불러오지 못했습니다'; console.warn('[eco cr]', e); }
   ECO_CRL.busy=false;
@@ -11729,6 +11732,30 @@ function ecoDDDraw(id, S, emp){
   let lo=-30, st=10;
   if(S.length){ const mn=Math.min(...S.flatMap(se=>se.pts.map(p=>p[1]))); st=mn>-12?2:(mn>-30?5:(mn>-60?10:20)); lo=Math.floor((mn-st*0.3)/st)*st; }
   cpiSvg(id, S, {lo, hi:0, step:st, ref:0, u:'%', leg:true, empty:S.length?'':emp});
+}
+/* S&P500 대비 비교 도구 (2026-12-17) — 종목과 SPY 를 같은 주(週)끼리 짝짓는다.
+   배당 포함 수정 종가(adj)가 둘 다 있으면 그것으로, 없으면 주가로. 반환 [[t, 종목, SPY], …] */
+function ecoRSPairs(k){
+  const A=ECO_CRL.adj||{}, P=ECO_CRL.pts||{};
+  let X=null, S=null, tr=false;
+  if(A[k]&&ECO_CRL.spyAdj){ X=A[k]; S=ECO_CRL.spyAdj; tr=true; }
+  else if(P[k]&&ECO_CRL.spyP){ X=P[k]; S=ECO_CRL.spyP; }
+  if(!X||!S) return null;
+  const m=new Map(S.map(q=>[q[0],q[1]])), out=[];
+  X.forEach(q=>{ const v=m.get(q[0]); if(v!=null&&v>0&&q[1]>0) out.push([q[0], q[1], v]); });
+  return out.length>=30?{pairs:out, tr}:null;
+}
+/* 베타 보정 3개월 — 최근 104주 주간 수익률로 베타를 구하고, 기대 변동 = 베타 × SPY 3개월 변동, 초과 = 실제 − 기대 */
+function ecoBetaEx(R){
+  const P=R.pairs, n=P.length, W=P.slice(Math.max(1,n-104));
+  const rx=[], rs=[]; for(let i=1;i<W.length;i++){ rx.push(W[i][1]/W[i-1][1]-1); rs.push(W[i][2]/W[i-1][2]-1); }
+  const mx=rx.reduce((a,b)=>a+b,0)/rx.length, ms=rs.reduce((a,b)=>a+b,0)/rs.length;
+  let cv=0, vs=0; for(let i=0;i<rx.length;i++){ cv+=(rx[i]-mx)*(rs[i]-ms); vs+=(rs[i]-ms)**2; }
+  const beta=vs?cv/vs:1, e=P[n-1], t=e[0]-91*86400000; let m=P[0]; for(const q of P){ if(q[0]<=t) m=q; else break; }
+  const act=(e[1]/m[1]-1)*100, mkt=(e[2]/m[2]-1)*100, exp=beta*mkt;
+  /* 상대강도 추세 — 비율이 40주(약 200일) 평균보다 위·아래 */
+  const rr=P.map(q=>q[1]/q[2]), L=rr.slice(-40), ma=L.reduce((a,b)=>a+b,0)/L.length, now=rr[rr.length-1];
+  return {beta, act, mkt, exp, ex:act-exp, above:now>=ma, gapMA:(now/ma-1)*100};
 }
 function ecoRelDraw(id, S, emp){
   let lo=50, hi=150, st=25;
@@ -11910,7 +11937,11 @@ function ecoCrRender(){
       const r3=(e[1]/ago(91)[1]-1)*100, r12=(e[1]/ago(364)[1]-1)*100, ddt=(dd<0.05?'0':'−'+dd.toFixed(1))+'%';
       return ecoGc({nm:d.nm, col:d.col, ds:d.ds, v:dd, B:d.B, fmt:x=>'−'+x+'%', lbl:ddt, sh:(dd<0.5?'0':'−'+Math.round(dd))+'%', rows:[['3개월',ecoChg(r3,1,'%')],['1년',ecoChg(r12,1,'%')]]}); }).join(''); };
   ggS('bd','ecoGgBd'); ggS('pc','ecoGgPc');
-  ecoDDDraw('ecoChPc', SP, emp);
+  /* 사모신용 그래프 = S&P500(SPY) 대비 상대강도 (2026-12-17). 종목 ÷ SPY, 기간 처음 = 100 */
+  { const SR=ECO_CRS.filter(d=>d.g==='pc').map(d=>{ const R=ecoRSPairs(d.k); if(!R) return null;
+      const a=ecoRel(R.pairs.map(q=>[q[0], q[1]/q[2], new Date(q[0]).toISOString().slice(0,10).replace(/-/g,'.')]));
+      return a.length?{k:'rs_'+d.k, nm:d.nm, col:d.col, dec:1, u:'', pts:a}:null; }).filter(Boolean);
+    ecoRelDraw('ecoChPc', SR, emp); }
   /* 은행 대출 기준 SLOOS — 대형·중견(막대) · 소기업(점선) */
   const qt=m=>Date.UTC(+m.slice(0,4), +m.slice(5,7)-1, 15)+30*86400000;   /* 분기 가운데쯤 */
   const SL=[{k:'sl_lm', nm:'대형·중견기업', col:'#ef8a50', barCol:['#ef5350','#3fb950'], bar:0, q:1, dec:1, u:'%', pts:ECO_SL.map(r=>[qt(r[0]), r[1], ecoSlLbl(r[0])])},
@@ -11987,12 +12018,18 @@ function ecoCmRender(){
       /* 형식 (2026-12-07 수정): 위기 곳 수 · S&P 대비 5%p 이상 더 하락한 회사 · 판단 */
       const bad=D.filter((o,i)=>Z[i]>=2), nm=A=>A.map(o=>`${o.d.nm}(${sg(o.x.r3,1)}%)`).join(', ');
       const l1=`<b>운용사 위기</b>: ${D.length}곳 중 ${nBad}곳`+(bad.length?' ('+bad.map(o=>o.d.nm).join('·')+')':'');
-      let l2='', l3='';
-      if(sp3!=null){ const wk=D.filter(o=>o.x.r3-sp3<=-5);
-        l2=`<b>S&amp;P500(${sg(sp3,1)}%) 대비</b>: `+(wk.length?`${nm(wk)} 는 5%p 이상 더 하락`:'5%p 이상 더 하락한 곳 없음');
-        l3='<b>판단</b>: '+(wk.length>=2?'사모신용 업계 걱정이 주가에 반영 중':(wk.length>=1?'한 곳만 약함 — 업계 전체보다 그 회사 사정일 가능성':'업계만의 특별한 경고 없음')); }
-      else { l2=spT; l3='<b>판단</b>: '+(nBad>=2?'사모신용 업계 걱정이 주가에 반영 중':'S&amp;P500 자료가 오면 판단'); }
-      const el=$('#ecoCmPc'); if(el) el.innerHTML=`<div class="tl">사모신용 — BDC · 운용사</div>${lB?`<div>${lB}</div>`:''}<div>${l1}</div><div>${l2}</div><div>${l3}</div>`; } }
+      let l2='', l3='', lR='';
+      /* 베타 보정 (2026-12-17) — 운용사는 시장보다 크게 움직이는 주식이라, 베타 × S&P 변동을 빼고 남는 하락만 본다 */
+      const BX=D.map(o=>{ const R=ecoRSPairs(o.d.k); return R?{o, b:ecoBetaEx(R)}:null; }).filter(Boolean);
+      if(BX.length){ const f=x=>(x>=0?'+':'')+x.toFixed(1);
+        l2='<b>시장 영향을 뺀 3개월</b>: '+BX.map(z=>`${z.o.d.nm} ${f(z.b.act)}% (β${z.b.beta.toFixed(1)} × S&amp;P ${f(z.b.mkt)}% = ${f(z.b.exp)}%, 초과 <b style="color:${z.b.ex<=-5?'var(--up)':(z.b.ex>=5?'#3fb950':'#c5cad8')}">${f(z.b.ex)}%p</b>)`).join(' · ');
+        const RS=ECO_CRS.filter(d=>d.g==='pc').map(d=>{ const R=ecoRSPairs(d.k); return R?{d, b:ecoBetaEx(R)}:null; }).filter(Boolean);
+        lR='<b>S&amp;P 대비 추세</b>(40주 평균): '+RS.map(z=>`${z.d.nm} ${z.b.above?'<span style="color:#3fb950">평균 위</span>':'<b style="color:var(--up)">평균 아래</b>'}(${f(z.b.gapMA)}%)`).join(' · ');
+        const wk=BX.filter(z=>z.b.ex<=-5);
+        l3='<b>판단</b>: '+(wk.length>=2?'<b style="color:var(--up)">사모신용 업계 걱정이 주가에 반영 중</b> — 시장 영향을 빼고도 두 곳 모두 5%p 넘게 더 빠졌습니다.'
+          :(wk.length===1?`한 곳만 약함 — ${wk[0].o.d.nm} 회사 사정일 가능성`:'업계만의 특별한 경고 없음 — 시장 영향을 빼면 5%p 넘게 더 빠진 곳이 없습니다.')); }
+      else { l2='S&amp;P500(SPY) 자료를 불러오는 중'; l3='<b>판단</b>: '+(nBad>=2?'사모신용 업계 걱정이 주가에 반영 중':'SPY 자료가 오면 판단'); }
+      const el=$('#ecoCmPc'); if(el) el.innerHTML=`<div class="tl">사모신용 — BDC · 운용사</div>${lB?`<div>${lB}</div>`:''}<div>${l1}</div><div>${l2}</div>${lR?`<div>${lR}</div>`:''}<div>${l3}</div>`; } }
   /* 은행 대출 기준 */
   { const a=ECO_SL[ECO_SL.length-1], b=ECO_SL[ECO_SL.length-2], z=ecoZone(a[1],[-40,10,30,55,100]);
     /* 형식 (2026-12-07 수정): 분기 - 상태 · 판단 */
@@ -22743,8 +22780,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v34';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 BIZD·OWL·ARES 만 남김 (APO·BX·KKR 삭제)';
+const KG_APP_VER = '12.17.-v35';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 그래프 S&P 대비 상대강도 · 운용사 판단 베타 보정';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
