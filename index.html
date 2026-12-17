@@ -3327,7 +3327,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>주가와 함께 보기</b> - 스프레드가 오르는데 주가가 같이 꺾이면 신용 경색이 주식으로 옮겨 온 것, 스프레드만 오르고 주가가 버티면 아직 일부 기업 문제임.</li>
     </ul>
    </div>
-   <div class="eco-sec">사각지대 — 레버리지론 (ETF 주가)<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
+   <div class="eco-sec">사각지대 — 레버리지론 (부도가 먼저 늘어나는 곳)<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="eco-gc" id="ecoGgBd" style="--n:2"></div>
    <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0">1년 최고가 대비 하락률 · BKLN·SRLN</div><div id="ecoChBd"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmBd" style="margin-top:10px"></div>
@@ -3337,6 +3337,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>사각지대</b> - 지난 10년 동안 약한 기업의 대출이 공개 채권시장에서 레버리지론·사모신용으로 옮겨가, 위 스프레드만으로는 전체 위험이 다 보이지 않습니다. 레버리지론은 채권 지수에는 안 잡히지만 부도율 통계는 있어 아래 ETF 와 2027 부도율 전망으로 보고, 통계가 거의 없는 사모신용은 그 아래 BIZD·운용사 주가로 봅니다.</li>
      <li><b>BKLN</b> - 레버리지론(신용이 낮은 기업에 은행이 주선한 변동금리 대출) 묶음 ETF. 지수를 그대로 따라 담습니다.</li>
      <li><b>SRLN</b> - 같은 레버리지론 묶음 ETF 인데, 블랙스톤이 대출을 골라 담는 방식. BKLN 과 함께 빠지면 대출 시장 전체, SRLN 만 덜 빠지면 고른 대출은 버틴다는 뜻.</li>
+     <li><b>부도가 먼저 늘어나는 곳</b> - 약한 기업의 빚이 변동금리 대출에 몰려 있어 부도는 채권보다 대출에서 먼저 늘어납니다(2024년 대출 4.5% · 하이일드 1.5%). 다만 BKLN·SRLN 주가는 하이일드 스프레드와 거의 같은 때 움직여, 주가가 스프레드보다 먼저 경고하지는 않습니다(2018년 말 · 2020년 3월 · 2022년).</li>
      <li><b>레버리지 ETF 부실 신호 기준 −4%인 이유</b> - 레버리지론 ETF는 평소 가격이 거의 움직이지 않습니다. 대출 원금 근처에서 거래되고, 수익 대부분이 이자.<br>1년 고점에서 4% 넘게 빠진 경우: 대출 시장에 스트레스가 있던 때.<br>2015~16년 에너지 부실, 2018년 말, 2020년 코로나, 2022년입니다.</li>
     </ul>
    </div>
@@ -22738,8 +22739,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v28';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: BIZD 를 S&P500(SPY)과 배당 포함 수익률로 비교 (quote 워커 adj 필요)';
+const KG_APP_VER = '12.17.-v29';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사각지대 제목 "레버리지론 (부도가 먼저 늘어나는 곳)" · 해설 한 줄 추가';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
