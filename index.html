@@ -3365,7 +3365,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
     </ul>
    </div>
    <div class="eco-sec">사모신용 — BDC · 운용사 (주가)<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
-   <div class="eco-gc nar" id="ecoGgPc" style="--n:6"></div>
+   <div class="eco-gc" id="ecoGgPc" style="--n:3"></div>
    <div class="ixa-card"><div id="ecoChPc"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
@@ -3374,7 +3374,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>BDC (BIZD)</b> - BDC 는 은행 대출이나 회사채가 어려운 중견 기업에 직접 돈을 빌려주는 상장 회사이고, BIZD 는 그 묶음 ETF 입니다. 대출을 직접 들고 있어 부도가 나면 바로 손실이라, 사모신용 부실에 가장 먼저 반응합니다. S&amp;P500 보다 크게 빠지면 시장이 사모신용 부실을 의심하는 것입니다.</li>
      <li><b>BIZD 비교 방법</b> - BIZD 는 배당이 연 10% 안팎이라 주가끼리 비교하면 분기마다 2~3%p 약하게 나옵니다. 그래서 판단 문구는 배당을 포함한 3개월 수익률로 S&amp;P500(SPY)과 비교합니다. 카드 기둥(1년 최고가 대비 하락률)은 주가 그대로입니다.</li>
      <li><b>사모신용 운용사</b> - 사모신용 돈을 굴리고 수수료를 받는 회사들로, 이 업계 건전성의 체감 지표입니다. 함께 S&amp;P500 보다 약하면 경고입니다.</li>
-     <li><b>OWL</b> Blue Owl(사모신용 대출) · <b>ARES</b> Ares(사모신용 대형) · <b>APO</b> Apollo(사모신용·보험) · <b>BX</b> Blackstone(세계 최대 대체투자) · <b>KKR</b> KKR(사모펀드·사모신용)</li>
+     <li><b>OWL</b> Blue Owl(사모신용 대출) · <b>ARES</b> Ares(사모신용 대형) - 사모신용이 본업에 가까운 두 곳만 봅니다. Apollo·Blackstone·KKR 은 보험·부동산·사모펀드 비중이 커 사모신용 신호가 흐려져 뺐습니다.</li>
      <li><b>그래프</b> - 주마다 그때의 1년 최고가 대비 하락률입니다(0 = 1년 최고가). 그래프 끝 값 = 카드 큰 숫자.</li>
     </ul>
    </div>
@@ -11669,9 +11669,8 @@ const ECO_CRS=[   /* g: 'bd' 레버리지론 ETF(사각지대), 'pc' 사모신�
   {k:'BIZD', nm:'BIZD', col:'#ff9ec7', g:'pc', ds:'사모신용 대출을 직접 들고 있는 상장회사(BDC) 묶음 ETF 주가', B:[0,5,12,25,50]},
   {k:'OWL', nm:'OWL', col:'#ef5350', g:'pc', ds:'Blue Owl — 사모신용 대출 운용사 주가', B:[0,15,30,50,75]},
   {k:'ARES', nm:'ARES', col:'#f2c800', g:'pc', ds:'Ares — 사모신용 대형 운용사 주가', B:[0,15,30,50,75]},
-  {k:'APO', nm:'APO', col:'#5aa9ff', g:'pc', ds:'Apollo — 사모신용·보험 운용사 주가', B:[0,15,30,50,75]},
-  {k:'BX', nm:'BX', col:'#4fc3a1', g:'pc', ds:'Blackstone — 최대 대체투자 운용사 주가', B:[0,15,30,50,75]},
-  {k:'KKR', nm:'KKR', col:'#b48cff', g:'pc', ds:'KKR — 사모펀드·사모신용 운용사 주가', B:[0,15,30,50,75]}];
+  /* APO·BX·KKR 삭제 (2026-12-17) — 보험·부동산·사모펀드 비중이 커 사모신용 신호가 흐려짐. 사모신용이 본업에 가까운 OWL·ARES 만 남김 */
+  ];
 const ECO_GZ=[['평온','#3fb950'],['경계','#f2c800'],['위기','#ef8a50'],['극한위기','#e53935']];
 function ecoZone(v,B){ let i=0; while(i<3 && v>=B[i+1]) i++; return i; }
 /* 위험 기둥 하나 — 4구간을 같은 높이로, 구간 안에서는 값에 비례해 흰 선 위치 */
@@ -11987,12 +11986,12 @@ function ecoCmRender(){
     else { const Z=D.map(o=>ecoZone(o.x.dd,o.d.B)), nBad=Z.filter(z=>z>=2).length;
       /* 형식 (2026-12-07 수정): 위기 곳 수 · S&P 대비 5%p 이상 더 하락한 회사 · 판단 */
       const bad=D.filter((o,i)=>Z[i]>=2), nm=A=>A.map(o=>`${o.d.nm}(${sg(o.x.r3,1)}%)`).join(', ');
-      const l1=`<b>운용사 위기</b>: 5곳 중 ${nBad}곳`+(bad.length?' ('+bad.map(o=>o.d.nm).join('·')+')':'');
+      const l1=`<b>운용사 위기</b>: ${D.length}곳 중 ${nBad}곳`+(bad.length?' ('+bad.map(o=>o.d.nm).join('·')+')':'');
       let l2='', l3='';
       if(sp3!=null){ const wk=D.filter(o=>o.x.r3-sp3<=-5);
         l2=`<b>S&amp;P500(${sg(sp3,1)}%) 대비</b>: `+(wk.length?`${nm(wk)} 는 5%p 이상 더 하락`:'5%p 이상 더 하락한 곳 없음');
-        l3='<b>판단</b>: '+(wk.length>=3?'사모신용 업계 걱정이 주가에 반영 중':(wk.length>=1?'일부 회사만 약함 — 업계 전체보다 그 회사 사정일 가능성':'업계만의 특별한 경고 없음')); }
-      else { l2=spT; l3='<b>판단</b>: '+(nBad>=3?'사모신용 업계 걱정이 주가에 반영 중':'S&amp;P500 자료가 오면 판단'); }
+        l3='<b>판단</b>: '+(wk.length>=2?'사모신용 업계 걱정이 주가에 반영 중':(wk.length>=1?'한 곳만 약함 — 업계 전체보다 그 회사 사정일 가능성':'업계만의 특별한 경고 없음')); }
+      else { l2=spT; l3='<b>판단</b>: '+(nBad>=2?'사모신용 업계 걱정이 주가에 반영 중':'S&amp;P500 자료가 오면 판단'); }
       const el=$('#ecoCmPc'); if(el) el.innerHTML=`<div class="tl">사모신용 — BDC · 운용사</div>${lB?`<div>${lB}</div>`:''}<div>${l1}</div><div>${l2}</div><div>${l3}</div>`; } }
   /* 은행 대출 기준 */
   { const a=ECO_SL[ECO_SL.length-1], b=ECO_SL[ECO_SL.length-2], z=ecoZone(a[1],[-40,10,30,55,100]);
@@ -12177,7 +12176,7 @@ function ecoDtSpec(){
     ecoChCr:()=>[I('CCC·BB·BBB·AA',crL(),'wk')],
     ecoChBaa:()=>[I('하이일드',hy(),'wk'),I('Baa−Aaa',baaL(),'fredm')],
     ecoChBd:()=>[I('BKLN·SRLN·HYG',crs('bd'),'live')],
-    ecoChPc:()=>[I('BIZD · 운용사 5곳',crs('pc'),'live')],
+    ecoChPc:()=>[I('BIZD · OWL · ARES',crs('pc'),'live')],
     ecoChSl:()=>[I('SLOOS',ECO_SL[ECO_SL.length-1][0],'sloos')],
     ecoChX:fxx, ecoChXJ:()=>[I('원-엔',fx('jpy')&&fx('krw'),'live')]
   };
@@ -22744,8 +22743,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v33';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 레버리지론 선 색 BKLN 붉은색 · SRLN 황토색 · HYG 회색 실선';
+const KG_APP_VER = '12.17.-v34';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 BIZD·OWL·ARES 만 남김 (APO·BX·KKR 삭제)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
