@@ -3366,7 +3366,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </div>
    <div class="eco-sec">사모신용 — BDC · 운용사 (주가)<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="eco-gc" id="ecoGgPc" style="--n:3"></div>
-   <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0;font-size:14.3px;color:#f2c800">S&amp;P500(SPY) 대비 상대강도 · 기간 처음 = 100 · 100 위 = S&amp;P 보다 강함 · 배당 포함</div><div id="ecoChPc"></div></div>
+   <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0;font-size:14.3px;color:#f2c800">S&amp;P500(SPY) 대비 상대강도 · 흰선 = S&amp;P500(기간 처음 = 100) · 위 = S&amp;P 보다 강함 · 배당 포함</div><div id="ecoChPc"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
@@ -11941,7 +11941,7 @@ function ecoCrRender(){
   { const SR=ECO_CRS.filter(d=>d.g==='pc').map(d=>{ const R=ecoRSPairs(d.k); if(!R) return null;
       const a=ecoRel(R.pairs.map(q=>[q[0], q[1]/q[2], new Date(q[0]).toISOString().slice(0,10).replace(/-/g,'.')]));
       return a.length?{k:'rs_'+d.k, nm:d.nm, col:d.col, dec:1, u:'', pts:a}:null; }).filter(Boolean);
-    ecoRelDraw('ecoChPc', SR, emp, {refCol:'#ffffff'}); }   /* 100 선 흰색 (2026-12-17) */
+    ecoRelDraw('ecoChPc', SR, emp, {refCol:'#ffffff', hl:SR.length?[{v:100, col:'#ffffff', txt:'S&amp;P500', left:1}]:[]}); }   /* 100 선 = S&P500 이름 (2026-12-17) */   /* 100 선 흰색 (2026-12-17) */
   /* 은행 대출 기준 SLOOS — 대형·중견(막대) · 소기업(점선) */
   const qt=m=>Date.UTC(+m.slice(0,4), +m.slice(5,7)-1, 15)+30*86400000;   /* 분기 가운데쯤 */
   const SL=[{k:'sl_lm', nm:'대형·중견기업', col:'#ef8a50', barCol:['#ef5350','#3fb950'], bar:0, q:1, dec:1, u:'%', pts:ECO_SL.map(r=>[qt(r[0]), r[1], ecoSlLbl(r[0])])},
@@ -22780,8 +22780,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v37';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 100선 흰색 · ARES 초록 · BIZD 보라';
+const KG_APP_VER = '12.17.-v38';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 100선에 S&P500 이름';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
