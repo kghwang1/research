@@ -3377,6 +3377,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <h3>[해설]</h3>
     <ul>
      <li><b>BDC (BIZD)</b> - BDC 는 은행 대출이나 회사채가 어려운 중견 기업에 직접 돈을 빌려주는 상장 회사이고, BIZD 는 그 묶음 ETF 입니다. 대출을 직접 들고 있어 부도가 나면 바로 손실이라, 사모신용 부실에 가장 먼저 반응합니다. S&amp;P500 보다 크게 빠지면 시장이 사모신용 부실을 의심하는 것입니다.</li>
+     <li><b>BIZD 비교 방법</b> - BIZD 는 배당이 연 10% 안팎이라 주가끼리 비교하면 분기마다 2~3%p 약하게 나옵니다. 그래서 판단 문구는 배당을 포함한 3개월 수익률로 S&amp;P500(SPY)과 비교합니다. 카드 기둥(1년 최고가 대비 하락률)은 주가 그대로입니다.</li>
      <li><b>사모신용 운용사</b> - 사모신용 돈을 굴리고 수수료를 받는 회사들로, 이 업계 건전성의 체감 지표입니다. 함께 S&amp;P500 보다 약하면 경고입니다.</li>
      <li><b>OWL</b> Blue Owl(사모신용 대출) · <b>ARES</b> Ares(사모신용 대형) · <b>APO</b> Apollo(사모신용·보험) · <b>BX</b> Blackstone(세계 최대 대체투자) · <b>KKR</b> KKR(사모펀드·사모신용)</li>
      <li><b>그래프</b> - 주마다 그때의 1년 최고가 대비 하락률입니다(0 = 1년 최고가). 그래프 끝 값 = 카드 큰 숫자.</li>
@@ -11707,9 +11708,14 @@ async function ecoCrLoad(){
   ECO_CRL.busy=true;
   const one=async sym=>{ try{ const r=await fetch(SRV_URL+'/?yahooChart='+encodeURIComponent(sym)+'&range=10y&interval=1wk'); const j=await r.json();
       const a=(j&&j.ok&&Array.isArray(j.ohlcv)?j.ohlcv:[]).filter(x=>x&&x.date>='2015-10-01'&&isFinite(x.close)&&x.close>0);   /* 10년 (2026-12-16) */
-      return a.length>=10 ? a.map(x=>[Date.parse(x.date), +x.close, x.date.replace(/-/g,'.')]) : null; }catch(e){ return null; } };
-  try{ const got=await Promise.all(ECO_CRS.map(d=>one(d.k)));
-    if(got.some(Boolean)){ const o={}; ECO_CRS.forEach((d,i)=>{ if(got[i]) o[d.k]=got[i]; }); ECO_CRL.pts=o; ECO_CRL.at=Date.now(); ECO_CRL.err=''; }
+      if(a.length<10) return null;
+      /* adj = 배당 포함 수정 종가 (quote 워커 2026-12-17a 부터). 총수익률 비교에만 쓴다 */
+      const aj=a.filter(x=>isFinite(x.adj)&&x.adj>0).map(x=>[Date.parse(x.date), +x.adj]);
+      return {p:a.map(x=>[Date.parse(x.date), +x.close, x.date.replace(/-/g,'.')]), a:aj.length>=10?aj:null}; }catch(e){ return null; } };
+  try{ const got=await Promise.all([...ECO_CRS.map(d=>one(d.k)), one('SPY')]);   /* SPY = S&P500 배당 포함 비교용 (2026-12-17) */
+    const spy=got.pop();
+    if(got.some(Boolean)){ const o={}, oa={}; ECO_CRS.forEach((d,i)=>{ if(got[i]){ o[d.k]=got[i].p; if(got[i].a) oa[d.k]=got[i].a; } });
+      ECO_CRL.pts=o; ECO_CRL.adj=oa; ECO_CRL.spyAdj=spy&&spy.a; ECO_CRL.at=Date.now(); ECO_CRL.err=''; }
     else ECO_CRL.err='주가를 불러오지 못했습니다 (시황 중계서버 응답 없음)';
   }catch(e){ ECO_CRL.err='주가를 불러오지 못했습니다'; console.warn('[eco cr]', e); }
   ECO_CRL.busy=false;
@@ -11955,8 +11961,17 @@ function ecoCmRender(){
   { const DA=ECO_CRS.filter(d=>d.g==='pc').map(d=>({d, x:ddOf(d.k)})).filter(o=>o.x);
     const BZ=DA.find(o=>o.d.k==='BIZD'), D=DA.filter(o=>o.d.k!=='BIZD');   /* BIZD 줄 따로 (2026-12-17) */
     let lB='';
+    /* 배당 포함 3개월 수익률 (2026-12-17) — BIZD 는 배당이 연 10% 안팎이라 주가끼리 비교하면 분기마다 2~3%p 불리하게 나온다.
+       워커가 adj(수정 종가)를 주면 BIZD·SPY 모두 배당 포함으로 비교하고, 없으면 예전처럼 주가로 비교한다 */
+    const tr3=A=>{ if(!A||A.length<2) return null; const e=A[A.length-1], t=e[0]-91*86400000; let m=A[0]; for(const q of A){ if(q[0]<=t) m=q; else break; } return (e[1]/m[1]-1)*100; };
+    const bT=tr3(ECO_CRL.adj&&ECO_CRL.adj.BIZD), sT=tr3(ECO_CRL.spyAdj), useT=bT!=null&&sT!=null;
     if(BZ){ const zb=ecoZone(BZ.x.dd,BZ.d.B), pc=x=>`${sg(x,1)}%`; lB=`<b>BIZD</b>(1년 ${zc(zb)}): `;
-      if(sp3!=null){ const gp=BZ.x.r3-sp3, g=Math.abs(gp).toFixed(1);
+      if(useT){ const gp=bT-sT, g=Math.abs(gp).toFixed(1);
+        const stg=gp<=-5?'<b style="color:var(--up)">뚜렷이 약함</b> — 시장이 사모신용 부실을 의심하는 단계'
+          :(gp<=-3?'<b style="color:#ef8a50">조금 약함</b> — 사모신용 쪽을 지켜볼 단계'
+          :(gp<3?'<b style="color:#c5cad8">비슷</b> — 시장 전체 흐름을 따라가는 단계':'<b style="color:#3fb950">더 강함</b> — 사모신용 걱정이 적은 단계'));
+        lB+=`배당 포함 3개월 수익률이 S&amp;P500(SPY ${pc(sT)})보다 ${g}%p ${gp<0?'낮아':'높아'}(${pc(bT)}, 주가만 ${pc(BZ.x.r3)}) ${stg}`; }
+      else if(sp3!=null){ const gp=BZ.x.r3-sp3, g=Math.abs(gp).toFixed(1);
         const stg=gp<=-5?'<b style="color:var(--up)">뚜렷이 약함</b> — 시장이 사모신용 부실을 의심하는 단계'
           :(gp<=-3?'<b style="color:#ef8a50">조금 약함</b> — 사모신용 쪽을 지켜볼 단계'
           :(gp<3?'<b style="color:#c5cad8">비슷</b> — 시장 전체 흐름을 따라가는 단계':'<b style="color:#3fb950">더 강함</b> — 사모신용 걱정이 적은 단계'));
@@ -22723,8 +22738,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v27';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: BIZD 를 사각지대에서 사모신용(BDC·운용사)으로 옮김';
+const KG_APP_VER = '12.17.-v28';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: BIZD 를 S&P500(SPY)과 배당 포함 수익률로 비교 (quote 워커 adj 필요)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
