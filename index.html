@@ -3252,12 +3252,12 @@ DPS ÷ 배당수익률 = ?</code></pre>
  <!-- ===== 경제 (2026-12-05) — 추세의 위험지표·제조업 PMI·물가/실업률을 옮기고 경기·고용·금리를 더함 ===== -->
  <section id="economy">
   <div class="trd-bar eco-bar">
-   <button class="tf on" data-ev="all">경제종합</button>
-   <button class="tf" data-ev="risk">위험지표</button>
-   <button class="tf" data-ev="biz">PMI/USRS</button>
-   <button class="tf" data-ev="cpi">물가</button>
-   <button class="tf" data-ev="job">고용/실업</button>
+   <!-- 2026-12-18: 경제종합 부메뉴 삭제, 순서 위험지표 · 금리 · 물가 · PMI/USRS · 고용/실업 · 환율 -->
+   <button class="tf on" data-ev="risk">위험지표</button>
    <button class="tf" data-ev="rate">금리</button>
+   <button class="tf" data-ev="cpi">물가</button>
+   <button class="tf" data-ev="biz">PMI/USRS</button>
+   <button class="tf" data-ev="job">고용/실업</button>
    <button class="tf" data-ev="fx">환율</button>
   </div>
   <div class="pnl-wrap">
@@ -3451,6 +3451,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowC"></div>
    <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
+   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기대 물가 vs 실제 물가</b></div><span class="pmi-sub">10년 기대 물가(10년물 − 10년 실질) · 근원 PCE 전년비 · 연준 목표 2%(점선) · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegBE" class="cpi-leg"></div><div id="ecoChBE"></div><div class="eco-sum" id="ecoBESum" style="margin-top:8px"></div></div>
    <!-- 미국 생산자물가(PPI) (2026-12-14) -->
    <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b style="color:#f2c800">미국 생산자물가<span style="font-size:12px;font-weight:600;color:#f2c800"> (PPI)</span></b><span class="pmi-sub" style="font-weight:600"> : 전년 대비 · 근원 PPI(식품·에너지 제외, 막대) 중 근원 PCE 선(연준 물가 기준) 위 <b style="color:#e05555">진한 붉은 부분</b> = 소비자 물가로 넘어올 압력 · 헤드라인 PPI(점선) · 월별</span></div><div id="ecoLegQ" class="cpi-leg"></div><div id="ecoChQ"></div></div>
    <div class="pmi-src" id="ecoSrcQ"></div>
@@ -3458,6 +3459,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
     <p class="i2-note"><b>FOMC 전망</b> - [FOMC 전망] 단추를 누르면 그래프 오른쪽에 연준 위원들이 예상한 연말 근원 PCE(중간값)를 점선 막대로 2029년까지 보여 줍니다. 4분기 전년 대비 값이며, 3·6·9·12월 FOMC 때 새로 나옵니다.</p>
+    <p class="i2-note"><b>기대 물가 vs 실제 물가</b> - 파란 선은 시장이 앞으로 10년 물가를 얼마로 보는지(10년물 − 10년 실질금리, FRED T10YIE 월평균), 초록 선은 실제 물가(근원 PCE 전년비), 점선은 연준 목표 2%입니다. 근원 PCE 가 파란 선 쪽으로 내려오면 시장 기대가 맞아 가는 것이고, 반대로 파란 선이 근원 PCE 쪽으로 올라가면 시장이 연준을 못 믿기 시작했다는 경고입니다. 기대 물가는 원래 잘 움직이지 않아 0.2~0.3%p 변화도 큰 편입니다(2022년 3~4월 2.9 근처가 최근 고점).</p>
     <h3 style="margin-top:8px">물가지수해설 — CPI와 PCE</h3>
     <p class="i2-note">CPI는 노동통계국이 매달 중순, PCE는 경제분석국이 매달 말(CPI보다 2주쯤 늦게) 발표합니다. 연준이 2% 목표의 기준으로 삼는 것은 PCE, 그중에서도 <b>근원 PCE</b>입니다.</p>
     <table class="hy-tbl">
@@ -3523,7 +3525,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-esp="10">10년</button><button data-efc>FOMC 전망</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기준금리</b></div><span class="pmi-sub">미국 연준(목표 범위 위쪽) · 한국은행 · 나스닥 고점 대비(회색 실선, 오른쪽 눈금) · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegF" class="cpi-leg"></div><div id="ecoChF"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>실질 기준금리</b></div><span class="pmi-sub">기준금리 − 물가 · 미국(연준 − 근원 PCE, 초록) · 미국 10년 실질(물가연동국채, 붉은) · 한국(한국은행 − 소비자물가, 보라) · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegRR" class="cpi-leg"></div><div id="ecoChRR"></div><div class="eco-sum" id="ecoRRSum" style="margin-top:8px"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기대 물가 vs 실제 물가</b></div><span class="pmi-sub">10년 기대 물가(10년물 − 10년 실질) · 근원 PCE 전년비 · 연준 목표 2%(점선) · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegBE" class="cpi-leg"></div><div id="ecoChBE"></div><div class="eco-sum" id="ecoBESum" style="margin-top:8px"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 국채 금리와 장단기 금리차</b><span class="pmi-sub">2년물 · 10년물(선) · 금리차 10년−2년(막대) · 주별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegY" class="cpi-leg"></div><div id="ecoChY"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmR" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
@@ -3531,7 +3532,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <ul>
      <li><b>실질 기준금리</b> - 기준금리에서 물가 상승률을 뺀 값입니다. 미국은 연준이 보는 근원 PCE, 한국은 소비자물가를 뺍니다. 0 위로 높을수록 돈줄을 죄는 긴축, 0 아래면 금리가 물가보다 낮아 여전히 느슨한 상태입니다. 미국은 대략 +1%p 안팎을 중립으로 봅니다. 실질 기준금리가 높게 오래 머물면 연준이 금리를 내릴 여유가 생기고, 내려가면 인하 여유가 줄어듭니다. 물가 자료가 2021년 12월부터라 그 이전은 그리지 않습니다.</li>
      <li><b>미국 10년 실질금리</b> - 10년 물가연동국채(TIPS) 수익률로, 시장이 매기는 앞으로 10년의 실질 금리입니다(FRED DFII10 월평균). 성장주 이익의 할인율이라 나스닥과 반대로 움직이는 경향이 가장 뚜렷합니다. 2020~21년 −1% 근처에서 나스닥이 크게 올랐고, 2022년 +1.5% 근처로 급등하자 나스닥이 약 33% 빠졌습니다. 2 이상이면 높은 수준으로 봅니다.</li>
-     <li><b>기대 물가 vs 실제 물가</b> - 파란 선은 시장이 앞으로 10년 물가를 얼마로 보는지(10년물 − 10년 실질금리, FRED T10YIE 월평균), 초록 선은 실제 물가(근원 PCE 전년비), 점선은 연준 목표 2%입니다. 근원 PCE 가 파란 선 쪽으로 내려오면 시장 기대가 맞아 가는 것이고, 반대로 파란 선이 근원 PCE 쪽으로 올라가면 시장이 연준을 못 믿기 시작했다는 경고입니다. 기대 물가는 원래 잘 움직이지 않아 0.2~0.3%p 변화도 큰 편입니다(2022년 3~4월 2.9 근처가 최근 고점).</li>
      <li><b>나스닥 고점 대비</b> - 기준금리 그래프의 회색 실선은 나스닥이 그때까지의 최고점보다 몇 % 아래인지입니다(오른쪽 눈금, 0% = 최고점). 연준이 금리를 빠르게 올릴 때 회색 선이 아래로 꺾이는지 보면 금리가 주가에 주는 부담을 확인할 수 있습니다(예: 2022년 연준 0.25 → 4.5 · 나스닥 약 −33%). 다만 주가는 기준금리보다 시장 금리(10년물·10년 실질금리)를 먼저 따라 움직이는 편입니다.</li>
      <li><b>FOMC 전망</b> - 전망은 목표 범위의 가운데 값이라, 그래프 선과 맞추려고 0.125를 더한 범위 위쪽 값으로 그립니다.</li>
      <li><b>한·미 금리차</b> - 미국 금리가 한국보다 많이 높으면 돈이 달러 쪽으로 가기 쉬워 원화가 약해지고 외국인 매도 요인이 됩니다.</li>
@@ -12087,7 +12087,7 @@ function ecoEpRender(){
   $('#ecoLegE').innerHTML=lg(S[0],1)+lg(S[1],2);
 }
 function setEcoView(v){
-  v=(['all','risk','biz','cpi','job','rate','fx'].includes(v))?v:'all';
+  v=(['risk','biz','cpi','job','rate','fx'].includes(v))?v:'risk';   /* 경제종합 삭제 (2026-12-18) — 옛 'all' 은 위험지표로 */
   try{ localStorage.setItem(ECO_KEY, v); }catch(e){}
   $$('.eco-bar .tf').forEach(b=>b.classList.toggle('on', b.dataset.ev===v));
   const show=(id,on)=>{ const el=$('#'+id); if(el) el.style.display=on?'':'none'; };
@@ -12099,7 +12099,7 @@ function setEcoView(v){
     if(v==='risk'){ idx2Build(); cpiBuild(); ecoRender(); ecoCrLoad(); }   /* 신용 스프레드·사각지대·대출 기준 (2026-12-17 금리에서 옮김) */   /* cpiBuild: 주가지수(S&P500·나스닥)를 받아 경제 화면 주가 그래프를 그린다 */
     if(v==='biz'){ pmiBuild(); ecoRender(); cpiBuild(); }
     if(v==='cpi' || v==='job') cpiBuild();
-    if(v==='job' || v==='rate' || v==='fx') ecoRender();
+    if(v==='job' || v==='rate' || v==='fx' || v==='cpi') ecoRender();   /* 물가: 기대 물가 vs 실제 물가 (2026-12-18 금리에서 옮김) */
     if(v==='rate'){ cpiBuild(); }   /* 국채 금리 그래프의 나스닥 */
     if(v==='fx') ecoFxLoad();
   }catch(e){ console.error(e); }
@@ -22791,8 +22791,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.17.-v52';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 사모신용 해설 배당 포함·S&P 대비 3개월 줄 삭제';
+const KG_APP_VER = '12.18.-v1';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 부메뉴: 경제종합 삭제·순서 변경 · 기대 물가 vs 실제 물가를 물가 화면으로';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
@@ -24745,7 +24745,7 @@ function anlCurrentPort(){
     const sc=$('#economy'); if(sc) sc.classList.add('on');
     window.scrollTo(0,0);
     topPaint('eco');
-    { let v='all'; try{ v=localStorage.getItem(ECO_KEY)||'all'; }catch(e){} setEcoView(v); }   // 마지막으로 본 부메뉴
+    { let v='risk'; try{ v=localStorage.getItem(ECO_KEY)||'risk'; }catch(e){} setEcoView(v); }   // 마지막으로 본 부메뉴
     return;
   }
   // 검색 — 상단 메뉴 아래에 검색 화면을 연다 (2026-10-28)
