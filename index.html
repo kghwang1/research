@@ -11328,7 +11328,7 @@ function ecoSer(){
     Y:[{k:'ys', nm:'금리차 10년−2년', col:(spr.length&&spr[spr.length-1][1]<0)?'#ef5350':'#3fb950', barCol:['#3fb950','#ef5350'], bar:0, wk:1, dec:2, u:'%p', pts:spr},
        {k:'y2', nm:'2년물', col:'#3fb950', dec:2, u:'%', liveT:RT_LIVE&&RT_LIVE.t, pts:CPI_RT.map(r=>[Date.parse(r[0]), r[1], rtLbl(r)])},
        {k:'y10', nm:'10년물', col:'#ef8a50', dec:2, u:'%', liveT:RT_LIVE&&RT_LIVE.t, pts:CPI_RT.map(r=>[Date.parse(r[0]), r[2], rtLbl(r)])}],
-    X:ECO_FX.pts ? [['krw','달러-원','#b48cff',0,'원'],['jpy','달러-엔','#5aa9ff',2,'엔']].filter(a=>ECO_FX.pts[a[0]]).map(([k,nm,col,dec,u])=>{   /* 달러-엔은 점선 (2026-12-05) */
+    X:ECO_FX.pts ? [['krw','달러-원','#f2c800',0,'원'],['jpy','달러-엔','#9aa0a6',2,'엔']].filter(a=>ECO_FX.pts[a[0]]).map(([k,nm,col,dec,u])=>{   /* 달러-엔은 점선 (2026-12-05) · 달러-원 노랑 · 달러-엔 회색 (2026-12-18) */
         /* 눈금 없이 각자 높낮이만 — 자기 최저 10 ~ 최고 90 으로 펴서 그린다. 십자선·끝값은 원래 환율(p[3]) */
         const P=fxp(k), v=P.map(p=>p[1]), mn=Math.min(...v), mx=Math.max(...v);   /* 기간 안에서 최저·최고 (v19) */
         return {k:'fx_'+k, nm, col, dec, u, raw:1, dash:k==='jpy'?1:0, pts:P.map(p=>[p[0], 10+80*(p[1]-mn)/((mx-mn)||1), p[2], p[1]])}; }) : []
@@ -11628,7 +11628,7 @@ function ecoRender(){
       const j=A.length-1, e=A[j], b=x=>cpiAgo(A,j,x)[1], r3=(e[1]/b(91)-1)*100, f=v=>v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
       const bd=r3>=1?{t:who+' 약세',c:'var(--up)'}:(r3<=-1?{t:who+' 강세',c:'var(--dn)'}:{t:'보합',c:'#c5cad8'});
       return ecoCard({nm, col, badge:bd, val:f(e[1]), unit, sub:'1개월 '+cpiSg(e[1]-b(30),dec)+' · 3개월 '+cpiSg(r3,1)+'% · 1년 '+cpiSg(e[1]-b(364),dec)}); };
-    if($('#ecoNowX')) $('#ecoNowX').innerHTML=card('달러-원','#b48cff',X&&X.krw,0,'원','원화')+card('달러-엔','#5aa9ff',X&&X.jpy,2,'엔','엔화')+card('원-엔 (100엔)','#4fc3a1',J,1,'원','원화');
+    if($('#ecoNowX')) $('#ecoNowX').innerHTML=card('달러-원','#f2c800',X&&X.krw,0,'원','원화')+card('달러-엔','#9aa0a6',X&&X.jpy,2,'엔','엔화')+card('원-엔 (100엔)','#4fc3a1',J,1,'원','원화');
     if($('#ecoChXJ')){ const SJ=J.length?[{k:'krjp', nm:'원-엔(100엔)', col:'#4fc3a1', dec:1, u:'원', pts:J.filter(p=>p[0]>=CPI_T0)}]:[];
       if(SJ.length){ const V=SJ[0].pts.map(p=>p[1]), mn=Math.min(...V), mx=Math.max(...V), st=(mx-mn)>120?50:((mx-mn)>50?20:10);
         cpiSvg('ecoChXJ', SJ, {lo:Math.floor((mn-st*0.3)/st)*st, hi:Math.ceil((mx+st*0.3)/st)*st, step:st, u:'', leg:true}); }
@@ -22841,8 +22841,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v10';
-const KG_APP_BUILD = KG_APP_VER + ' 고용: 상단 카드 미국 실업률·핵심연령층 고용률·비농업 고용·실업수당 청구';
+const KG_APP_VER = '12.18.-v11';
+const KG_APP_BUILD = KG_APP_VER + ' 환율: 달러-원 노랑 · 달러-엔 회색';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
