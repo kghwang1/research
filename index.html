@@ -1289,6 +1289,7 @@
   .ta-t td.r{text-align:right}
   .ta-t:not(.ta-ret) td:first-child{width:32%} .ta-t:not(.ta-ret) td:nth-child(2){width:22%}
   .ta-ret{margin-top:6px;font-size:12.5px}
+  .ta-intro{margin-top:10px} .ta-intro .ta-st{margin-top:0} .ta-intro-t{font-size:13.5px;line-height:1.65;color:#c9d1d9;white-space:pre-wrap;margin-top:4px}   /* 회사 소개 (2026-12-18) */
   .ta-52{margin-top:10px}
   .ta-52l{display:flex;justify-content:space-between;gap:6px;font-size:12px}
   .ta-bar{position:relative;height:6px;background:#21262d;border-radius:3px;margin-top:4px}
@@ -17639,7 +17640,7 @@ function taFmtP(v, kr){ if(v==null||!isFinite(v)) return '—';
 function taPct(v, d){ if(v==null||!isFinite(v)) return '<span class="mu">—</span>';
   const t=(v>0?'+':'')+v.toFixed(d==null?1:d)+'%';
   return `<span class="${v>0?'up':v<0?'dn':'mu'}">${t}</span>`; }
-function taRender(r, nm, sym){
+function taRender(r, nm, sym, opt){
   const kr=r.kr, F=v=>taFmtP(v,kr);
   const dt=r.date.slice(4,6)+'/'+r.date.slice(6,8);
   const row=(a,b,c)=>`<tr><td class="mu">${a}</td><td class="r">${b}</td><td class="r">${c==null?'':c}</td></tr>`;
@@ -17648,7 +17649,8 @@ function taRender(r, nm, sym){
   h+=`<div class="ta-hd"><div><span class="ta-nm">${escHtml(nm)}</span> <span class="mu">${escHtml(sym)}${kr?'':' · 해외'}</span></div>`
     + `<span class="mu" style="font-size:11.5px">일봉 기준 · ${dt} 종가</span></div>`;
   h+=`<div class="ta-px"><span class="ta-big">${F(r.last)}</span>${taPct(r.d1,2)}</div>`;
-  h+=`<table class="ta-t ta-ret"><tr><td class="mu">1주 ${taPct(r.w1)}</td><td class="mu">1개월 ${taPct(r.m1)}</td><td class="mu">6개월 ${taPct(r.m6)}</td><td class="mu">연초 ${taPct(r.ytd)}</td></tr></table>`;
+  /* 1주·1개월·6개월·연초 줄 삭제 → 회사 소개 (2026-12-18) — 챠트 분석 화면에서만. 검색 화면은 위에 소개 칸이 따로 있다 */
+  if(opt && opt.intro) h+='<div class="ta-intro" id="taIntro"><span class="mu">회사 소개를 불러오는 중…</span></div>';
   if(r.pos!=null){
     h+=`<div class="ta-52"><div class="mu ta-52l"><span>52주 저 ${F(r.lo)}</span><span>위치 ${Math.round(r.pos)}% · 고점 대비 ${r.fromHi.toFixed(1)}%</span><span>고 ${F(r.hi)}</span></div>`
       + `<div class="ta-bar"><div style="left:${Math.max(0,Math.min(100,r.pos)).toFixed(1)}%"></div></div>`
@@ -17730,6 +17732,19 @@ function taNotes(r, sym){
       + (r.rs.c10!=null?`, 최근 2주 ${r.rs.c10>=0?'회복 중':'약해지는 중'}`:'')]);
   return out;
 }
+/* 챠트 분석 › 회사 소개 (2026-12-18) — 앱 메모(INTRO_BIZ) + 네이버 종목페이지 기업개요(워커 ?sinfo=, 검색 화면과 같은 자료·캐시) */
+async function taIntroLoad(code, sym){
+  const c=String(code||'').trim().replace(/^US:/i,''), key=taIsKr(sym)?sym:c.toUpperCase();
+  const put=h=>{ const el=$('#taIntro'); if(el && taSym(taCode)===sym) el.innerHTML='<div class="ta-st">회사 소개</div>'+h; };
+  const memo=(typeof INTRO_BIZ!=='undefined') ? (INTRO_BIZ[key] || INTRO_BIZ['US:'+key] || INTRO_BIZ[c] || '') : '';
+  const mh=memo?'<div class="ta-intro-t"><b style="color:#f2c800">앱 메모</b> — '+escHtml(memo)+'</div>':'';
+  let d=(typeof SRCH_INFO!=='undefined') ? SRCH_INFO[key] : null;
+  if(!d && SRV_URL){ try{ const r=await fetch(SRV_URL+'/?sinfo='+encodeURIComponent(key)); d=await r.json(); if(d&&d.ok&&typeof SRCH_INFO!=='undefined') SRCH_INFO[key]=d; }catch(e){ d=null; } }
+  const g='https://www.google.com/search?q='+encodeURIComponent((taName||key)+' 기업 정보');
+  const dh=(d&&d.ok&&d.desc) ? '<div class="ta-intro-t">'+escHtml(d.desc)+'</div>'
+    : (mh?'':'<div class="mu">회사 소개 글을 받지 못했습니다. <a href="'+g+'" target="_blank" rel="noopener" style="color:#58a6ff">구글에서 보기</a></div>');
+  put(mh+dh);
+}
 async function taPick(code, name){
   taCode=String(code||''); const sym=taSym(taCode);
   taName=name||(typeof kgNameOf==='function'?kgNameOf(taCode):'')||sym||taCode;
@@ -17742,7 +17757,7 @@ async function taPick(code, name){
   const [d, bd]=await Promise.all([taFetchDaily(sym), taFetchDaily(bm.sym)]);
   if(taSym(taCode)!==sym) return;                       // 그 사이 다른 종목을 골랐다
   if(!d){ m.innerHTML=`<div class="nb-msg"><b>일봉 자료를 받지 못했습니다.</b><br>시세 워커(${escHtml(SRV_URL)}) 연결을 확인하세요.</div>`; return; }
-  try{ m.innerHTML=taRender(taCalc(d, bd?{d:bd, nm:bm.nm}:null, kr), taName, sym); }
+  try{ m.innerHTML=taRender(taCalc(d, bd?{d:bd, nm:bm.nm}:null, kr), taName, sym, {intro:1}); taIntroLoad(taCode, sym); }
   catch(e){ console.warn('[챠트 분석] 계산 오류:', e); m.innerHTML='<div class="nb-msg">분석 중 오류가 났습니다.</div>'; }
 }
 
@@ -22845,8 +22860,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v16';
-const KG_APP_BUILD = KG_APP_VER + ' 레버리지론 그래프: y축을 보이는 기간 값으로 (3년 이하 −10%)';
+const KG_APP_VER = '12.18.-v17';
+const KG_APP_BUILD = KG_APP_VER + ' 챠트 분석: 주가 밑 1주·1개월 줄 삭제 · 회사 소개 추가';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
