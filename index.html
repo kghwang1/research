@@ -11841,10 +11841,10 @@ function ecoCr2Render(){
     const hy=HY6.map(r=>[Date.UTC(2000+ +r[0].slice(0,2), +r[0].slice(2,4)-1, +r[0].slice(4,6)), r[1], '20'+r[0].slice(0,2)+'.'+r[0].slice(2,4)+'.'+r[0].slice(4,6)]);
     /* Baa−Aaa 간격 막대 — 1~1.5 황토색, 1.5 넘는 부분은 붉은색 (2026-12-17) */
     const AA=Object.fromEntries(ECO_AAA.map(r=>[r[0],r[1]])), GAP=ECO_BAA.filter(r=>r[0]>='1997-01' && AA[r[0]]!=null).map(r=>[r[0], +(r[1]-AA[r[0]]).toFixed(2)]);
-    const S0=[{k:'lgap', nm:'Baa−Aaa 간격', col:'#5aa9ff', bar:0, split:{v:1.0, col:'#c98b2b'}, split2:{v:1.5, col:'#e53935'}, mon:1, dec:2, u:'%p', pts:GAP.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
+    const S0=[{k:'lgap', nm:'Baa−Aaa 간격', col:'#f2c800', bar:0, split:{v:1.0, col:'#c98b2b'}, split2:{v:1.5, col:'#e53935'}, mon:1, dec:2, u:'%p', pts:GAP.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
              {k:'lhy', nm:'하이일드', col:'#ef5350', dec:2, u:'%p', pts:hy},
              {k:'lbaa', nm:'Baa', col:'#3fb950', mon:1, dec:2, u:'%p', pts:mp(ECO_BAA)},
-             {k:'laaa', nm:'Aaa', col:'#f2c800', mon:1, dec:2, u:'%p', pts:mp(ECO_AAA)}];
+             {k:'laaa', nm:'Aaa', col:'#ffffff',   /* Baa−Aaa 노랑(카드·번지는 순서와 같게) · Aaa 흰색 (2026-12-18) */ mon:1, dec:2, u:'%p', pts:mp(ECO_AAA)}];
     /* 나스닥 고점 대비 하락률 — 오른쪽 눈금 0 ~ −80% 를 왼쪽 0 ~ 8 자리에 (2026-12-12) */
     const DD=nqDD(), nqMp=d=>(d+80)/80*8; if(!ECO_NQL.pts) ecoNqLoad();
     const S=DD?S0.concat([{k:'lnq', nm:'나스닥 고점 대비', col:'#9aa0a6', top:1, raw:1, dec:1, u:'%', pts:DD.filter(p=>p[0]>=Date.UTC(1996,11,1)).map(p=>[p[0]+14*86400000, nqMp(Math.max(-80,p[1])), p[2], p[1]])}]):S0;
@@ -11853,7 +11853,7 @@ function ecoCr2Render(){
     const vmax=Math.max(...S.flatMap(se=>se.pts.filter(p=>p[0]>=t0).map(p=>p[1])).filter(v=>v!=null)), hiL=8;   /* 0~8 (오른쪽 나스닥 0 ~ −80% 와 칸 맞춤, 2026-12-12) */   /* 1년도 장기 평균 5.2 선이 보이게 */
     cpiSvg('ecoChBaa', S, Object.assign({t0, t1, lo:0, hi:hiL, step:1, u:'%', leg:true, yZone:'hy', h:Math.round(CPI_H*1.35), ev:SHOCK_EV(t0), ax2out:1, ax2:DD?{lo:-80, hi:0, col:'#9aa0a6', u:'%'}:null,
       shade:NBER_REC.filter(r=>r[1]>='1997-01').map(r=>[Date.UTC(+r[0].slice(0,4), +r[0].slice(5,7)-1, 1), Date.UTC(+r[1].slice(0,4), +r[1].slice(5,7), 1), r[2]]),
-      hl:[{v:5.2, col:'#ef5350', txt:'하이일드 장기 평균 5.2'}, {v:1, col:'#5aa9ff', txt:'1% 평균 근처', left:1}, {v:1.5, col:'#e53935', tcol:'#5aa9ff', txt:'Baa−Aaa 1.5 경고', left:1}]}, N>=30?{tickY:2}:(N===10?{tickY:1}:{})));   /* 1% 푸른 선 · 1.5 붉은 경고선 (2026-12-17) */
+      hl:[{v:5.2, col:'#ef5350', txt:'하이일드 장기 평균 5.2'}, {v:1, col:'#f2c800', txt:'1% 평균 근처', left:1}, {v:1.5, col:'#e53935', tcol:'#f2c800', txt:'Baa−Aaa 1.5 경고', left:1}]}, N>=30?{tickY:2}:(N===10?{tickY:1}:{})));   /* 1% 푸른 선 · 1.5 붉은 경고선 (2026-12-17) */
     $('#ecoZlBaa').innerHTML=yZoneLegend(['hy']);
     /* 해석 카드 */
     const h=hy[hy.length-1], h3=hy.find(p=>p[0]>=h[0]-91*86400000), d3=h[1]-h3[1], z=hyZone(h[1]);
@@ -22844,8 +22844,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v13';
-const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드 카드: CCC·BB·BBB−AA·Baa−Aaa (번지는 순서와 같게)';
+const KG_APP_VER = '12.18.-v14';
+const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드 장기 흐름: Baa−Aaa 노랑 · Aaa 흰색';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
