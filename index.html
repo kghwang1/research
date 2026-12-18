@@ -11558,13 +11558,13 @@ async function lqLoad(force){
   LQ_BUSY=false; lqRender();
 }
 const LQ_UNIT={'원':1,'천원':1e3,'백만원':1e6,'십억원':1e9,'억원':1e8,'조원':1e12};
-function lqJo(se){ const u=String((se&&se.unit)||'').replace(/\s/g,''); const k=Object.keys(LQ_UNIT).sort((a,b)=>b.length-a.length).find(x=>u.endsWith(x)); return k?LQ_UNIT[k]/1e12:null; }   /* 출처 단위 → 조원 배수 */
+function lqJo(se, cyc){ const u=String((se&&(cyc==='D'?(se.unitD||se.unit):(se.unitM||se.unit)))||'').replace(/\s/g,''); const k=Object.keys(LQ_UNIT).sort((a,b)=>b.length-a.length).find(x=>u.endsWith(x)); return k?LQ_UNIT[k]/1e12:null; }   /* 출처 단위 → 조원 배수 */
 function lqMon(se){   /* 월별 [YYYY-MM, 조원] — 월 자료가 없으면 일 자료의 그달 마지막 값 */
-  if(!se) return []; const f=lqJo(se); if(f==null) return [];
-  if(se.m && se.m.length) return se.m.map(r=>[r[0], r[1]*f]);
-  const o=new Map(); (se.d||[]).forEach(r=>o.set(r[0].slice(0,7), r[1]*f)); return [...o.entries()];
+  if(!se) return [];
+  if(se.m && se.m.length){ const f=lqJo(se,'M'); return f==null?[]:se.m.map(r=>[r[0], r[1]*f]); }
+  const f=lqJo(se,'D'); if(f==null) return []; const o=new Map(); (se.d||[]).forEach(r=>o.set(r[0].slice(0,7), r[1]*f)); return [...o.entries()];   /* 단위는 주기별(unitM·unitD, 워커 v21) */
 }
-function lqDay(se){ if(!se) return []; const f=lqJo(se); return f==null?[]:(se.d||[]).map(r=>[r[0], r[1]*f]); }
+function lqDay(se){ if(!se) return []; const f=lqJo(se,'D'); return f==null?[]:(se.d||[]).map(r=>[r[0], r[1]*f]); }
 const lqT=d=>d.length===7?Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, 15):Date.parse(d+'T00:00:00Z');
 const lqLb=d=>d.length===7?d.slice(2,4)+'.'+d.slice(5,7):d.slice(2).replace(/-/g,'.');
 function lqDiv(A, B, mul){ const m=new Map(B); return A.filter(r=>m.get(r[0])).map(r=>[r[0], r[1]/m.get(r[0])*(mul||100)]); }
@@ -11619,7 +11619,7 @@ function lqRender(){
     if(!P.length){ el.innerHTML=`<div class="tl">${title}</div><div>자료가 아직 없습니다.</div>`; return; }
     const a=P[P.length-1], av=lqAvg(P), p=lqPctl(P), L=lqLevel(p), hi=P.reduce((m,r)=>r[1]>m[1]?r:m,P[0]);
     el.innerHTML=`<div class="tl">${title}</div><div><b>현재 상황</b> — ${lqLb(a[0])} <b>${a[1].toFixed(dec)}${u}</b> · 평균 ${av.toFixed(dec)}${u} · 최고 ${hi[1].toFixed(dec)}${u}(${lqLb(hi[0])}) · 받은 기간(${lqLb(P[0][0])}~) 중 <b>상위 ${p==null?'-':Math.max(1,Math.round(100-p))+'%'}</b></div>`
-      +`<div><b>판단</b> — <b style="color:${L.c}">${L.t}</b> · ${txt(L.t)}</div>`; };
+      +`<div><b>판단</b> — `+(p==null?'받은 기간이 짧아(12개 미만) 판단을 보류합니다.':`<b style="color:${L.c}">${L.t}</b> · ${txt(L.t)}`)+`</div>`; };
   sm('lqSum1','M2 대비 시가총액', r1, 1, '%', t=>t==='매우 높음'?'시중 돈에 비해 주가가 역대 가장 높은 편입니다. 앞으로의 기대수익이 낮아질 수 있는 구간입니다(시기를 알려 주지는 않음).':t==='높음'?'평균보다 비싼 편입니다.':t==='보통'?'평균 근처입니다.':'시중 돈에 비해 주가가 싼 편입니다.');
   sm('lqSum2','M2 대비 예탁금', r2b.length?r2b:r2, 2, '%', t=>t==='매우 높음'?'주식을 살 대기 자금이 역대 많은 편입니다. 상승 연료이지만, 이 비율이 갑자기 치솟은 때가 상투였던 적도 많았습니다.':t==='높음'?'대기 자금이 평균보다 많습니다.':t==='보통'?'대기 자금이 평균 근처입니다.':'대기 자금이 적어 새로 들어올 돈이 부족한 편입니다.');
   sm('lqSum3','신용융자 ÷ 시가총액', r3, 2, '%', t=>t==='매우 높음'?'빚내서 산 비중이 역대 높은 편입니다. 급락하면 반대매매로 하락이 커질 수 있습니다.':t==='높음'?'빚 비중이 평균보다 높습니다.':t==='보통'?'빚 비중이 평균 근처입니다.':'빚 비중이 낮아 반대매매 부담이 작습니다.');
@@ -23101,8 +23101,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v23';
-const KG_APP_BUILD = KG_APP_VER + ' 유동성: PER 을 ECOS 월별로 (워커 v20)';
+const KG_APP_VER = '12.18.-v24';
+const KG_APP_BUILD = KG_APP_VER + ' 유동성: 월·일 단위를 따로 (워커 v21)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
