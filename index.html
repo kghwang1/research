@@ -11580,11 +11580,16 @@ function eaEvMarks(){   /* 주가 충격 회색 띠 (2026-12-12) — [시작, �
    자료: nonarb 워커 ?fund=1 — 한국은행 ECOS(M2·시가총액·고객예탁금·신용융자·CMA) · KRX(코스피 PER·PBR·VKOSPI).
    워커가 준 값만 쓴다(추정 없음). 단위는 출처마다 달라 조원으로 바꾼 뒤 비율을 계산한다. */
 let LQ=null, LQ_BUSY=false, LQ_ERR='';
+/* 하루 한 번만 받기 (2026-12-18) — 받은 자료를 기기에 저장해 두고 24시간 안에는 저장본을 보여 준다.
+   워커 v25 보다 옛 판이 준 저장본은 쓰지 않는다(v24 의 VKOSPI·각국 PER 오류). '새로 받기' 로 언제든 다시 받음 */
+const LQ_KEY='kg_lq_v1', LQ_TTL=24*3600*1000, LQ_MINVER=25;
+function lqSaved(){ try{ const o=JSON.parse(localStorage.getItem(LQ_KEY)||'null'); if(o && o.d && o.d.series && +(String(o.d.ver||'').replace(/\D/g,''))>=LQ_MINVER) return o; }catch(e){} return null; }
 async function lqLoad(force){
   if(LQ_BUSY) return; if(LQ && !force){ lqRender(); return; }
+  if(!force){ const o=lqSaved(); if(o){ LQ=o.d; LQ.savedAt=o.at; if(Date.now()-o.at<LQ_TTL){ lqRender(); return; } } }
   LQ_BUSY=true; const m=$('#lqMsg'); if(m) m.textContent='자료를 받는 중…';
   try{ const r=await fetch(NARB_URL+'/?fund=1', {cache:'no-store'}); const j=await r.json();
-    if(j && j.series){ LQ=j; LQ_ERR=''; } else LQ_ERR=(j && j.error==='use ?nonarb=1') ? 'OLD:'+(j.ver||'') : ((j&&j.error)||('HTTP '+r.status)); }
+    if(j && j.series){ LQ=j; LQ_ERR=''; LQ.savedAt=Date.now(); try{ localStorage.setItem(LQ_KEY, JSON.stringify({at:LQ.savedAt, d:j})); }catch(e){} } else LQ_ERR=(j && j.error==='use ?nonarb=1') ? 'OLD:'+(j.ver||'') : ((j&&j.error)||('HTTP '+r.status)); }
   catch(e){ LQ_ERR=String(e); }
   LQ_BUSY=false; lqRender();
 }
@@ -11662,7 +11667,7 @@ function lqRender(){
   const src=Object.entries(S).filter(([k,v])=>v&&(v.statM||v.statD)).map(([k,v])=>escHtml(v.name)+': ECOS '+escHtml(v.statM||v.statD)+(v.unit?' ('+escHtml(v.unit)+')':''));
   if(S.peWorld && S.peWorld.s) src.push('미국·일본·중국·영국 PER: 대만 금융감독위원회 각국 주식시장 PER 비교(data.gov.tw 103937) — 나라마다 대표 지수·이익 기준이 달라 수준 비교는 참고용');
   if(S.vkospi && S.vkospi.src && S.vkospi.d && S.vkospi.d.length) src.push(escHtml(S.vkospi.name||'VKOSPI')+': 공공데이터포털 금융위원회_지수시세정보(파생상품지수)');
-  $('#lqSrc').innerHTML='출처: 한국은행 ECOS · 공공데이터포털 — nonarb 워커 '+escHtml(LQ.ver||'')+' · 받은 시각 '+escHtml(String(LQ.fetchedAt||'').slice(0,16).replace('T',' '))+(src.length?'<br>'+src.join('<br>'):'');
+  $('#lqSrc').innerHTML='출처: 한국은행 ECOS · 공공데이터포털 — nonarb 워커 '+escHtml(LQ.ver||'')+' · 받은 시각 '+(LQ.savedAt?new Date(LQ.savedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-')+' (하루 한 번 받아 기기에 저장) · <a href="#" onclick="lqLoad(1);return false" style="color:#58a6ff">새로 받기</a>'+(src.length?'<br>'+src.join('<br>'):'');
 }
 function ecoAllRender(){
   if(!$('#ecoAll') || $('#ecoAll').style.display==='none') return;
@@ -23196,8 +23201,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v38';
-const KG_APP_BUILD = KG_APP_VER + ' 지켜보기: BBB−AA 선 0.8';
+const KG_APP_VER = '12.18.-v39';
+const KG_APP_BUILD = KG_APP_VER + ' 유동성: 하루 한 번 받아 저장 (워커 v25 이상)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
