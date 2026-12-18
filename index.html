@@ -3450,9 +3450,9 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="ecoNowC"></div>
    <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-efc>FOMC 전망</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
    <div class="ixa-card"><div class="ixa-h i2-h"><div class="eco-hrow"><b>미국 물가지수와 국채 금리</b></div></div><div id="cpiLegA" class="cpi-leg" style="display:none"></div><div id="cpiChA"></div></div>
-   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기대 물가 vs 실제 물가</b></div><span class="pmi-sub">10년 기대 물가(10년물 − 10년 실질) · 근원 PCE 전년비 · 연준 목표 2%(점선) · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegBE" class="cpi-leg"></div><div id="ecoChBE"></div><div class="eco-sum" id="ecoBESum" style="margin-top:8px"></div></div>
    <!-- 미국 생산자물가(PPI) (2026-12-14) -->
    <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b style="color:#f2c800">미국 생산자물가<span style="font-size:12px;font-weight:600;color:#f2c800"> (PPI)</span></b><span class="pmi-sub" style="font-weight:600"> : 전년 대비 · 근원 PPI(식품·에너지 제외, 막대) 중 근원 PCE 선(연준 물가 기준) 위 <b style="color:#e05555">진한 붉은 부분</b> = 소비자 물가로 넘어올 압력 · 헤드라인 PPI(점선) · 월별</span></div><div id="ecoLegQ" class="cpi-leg"></div><div id="ecoChQ"></div></div>
+   <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>기대 물가 vs 실제 물가</b></div><span class="pmi-sub">10년 기대 물가(10년물 − 10년 실질) · 근원 PCE 전년비 · 연준 목표 2%(점선) · 월별 · <span class="eco-spl">최근 3년</span></span></div><div id="ecoLegBE" class="cpi-leg"></div><div id="ecoChBE"></div><div class="eco-sum" id="ecoBESum" style="margin-top:8px"></div></div><!-- 생산자물가 아래로 (2026-12-18) -->
    <div class="pmi-src" id="ecoSrcQ"></div>
    <div class="eco-sum" id="ecoCpiSum" style="margin-top:10px"></div><!-- 물가 요약 카드 (2026-12-09) -->
    <div class="pmi-box cpi-read">
@@ -11595,7 +11595,7 @@ function ecoRender(){
         +`근원 PCE <b>${c[1].toFixed(2)}%</b>(${c[2]}, 3개월 ${dc>=0?'+':''}${dc.toFixed(2)}) · 기대 물가와 차이 <b>${gap>=0?'+':''}${gap.toFixed(2)}%p</b> ${gap>=0.5?'— 실제 물가가 시장 기대보다 꽤 높음':''}<br>`
         +`흐름: ${tr}<br>`
         +(()=>{ const g3=c3[1]-b3[1], dg=gap-g3;   /* 간격 변화 (2026-12-17) */
-            return `두 곡선의 간격이 줄어드는 것은 <b>'물가가 잡히는 신호'</b>이자 <b>'물가가 잡혀서 생기는 금리 인하 여유'</b>로 함께 읽을 수 있습니다(신용 스프레드가 조용할 때 — 스프레드가 벌어지며 내리는 인하는 경기 악화 신호). `
+            return `두 곡선의 간격이 줄어드는 것은 <b>'물가가 잡히는 신호'</b>입니다. `
               +`지금 간격 <b>${gap.toFixed(2)}%p</b>(3개월 전 ${g3.toFixed(2)}) → `
               +(dg<=-0.1?'<b style="color:#3fb950">줄어드는 중</b>':(dg>=0.1?'<b style="color:#e53935">벌어지는 중</b>':'<b style="color:#c5cad8">거의 그대로</b>')); })()
         +`<div style="font-size:12px;color:#8b92a6;margin-top:4px">앱이 위 그래프의 숫자로 자동 판단한 것입니다 · 기대 물가 = 10년물 − 10년 실질금리(FRED T10YIE) · 2.5 이상 높음 · 1.8~2.5 안정 · 1.8 미만 낮음</div>`; }
@@ -22827,8 +22827,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v5';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 그래프마다 기간 버튼 · 각 지표 현재 상황 이하 삭제 · 선행·부도율·심리 요약 카드';
+const KG_APP_VER = '12.18.-v6';
+const KG_APP_BUILD = KG_APP_VER + ' 물가: 기대 물가 해석 문장 삭제 · 생산자물가와 기대 물가 위치 교환';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
