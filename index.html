@@ -3557,8 +3557,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sec">신용융자 ÷ 시가총액<small>빚내서 산 주식의 비중</small></div>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq3"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh3"></div></div>
    <div class="eco-sum eco-cm" id="lqSum3" style="margin-top:10px"></div>
-   <div class="eco-sec">코스피 PER · PBR<small>주가 ÷ 이익 · 주가 ÷ 순자산 · 일별</small></div>
-   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">KRX</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
+   <div class="eco-sec">코스피 PER · PBR<small>주가 ÷ 이익 · 주가 ÷ 순자산 · 월별</small></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">PER = 한국은행 ECOS 주식시장(월) · PBR 은 출처를 찾는 중</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
    <div class="eco-sum eco-cm" id="lqSum4" style="margin-top:10px"></div>
    <div class="eco-sec">VKOSPI<small>코스피200 옵션으로 본 앞으로 한 달 변동성(공포) · 일별</small></div>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq5"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh5"></div></div>
@@ -11598,7 +11598,7 @@ function lqRender(){
   const r1=lqDiv(mc, m2), r2=lqDiv(dep, m2), r2b=cma.length?lqDiv(lqSum(dep,cma), m2):[];
   const crD=lqDay(S.credit), mcD=(()=>{ const a=lqDay(S.mcapK), b=lqDay(S.mcapQ); return b.length?lqSum(a,b):a; })();
   const r3=(crD.length && mcD.length) ? lqDiv(crD, mcD) : lqDiv(cr, mc);
-  const per=(S.per&&S.per.d)||[], pbr=(S.pbr&&S.pbr.d)||[], vk=(S.vkospi&&S.vkospi.d)||[];
+  const raw=se=>se?((se.m&&se.m.length)?se.m:(se.d||[])):[], per=raw(S.per), pbr=raw(S.pbr), vk=raw(S.vkospi);   /* PER 은 ECOS 월별(901Y014) — 워커 v20 */
   msg.innerHTML=(LQ.ecosKey===false?'<b style="color:#f2c800">워커 변수 ECOS_KEY 가 없어 M2·시가총액·예탁금·신용융자를 받지 못했습니다.</b> 한국은행 ECOS 인증키를 넣어 주세요.<br>':'')
     +(W.length?'<span style="color:#8b92a6">'+W.map(escHtml).join(' · ')+'</span>':'');
   const mk=mQ.length?'코스피+코스닥':'코스피';
@@ -11626,7 +11626,7 @@ function lqRender(){
   sm('lqSum4','코스피 PER', per, 1, '배', t=>t==='매우 높음'?'이익에 비해 지수가 받은 기간 중 가장 비싼 편입니다.':t==='높음'?'이익에 비해 비싼 편입니다.':t==='보통'?'이익에 비해 보통입니다.':'이익에 비해 싼 편입니다(이익 전망이 꺾이는 중인지 함께 보세요).');
   sm('lqSum5','VKOSPI', vk, 1, '', t=>t==='매우 높음'?'공포가 큰 구간입니다. 신용·예탁금 지표가 함께 꺾이면 바닥을 찾는 국면일 수 있습니다.':t==='높음'?'불안이 평균보다 큽니다.':t==='보통'?'변동성이 평균 근처입니다.':'시장이 안심하는 구간입니다. 과열 지표들이 높을 때 이 값까지 낮으면 위험을 덜 보고 있는 것입니다.');
   const src=Object.entries(S).filter(([k,v])=>v&&(v.statM||v.statD)).map(([k,v])=>escHtml(v.name)+': ECOS '+escHtml(v.statM||v.statD)+(v.unit?' ('+escHtml(v.unit)+')':''));
-  $('#lqSrc').innerHTML='출처: 한국은행 ECOS · KRX 정보데이터시스템 — nonarb 워커 '+escHtml(LQ.ver||'')+' · 받은 시각 '+escHtml(String(LQ.fetchedAt||'').slice(0,16).replace('T',' '))+(src.length?'<br>'+src.join('<br>'):'');
+  $('#lqSrc').innerHTML='출처: 한국은행 ECOS — nonarb 워커 '+escHtml(LQ.ver||'')+' · 받은 시각 '+escHtml(String(LQ.fetchedAt||'').slice(0,16).replace('T',' '))+(src.length?'<br>'+src.join('<br>'):'');
 }
 function ecoAllRender(){
   if(!$('#ecoAll') || $('#ecoAll').style.display==='none') return;
@@ -23101,8 +23101,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v22';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 › 유동성 부메뉴 (M2 대비 시총·예탁금·신용융자·PER·PBR·VKOSPI, nonarb 워커 v18 ?fund=1)';
+const KG_APP_VER = '12.18.-v23';
+const KG_APP_BUILD = KG_APP_VER + ' 유동성: PER 을 ECOS 월별로 (워커 v20)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
