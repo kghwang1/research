@@ -10531,11 +10531,15 @@ function pmiBuild(){
   g.innerHTML=`<div class="ixa-card"><div id="pmiCh"></div><div class="i2-zl">${yZoneLegend(['pmi'])}</div></div>`;   /* 구간 설명 (2026-12-09) */
   cpiSvg('pmiCh', SER, {t0:Math.max(CPI_T0, Date.UTC(+('20'+D.months[0].slice(0,2)), +D.months[0].slice(3,5)-1, 1)), lo, hi, step:2, ref:50, u:'', leg:true, yZone:'pmi', h:Math.round(CPI_H*1.3)});   /* 높이 30% (2026-12-05) */
   { const t=$('#pmiTtlT'); if(t) t.innerHTML='제조업PMI<span style="font-size:12px;font-weight:600;color:#c5cad8"> (Manufacturing Purchasing Managers&#39; Index)</span><span class="pmi-sub" style="font-weight:600"> : 제조업체의 구매·공급 담당자 대상 설문</span>'; }   /* 제목에서 '(11월)' 은 뺐다 (2026-12-06) */
-  $('#pmiVal').innerHTML=K.map(k=>{
-    const s=D.S[k], v=s.v[last], p=s.v[last-1], d=v-p;
+  /* 카드 4칸 = 미국 PMI · 미국 소매판매 · 한국 PMI · 중국 PMI (2026-12-18, 일본 PMI 대신 소매판매) */
+  const pc=k=>{ const s=D.S[k], v=s.v[last], p=s.v[last-1], d=v-p;
     return ecoCard({nm:s.n+' <span class="pmi-nm" style="font-weight:500;color:#aab0bf;font-size:11px">'+s.src+'</span>', col:s.c, sym:k==='us'?'bar':(k==='kr'?'line':'dash'),
-      badge:v>=50?{t:'확장',c:'var(--up)'}:{t:'위축',c:'var(--dn)'}, val:v.toFixed(1), sub:'전월대비 '+ecoChg(d,1)});   /* 월은 제목에 (2026-12-05) */
-  }).join('');
+      badge:v>=50?{t:'확장',c:'var(--up)'}:{t:'위축',c:'var(--dn)'}, val:v.toFixed(1), sub:'전월대비 '+ecoChg(d,1)}); };   /* 월은 제목에 (2026-12-05) */
+  const rsCard=()=>{ try{ const R=ECO_RS, n=R.length-1, a=R[n], b=R[n-1], y=R.find(r=>r[0]===cpiYm(a[0],-12));
+      const m=(a[1]/b[1]-1)*100, yy=y?(a[1]/y[1]-1)*100:null;   /* 그래프의 전월 대비(보라)·전년 대비(초록)와 같은 계산 */
+      return ecoCard({nm:'미국 소매판매', col:'#b48cff', sym:'line', badge:m>=0?{t:'증가',c:'var(--up)'}:{t:'감소',c:'var(--dn)'},
+        val:(m>=0?'+':'')+m.toFixed(1), unit:'%', sub:cpiMon(a[0])+' · 전년대비 '+(yy==null?'—':(yy>=0?'+':'')+yy.toFixed(1)+'%')}); }catch(e){ return ''; } };
+  $('#pmiVal').innerHTML=pc('us')+rsCard()+pc('kr')+pc('cn');
   $('#pmiNote').textContent='50 위 = 확장 · 50 아래 = 위축 · 가장 최근 발표분: '+pmiMon(D.months[last]);
   let t='<table class="pmi-tbl"><tr><th>월</th>'+K.map(k=>`<th style="color:${D.S[k].c}">${D.S[k].n}</th>`).join('')+'</tr>';
   for(let i=last; i>=Math.max(0,last-12); i--){
@@ -22834,8 +22838,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v7';
-const KG_APP_BUILD = KG_APP_VER + ' 물가: 상단 카드 근원PCE·근원CPI·PPI·기대 물가';
+const KG_APP_VER = '12.18.-v8';
+const KG_APP_BUILD = KG_APP_VER + ' PMI/USRS: 상단 카드 미국 PMI·미국 소매판매·한국 PMI·중국 PMI';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
