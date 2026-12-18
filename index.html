@@ -13001,7 +13001,8 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
   const PT=T+14, PH=H-T-B-30;
   const YF={}; keys.forEach(k=>{ const F=Y_FIX[k], mx=Math.max(...S[k].map(p=>p[1])); YF[k]=Object.assign({}, F, {max:Math.max(F.max, Math.ceil(mx/F.step)*F.step)}); });   /* 고정 눈금보다 높은 값이 있으면 위를 늘린다 (v19) */
   const Ys={}; keys.forEach(k=>{ const lo=YF[k].min, hi=YF[k].max; Ys[k]={lo, hi, f:v=>PT+PH*(hi-Math.min(Math.max(v,lo),hi))/(hi-lo)}; });
-  let s=`<svg class="pmi-svg" viewBox="0 0 ${W} ${H}" role="img">`;
+  let s=`<svg class="pmi-svg" viewBox="0 0 ${W} ${H+20}" role="img">`;   /* 아래 20 = 충격 이름 칸 — 금리 스프레드 그래프처럼 (2026-12-18) */
+  const EVV=[];
   /* 눈금 — 가로선은 왼쪽 지표 눈금에 맞추고, 오른쪽 지표는 자기 눈금 자리에 글자만 */
   keys.forEach((k,j)=>{ const F=YF[k];
     for(let v=F.min; v<=F.max+1e-9; v+=F.step){ const y=Ys[k].f(v);
@@ -13021,7 +13022,7 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
   });
   /* 주가 충격 회색 띠 (2026-12-16) — 주가지수 그래프와 같은 사건, 마우스를 올리면 이름 */
   try{ eaEvMarks().forEach(([a,b,n,f])=>{ if(b<t0 || a>t1) return; const xt=t=>L+(W-L-R)*(t-t0)/(t1-t0||1), xa=xt(Math.max(a,t0)), xb=xt(Math.min(b,t1));
-    const nm=(typeof f==='function'?f():'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
+    const nm=(typeof f==='function'?f():'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'); EVV.push([a,b,f,xa,xb]);
     s+=`<g><title>${nm.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</title><rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(3,xb-xa).toFixed(1)}" height="${H-T-B}" fill="#c5cad8" fill-opacity=".13"/>`
      +`<line x1="${xa.toFixed(1)}" x2="${xa.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="3 3"/></g>`; }); }catch(e){ console.error('[위험지표 충격 띠]', e); }
   /* 달이 바뀌는 날마다 세로선·날짜 */
@@ -13064,9 +13065,10 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
   s+=`<g class="i2x" style="display:none;pointer-events:none"><line class="vl" y1="${T}" y2="${H-B}" stroke="#c5cad8" stroke-width="1" stroke-dasharray="3 2"/>`
     +keys.map(k=>`<circle class="dt" data-k="${k}" r="4.2" fill="${I2_DEF[k].col}" stroke="#0d1017" stroke-width="1.5"/>`).join('')
     +`<rect class="bx" rx="4" height="${18+keys.length*16}" fill="#0d1017" fill-opacity=".35" stroke="#3a4152"/><text class="tx" font-size="12" paint-order="stroke" stroke="#0d1017" stroke-width="3" stroke-linejoin="round"></text></g>`   /* 숫자 카드 반투명 — 뒤 그래프 선이 보이게, 글자는 테두리로 읽기 (2026-12-17) */
+    +`<text class="evl" x="0" y="${H+13}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f2c800" style="display:none;pointer-events:none"></text>`   /* 충격 이름 (2026-12-18) */
     +`<rect class="i2hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" style="cursor:crosshair"/>`;
   const map={}; keys.forEach(k=>{ map[k]={}; S[k].forEach(p=>map[k][p[0]]=p[1]); });
-  I2_META_LAST={W, L, R, T, H, B, keys, dates:[...new Set(all)], X, Y:Object.fromEntries(keys.map(k=>[k,Ys[k].f])), map, ov:ovP?{nm:ov.nm, col:ov.col, pts:ovP}:null};
+  I2_META_LAST={W, L, R, T, H, B, keys, dates:[...new Set(all)], ev:EVV, X, Y:Object.fromEntries(keys.map(k=>[k,Ys[k].f])), map, ov:ovP?{nm:ov.nm, col:ov.col, pts:ovP}:null};
   return s+'</svg>';
 }
 let I2_META_LAST=null;
@@ -13074,7 +13076,12 @@ let I2_META_LAST=null;
 function i2Hover(box, M){
   const svg=box && box.querySelector('svg'); if(!svg || !M) return;
   svg.style.touchAction='pan-y';
-  const g=svg.querySelector('.i2x'), vl=g.querySelector('.vl'), bxr=g.querySelector('.bx'), tx=g.querySelector('.tx');
+  const g=svg.querySelector('.i2x'), vl=g.querySelector('.vl'), bxr=g.querySelector('.bx'), tx=g.querySelector('.tx'), evl=svg.querySelector('.evl');
+  /* 충격 띠 이름 — 십자선이 띠 안(앞뒤 3일)에 오면 x축 아래 노란 글자로 사건·코스피·S&P 등락 (2026-12-18, 금리 스프레드 그래프와 같게) */
+  const evAt=t=>{ if(!evl) return; const e=(M.ev||[]).find(e2=>t>=e2[0]-3*86400000 && t<=e2[1]+3*86400000);
+    if(!e || typeof e[2]!=='function'){ evl.style.display='none'; return; }
+    const txt=e[2](), hw=Math.min(260, txt.replace(/<[^>]+>/g,'').length*6.6);
+    evl.innerHTML=txt; evl.setAttribute('x', Math.min(Math.max((e[3]+e[4])/2, M.L+hw), M.W-M.R-hw).toFixed(1)); evl.style.display=''; };
   const xs=M.dates.map(d=>M.X(d));
   const val=(k,i)=>{ for(let j=i;j>=0;j--){ const v=M.map[k][M.dates[j]]; if(v!=null) return v; } return null; };
   const ts=M.dates.map(d=>Date.parse(d));
@@ -13093,12 +13100,12 @@ function i2Hover(box, M){
     const bw=wmax, bx=(x+10+bw>M.W-M.R)?x-10-bw:x+10, by=M.T+4;
     bxr.setAttribute('x',bx); bxr.setAttribute('y',by); bxr.setAttribute('width',bw);
     tx.setAttribute('transform',`translate(${bx+8},${by+15})`); tx.querySelectorAll('tspan').forEach(t=>t.setAttribute('x',0));
-    g.style.display='';
+    g.style.display=''; evAt(ts[i]);
   };
   /* 위험지표 두 그래프 + 아래 주가지수 그래프가 같은 날짜로 함께 움직인다 (2026-12-05) */
-  const showT=t=>{ if(!ts.length || t<ts[0]-20*86400000 || t>ts[ts.length-1]+20*86400000){ g.style.display='none'; return; }
+  const showT=t=>{ if(!ts.length || t<ts[0]-20*86400000 || t>ts[ts.length-1]+20*86400000){ g.style.display='none'; if(evl) evl.style.display='none'; return; }
     let i=0, best=1e18; ts.forEach((v,j)=>{ const dd=Math.abs(v-t); if(dd<best){ best=dd; i=j; } }); at(i); };
-  const hide=()=>{ g.style.display='none'; };
+  const hide=()=>{ g.style.display='none'; if(evl) evl.style.display='none'; };
   I2_HV=I2_HV.filter(h=>h.svg.isConnected && h.svg!==svg); I2_HV.push({svg, showT, hide});
   const show=e=>{
     const ctm=svg.getScreenCTM(); if(!ctm) return;
@@ -22972,8 +22979,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v19';
-const KG_APP_BUILD = KG_APP_VER + ' 관심 › UBS 부메뉴 · UBS 종목은 관심보유에서 빼고 UBS 에만';
+const KG_APP_VER = '12.18.-v20';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표 선행·심리 그래프: 충격 띠 이름을 그래프 아래에 (금리 스프레드처럼)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
