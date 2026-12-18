@@ -11738,7 +11738,8 @@ function ecoDD(P){ const out=[]; P.forEach((p,i)=>{ if(p[0]<CPI_T0) return; let 
     out.push([p[0], (p[1]/hi-1)*100, p[2], p[1]]); }); return out; }
 function ecoDDDraw(id, S, emp, x){
   let lo=-30, st=10;
-  if(S.length){ const mn=Math.min(...S.flatMap(se=>se.pts.map(p=>p[1]))); st=mn>-12?2:(mn>-30?5:(mn>-60?10:20)); lo=Math.floor((mn-st*0.3)/st)*st; }
+  /* 눈금은 보이는 기간 안의 값으로만 (2026-12-18) — 예전엔 전체 자료(2022년 HYG 급락 포함)라 기간을 바꿔도 −20% 로 고정됐음 */
+  if(S.length){ const V=S.flatMap(se=>se.pts.filter(p=>p[0]>=CPI_T0 && p[0]<=CPI_T1+14*86400000).map(p=>p[1])).filter(v=>v!=null), mn=V.length?Math.min(...V):-5; st=mn>-12?2:(mn>-30?5:(mn>-60?10:20)); lo=Math.floor((mn-st*0.3)/st)*st; }
   if(x && x.loMax!=null) lo=Math.min(lo, x.loMax);   /* 기준선이 보이도록 (2026-12-18) */
   cpiSvg(id, S, Object.assign({lo, hi:0, step:st, ref:0, u:'%', leg:true, empty:S.length?'':emp}, x&&x.hl?{hl:x.hl}:{}));
 }
@@ -11957,7 +11958,7 @@ function ecoCrRender(){
   const emp=ECO_CRL.err||'주가 불러오는 중…';
   const SB=grp('bd'), SP=grp('pc');
   /* 레버리지론 그래프 — BIZD 를 사모신용으로 옮겨 BKLN·SRLN 두 선만, 한 눈금 (2026-12-17) */
-  rspWith('bd', ()=>ecoDDDraw('ecoChBd', SB, emp, {loMax:rspN('bd')<=3?-10:-6,   /* 3년 이하는 아래 끝 −10% (2026-12-18) */ hl:[{v:-4, col:'#e53935', txt:'부실 신호 −4%', left:1}]}));   /* −4% 붉은 점선 (2026-12-18) */
+  rspWith('bd', ()=>ecoDDDraw('ecoChBd', grp('bd'), emp,   /* 선도 그래프 자기 기간으로 다시 계산 (2026-12-18) — 예전엔 페이지 기간으로 잘린 SB 를 써서 눈금이 고정됐음 */ {loMax:rspN('bd')<=3?-10:-6,   /* 3년 이하는 아래 끝 −10% (2026-12-18) */ hl:[{v:-4, col:'#e53935', txt:'부실 신호 −4%', left:1}]}));   /* −4% 붉은 점선 (2026-12-18) */
   /* 사각지대 기둥 — 1년(52주) 최고가 대비 하락률 */
   const ggS=(g,id)=>{ const el=$('#'+id); if(!el) return; el.innerHTML=ECO_CRS.filter(d=>d.g===g).map(d=>{ const P=ECO_CRL.pts&&ECO_CRL.pts[d.k];
       if(!P||!P.length) return ecoGc({nm:d.nm, col:d.col, ds:d.ds, v:null, B:d.B, empty:emp});
@@ -22844,8 +22845,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v15';
-const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드 장기 흐름: Baa−Aaa 1~1.5 보라색';
+const KG_APP_VER = '12.18.-v16';
+const KG_APP_BUILD = KG_APP_VER + ' 레버리지론 그래프: y축을 보이는 기간 값으로 (3년 이하 −10%)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
