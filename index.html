@@ -3552,13 +3552,13 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq1"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh1"></div></div>
    <div class="eco-sum eco-cm" id="lqSum1" style="margin-top:10px"></div>
    <div class="eco-sec">M2 대비 예탁금<small>고객예탁금(+CMA) ÷ M2 · 월별</small></div>
-   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">주식을 살 대기 자금</span><span class="eco-sp rsp" data-rk="lq2"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh2"></div></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">주식을 살 대기 자금 · 흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq2"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh2"></div></div>
    <div class="eco-sum eco-cm" id="lqSum2" style="margin-top:10px"></div>
    <div class="eco-sec">신용융자 ÷ 시가총액<small>빚내서 산 주식의 비중</small></div>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq3"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh3"></div></div>
    <div class="eco-sum eco-cm" id="lqSum3" style="margin-top:10px"></div>
    <div class="eco-sec">코스피 PER · PBR<small>주가 ÷ 이익 · 주가 ÷ 순자산 · 월별</small></div>
-   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">PER = 한국은행 ECOS 주식시장(월) · PBR 은 출처를 찾는 중</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">PER = 한국은행 ECOS 주식시장(월) · 흰 점선 = PER 전체 평균 · PBR 은 출처를 찾는 중</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
    <div class="eco-sum eco-cm" id="lqSum4" style="margin-top:10px"></div>
    <div class="eco-sec">VKOSPI<small>코스피200 옵션으로 본 앞으로 한 달 변동성(공포) · 일별</small></div>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq5"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh5"></div></div>
@@ -11608,11 +11608,11 @@ function lqRender(){
     return ecoCard({nm, col, sym:'line', badge:L, val:a[1].toFixed(dec), unit:u, sub:lqLb(a[0])+' · 전기대비 '+ecoChg(+(a[1]-b[1]).toFixed(dec+1),dec,u==='%'?'%p':'')}); };
   $('#lqNow').innerHTML=cd('시총 ÷ M2','#f2c800',r1,1,'%')+cd('예탁 ÷ M2','#4fc3a1',r2b.length?r2b:r2,2,'%')+cd('신용 ÷ 시총','#ef5350',r3,2,'%')+cd('VKOSPI','#ef8a50',vk,1,'');
   /* 그래프 */
-  const avg=P=>{ const v=lqAvg(P); return v==null?[]:[{v, col:'#ffffff', txt:'평균 '+v.toFixed(1), left:1}]; };
+  const avg=(P,d)=>{ const v=lqAvg(P); return v==null?[]:[{v, col:'#ffffff', txt:'평균 '+v.toFixed(d||1), left:1}]; };
   lqChart('lqCh1','lq1',[{nm:'M2 대비 '+mk+' 시총', col:'#f2c800', dec:1, u:'%', P:r1}], {u:'%', hl:avg(r1), min0:1});
-  lqChart('lqCh2','lq2',[{nm:'예탁금 ÷ M2', col:'#4fc3a1', dec:2, u:'%', P:r2}].concat(r2b.length?[{nm:'(예탁금+CMA) ÷ M2', col:'#5aa9ff', dash:1, dec:2, u:'%', P:r2b}]:[]), {u:'%', min0:1});
-  lqChart('lqCh3','lq3',[{nm:'신용융자 ÷ '+mk+' 시총', col:'#ef5350', dec:2, u:'%', P:r3}], {u:'%', hl:avg(r3), min0:1});
-  lqChart('lqCh4','lq4',[{nm:'PER(배)', col:'#f2c800', dec:1, u:'', P:per},{nm:'PBR(배)', col:'#5aa9ff', dash:1, dec:2, u:'', P:pbr}], {});
+  lqChart('lqCh2','lq2',[{nm:'예탁금 ÷ M2', col:'#4fc3a1', dec:2, u:'%', P:r2}].concat(r2b.length?[{nm:'(예탁금+CMA) ÷ M2', col:'#5aa9ff', dash:1, dec:2, u:'%', P:r2b}]:[]), {u:'%', hl:avg(r2b.length?r2b:r2,2), min0:1});   /* 평균선 — 모든 그래프에 (2026-12-18) */
+  lqChart('lqCh3','lq3',[{nm:'신용융자 ÷ '+mk+' 시총', col:'#ef5350', dec:2, u:'%', P:r3}], {u:'%', hl:avg(r3,2), min0:1});
+  lqChart('lqCh4','lq4',[{nm:'PER(배)', col:'#f2c800', dec:1, u:'', P:per},{nm:'PBR(배)', col:'#5aa9ff', dash:1, dec:2, u:'', P:pbr}], {hl:avg(per)});
   lqChart('lqCh5','lq5',[{nm:'VKOSPI', col:'#ef8a50', dec:1, u:'', P:vk}], {hl:avg(vk)});
   /* 요약 카드 — 현재 상황 + 판단 (받은 기간 안에서의 위치) */
   const sm=(id, title, P, dec, u, txt)=>{ const el=$('#'+id); if(!el) return;
@@ -12119,9 +12119,10 @@ function ecoCr4Render(){
            {k:'c4bb',  nm:'BB',  col:'#3fb950', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.9,  pts:R.map(r=>[r.t, mp(r.bb), r.d, r.bb])},
            {k:'c4ba',  nm:'BBB−AA', col:'#5aa9ff', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, +(r.bbb-r.aa).toFixed(2), r.d])},
            {k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', dec:2, u:'%p', side:'L', pts:GAP}];
-  if(CPI_ST.idx && CPI_ST.idx.nq){ const a=CPI_ST.idx.nq.map(p=>[p[0], p[3], p[2]]).filter(p=>p[0]>=CPI_T0 && p[1]>0);
-    if(a.length>2){ const mn=Math.min(...a.map(p=>p[1])), mx=Math.max(...a.map(p=>p[1]));
-      S.push({k:'c4nq', nm:'나스닥', col:'#9aa0a6', top:1, raw:1, dec:0, u:'', pts:a.map(p=>[p[0], lo+(hi-lo)*(0.08+0.84*(p[1]-mn)/((mx-mn)||1)), p[2], p[1]])}); } }
+  /* 나스닥 → 고점 대비 하락률 (2026-12-18) — 0% = 맨 위, 기간 안 가장 깊은 하락 = 아래쪽 */
+  if(CPI_ST.idx && CPI_ST.idx.nq){ let pk=0; const a=CPI_ST.idx.nq.filter(p=>p[3]>0).map(p=>{ if(p[3]>pk) pk=p[3]; return [p[0], (p[3]/pk-1)*100, p[2]]; }).filter(p=>p[0]>=CPI_T0);
+    if(a.length>2){ const mn=Math.min(-5, ...a.map(p=>p[1]));
+      S.push({k:'c4nq', nm:'나스닥 고점 대비', col:'#9aa0a6', top:1, raw:1, dec:1, u:'%', pts:a.map(p=>[p[0], lo+(hi-lo)*(0.08+0.84*(p[1]-mn)/(-mn)), p[2], p[1]])}); } }
   cpiSvg('ecoChC4', S, {hl:(wide||hi>=1.0)?[{v:1.0, col:'#e53935', tcol:'#5aa9ff', txt:'BBB−AA 1.0 경기 경고', left:1}]:[], lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
 function ecoCrRender(){
@@ -13172,7 +13173,7 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
   });
   let ovP=null;
   if(ov && ov.pts){ const P=ov.pts.filter(p=>p[0]>=t0-7*86400000 && p[0]<=t1+7*86400000);
-    if(P.length>2){ const mn=Math.min(...P.map(p=>p[1])), mx=Math.max(...P.map(p=>p[1])), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
+    if(P.length>2){ const mn=Math.min(...P.map(p=>p[1]), ov.dd?-5:Infinity), mx=ov.dd?0:Math.max(...P.map(p=>p[1])), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
       ovP=P; const e=P[P.length-1], xe=Math.min(Xt(e[0]), W-R);
       s+=`<polyline fill="none" stroke="${ov.col}" stroke-width="2" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
        ; } }   /* 선 끝 '나스닥 23,309' 글자는 뺌 (2026-12-15) */
@@ -13190,7 +13191,7 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
     +`<text class="evl" x="0" y="${H+13}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f2c800" style="display:none;pointer-events:none"></text>`   /* 충격 이름 (2026-12-18) */
     +`<rect class="i2hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" style="cursor:crosshair"/>`;
   const map={}; keys.forEach(k=>{ map[k]={}; S[k].forEach(p=>map[k][p[0]]=p[1]); });
-  I2_META_LAST={W, L, R, T, H, B, keys, dates:[...new Set(all)], ev:EVV, X, Y:Object.fromEntries(keys.map(k=>[k,Ys[k].f])), map, ov:ovP?{nm:ov.nm, col:ov.col, pts:ovP}:null};
+  I2_META_LAST={W, L, R, T, H, B, keys, dates:[...new Set(all)], ev:EVV, X, Y:Object.fromEntries(keys.map(k=>[k,Ys[k].f])), map, ov:ovP?{nm:ov.nm, col:ov.col, pts:ovP, dd:!!ov.dd}:null};
   return s+'</svg>';
 }
 let I2_META_LAST=null;
@@ -13216,7 +13217,7 @@ function i2Hover(box, M){
       const nm={hy:'HYI',move:'MOVE',vix:'VIX',fg:'F&G'}[k], t=nm+' '+i2Fmt(k,v);
       rows+=`<tspan x="0" dy="16" fill="${I2_DEF[k].col}" font-weight="700">${t}</tspan>`; wmax=Math.max(wmax, t.length*7.6+16); });
     if(M.ov){ const td=Date.parse(d)+3*86400000; let q=null; for(const p of M.ov.pts){ if(p[0]<=td) q=p; else break; }   /* 나스닥 (2026-12-12) */
-      if(q){ const t=M.ov.nm+' '+Math.round(q[1]).toLocaleString('en-US'); rows+=`<tspan x="0" dy="16" fill="${M.ov.col}" font-weight="700">${t}</tspan>`; wmax=Math.max(wmax, t.length*7.6+16); } }
+      if(q){ const t=M.ov.nm+' '+(M.ov.dd?(q[1]>-0.05?'0.0':q[1].toFixed(1))+'%':Math.round(q[1]).toLocaleString('en-US')); rows+=`<tspan x="0" dy="16" fill="${M.ov.col}" font-weight="700">${t}</tspan>`; wmax=Math.max(wmax, t.length*7.6+16); } }
     bxr.setAttribute('height', 18+(M.keys.length+(M.ov?1:0))*16);
     tx.innerHTML=rows;
     const bw=wmax, bx=(x+10+bw>M.W-M.R)?x-10-bw:x+10, by=M.T+4;
@@ -13338,7 +13339,7 @@ function i2Render(){
      +`<div class="vv" style="color:${D.col}">${i2Fmt(k,t.v)}<small>${{hy:'%p',move:'bp',vix:'%',fg:'점'}[k]}</small></div>`
      +`<div class="cg">전일 <b style="color:${col(t.d1)}">${ar(t.d1)}${i2Fmt(k,Math.abs(t.d1))} (${t.r1>=0?'+':''}${t.r1.toFixed(1)}%)</b></div></div>`; }).join('');
   let i2MetaA=null;
-  const nqOv=(CPI_ST.idx && CPI_ST.idx.nq)?{nm:'나스닥', col:'#9aa0a6', pts:CPI_ST.idx.nq.map(p=>[p[0], p[3]])}:null;   /* 선행 지표에 나스닥 흰 점선 (2026-12-12) */
+  const nqOv=(CPI_ST.idx && CPI_ST.idx.nq)?(()=>{ let mx=0; return {nm:'나스닥 고점 대비', col:'#9aa0a6', dd:1, pts:CPI_ST.idx.nq.map(p=>{ if(p[3]>mx) mx=p[3]; return [p[0], (p[3]/mx-1)*100]; })}; })():null;   /* 나스닥 → 고점 대비 하락률 (2026-12-18) — 0% = 맨 위 */   /* 선행 지표에 나스닥 흰 점선 (2026-12-12) */
   box.innerHTML=rspWith('i2a', ()=>i2Svg(S,['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'},{k:'move',line:100,txt:'MOVE 100 · 평상시/경계'}], nqOv));
   i2Hover(box, I2_META_LAST); i2MetaA=I2_META_LAST;
   $('#i2ChartB').innerHTML=rspWith('i2b', ()=>i2Svg(S2,['vix','fg'],[{k:'vix',line:20,txt:'VIX 20 · 평상시/경계'},{k:'fg',line:75,txt:'공포탐욕 75 · 극단적 탐욕'},{k:'fg',line:25,txt:'공포탐욕 25 · 극단적 공포'}]));
@@ -23101,8 +23102,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v24';
-const KG_APP_BUILD = KG_APP_VER + ' 유동성: 월·일 단위를 따로 (워커 v21)';
+const KG_APP_VER = '12.18.-v25';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 나스닥 선을 모두 고점 대비 하락률로 · 유동성: 모든 그래프에 평균선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
