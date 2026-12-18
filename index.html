@@ -3257,6 +3257,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div class="trd-bar eco-bar">
    <!-- 2026-12-18: 경제종합 부메뉴 삭제, 순서 위험지표 · 금리 · 물가 · PMI/USRS · 고용/실업 · 환율 -->
    <button class="tf on" data-ev="risk">위험지표</button>
+   <button class="tf" data-ev="liq">유동성</button><!-- 2026-12-18 -->
    <button class="tf" data-ev="rate">금리</button>
    <button class="tf" data-ev="cpi">물가</button>
    <button class="tf" data-ev="biz">PMI/USRS</button>
@@ -3542,6 +3543,39 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="pmi-src" id="ecoSrcRt"></div>
   </div><!-- /ecoRate -->
   <!-- 경제 › 환율 (2026-12-07, 금리/환율에서 나눔) -->
+  <!-- 경제 › 유동성 (2026-12-18) — 한국 주식시장의 돈·빚·가격·공포. 자료: nonarb 워커 ?fund=1 (한국은행 ECOS · KRX) -->
+  <div id="ecoLiq" class="trd-pane" style="display:none">
+   <div class="eco-sec" style="margin-top:4px;border-top:0;padding-top:2px">유동성<small>한국 주식시장 — 돈(M2·예탁금) · 빚(신용융자) · 가격(PER·PBR) · 공포(VKOSPI)</small></div>
+   <div class="i2-now" id="lqNow"></div>
+   <div class="pmi-sub" id="lqMsg" style="padding:6px 2px;line-height:1.6"></div>
+   <div class="eco-sec">M2 대비 시가총액<small>코스피+코스닥 시가총액 ÷ M2(광의통화) · 월별</small></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq1"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh1"></div></div>
+   <div class="eco-sum eco-cm" id="lqSum1" style="margin-top:10px"></div>
+   <div class="eco-sec">M2 대비 예탁금<small>고객예탁금(+CMA) ÷ M2 · 월별</small></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">주식을 살 대기 자금</span><span class="eco-sp rsp" data-rk="lq2"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh2"></div></div>
+   <div class="eco-sum eco-cm" id="lqSum2" style="margin-top:10px"></div>
+   <div class="eco-sec">신용융자 ÷ 시가총액<small>빚내서 산 주식의 비중</small></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq3"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh3"></div></div>
+   <div class="eco-sum eco-cm" id="lqSum3" style="margin-top:10px"></div>
+   <div class="eco-sec">코스피 PER · PBR<small>주가 ÷ 이익 · 주가 ÷ 순자산 · 일별</small></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">KRX</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
+   <div class="eco-sum eco-cm" id="lqSum4" style="margin-top:10px"></div>
+   <div class="eco-sec">VKOSPI<small>코스피200 옵션으로 본 앞으로 한 달 변동성(공포) · 일별</small></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq5"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh5"></div></div>
+   <div class="eco-sum eco-cm" id="lqSum5" style="margin-top:10px"></div>
+   <div class="pmi-src" id="lqSrc"></div>
+   <div class="pmi-box cpi-read">
+    <h3 style="font-size:15px">[해설]</h3>
+    <ul>
+     <li><b>M2 대비 시가총액</b> - 시중에 풀린 돈(M2)에 비해 주식 값의 합이 얼마나 큰지입니다. 높을수록 돈보다 주가가 빨리 올랐다는 뜻으로, 과거 기준으로는 과열 쪽입니다. 다만 2025년 이후 돈이 예금·부동산에서 주식으로 옮겨 가고 반도체 이익이 크게 늘어, 예전 고점 기준을 그대로 대기는 어렵습니다.</li>
+     <li><b>M2 대비 예탁금</b> - 증권 계좌에서 주식을 살 차례를 기다리는 돈입니다. 늘면 앞으로 살 힘이 남아 있다는 뜻이지만, 예전에는 이 비율이 갑자기 치솟은 때가 상투였던 적이 많았습니다.</li>
+     <li><b>신용융자 ÷ 시가총액</b> - 빚내서 산 주식의 비중입니다. 높을수록 주가가 빠질 때 담보 부족으로 강제로 파는 물량(반대매매)이 늘어 하락이 커지기 쉽습니다.</li>
+     <li><b>PER · PBR</b> - 이익과 순자산에 비해 지수가 얼마나 비싼지입니다. 이익이 함께 늘면 주가가 올라도 PER 은 그대로일 수 있어, 유동성 지표가 놓치는 '벌이'를 보완합니다.</li>
+     <li><b>VKOSPI</b> - 한국판 VIX 입니다. 낮으면 안심, 급등하면 공포입니다. 과열 지표들이 높은데 VKOSPI 까지 낮으면 시장이 위험을 덜 보고 있다는 뜻입니다.</li>
+     <li><b>요약 카드의 판단</b> - 받은 기간 안에서 지금 값이 몇 % 위치인지(상위 10% 이내 = 매우 높음)로만 정합니다. 정해진 공식 기준은 없습니다.</li>
+    </ul>
+   </div>
+  </div>
   <div id="ecoFx" class="trd-pane" style="display:none">
    <div class="eco-sec" style="margin-top:4px;border-top:0;padding-top:2px">환율<small>1달러 = 원 · 엔 · 100엔 = 원 · 주별</small></div>
    <div class="i2-now" id="ecoNowX"></div>
@@ -11510,6 +11544,90 @@ function eaEvRender(){
 function eaEvMarks(){   /* 주가 충격 회색 띠 (2026-12-12) — [시작, 끝, 번호, 이름 함수]. 마우스를 올리면 x축 아래 노란 글자로 사건과 코스피·S&P 등락률 */
   return ECO_EV.map((e,i)=>[Date.parse(e.a)-6*86400000, Date.parse(e.b)+86400000, i+1, ()=>{ const ks=eaEvSrc('ks'), sp=eaEvSrc('sp'), f=v=>v==null?'-':(v>0?'+':'')+v.toFixed(1)+'%';
     const G=t=>`<tspan fill="#3fb950">${t}</tspan>`; return `<tspan fill="#f2c800">${e.d} ${e.t}</tspan>`+G(' · 코스피 '+f(eaEvChg(ks,e.a,e.b))+' / S&amp;P '+f(eaEvChg(sp,e.a,e.b))); }]); }   /* 날짜·이름 노랑, 등락률 초록 (2026-12-12) */
+
+/* ===== 경제 › 유동성 (2026-12-18) =====
+   자료: nonarb 워커 ?fund=1 — 한국은행 ECOS(M2·시가총액·고객예탁금·신용융자·CMA) · KRX(코스피 PER·PBR·VKOSPI).
+   워커가 준 값만 쓴다(추정 없음). 단위는 출처마다 달라 조원으로 바꾼 뒤 비율을 계산한다. */
+let LQ=null, LQ_BUSY=false, LQ_ERR='';
+async function lqLoad(force){
+  if(LQ_BUSY) return; if(LQ && !force){ lqRender(); return; }
+  LQ_BUSY=true; const m=$('#lqMsg'); if(m) m.textContent='자료를 받는 중…';
+  try{ const r=await fetch(NARB_URL+'/?fund=1', {cache:'no-store'}); const j=await r.json();
+    if(j && j.series){ LQ=j; LQ_ERR=''; } else LQ_ERR=(j && j.error==='use ?nonarb=1') ? 'OLD:'+(j.ver||'') : ((j&&j.error)||('HTTP '+r.status)); }
+  catch(e){ LQ_ERR=String(e); }
+  LQ_BUSY=false; lqRender();
+}
+const LQ_UNIT={'원':1,'천원':1e3,'백만원':1e6,'십억원':1e9,'억원':1e8,'조원':1e12};
+function lqJo(se){ const u=String((se&&se.unit)||'').replace(/\s/g,''); const k=Object.keys(LQ_UNIT).sort((a,b)=>b.length-a.length).find(x=>u.endsWith(x)); return k?LQ_UNIT[k]/1e12:null; }   /* 출처 단위 → 조원 배수 */
+function lqMon(se){   /* 월별 [YYYY-MM, 조원] — 월 자료가 없으면 일 자료의 그달 마지막 값 */
+  if(!se) return []; const f=lqJo(se); if(f==null) return [];
+  if(se.m && se.m.length) return se.m.map(r=>[r[0], r[1]*f]);
+  const o=new Map(); (se.d||[]).forEach(r=>o.set(r[0].slice(0,7), r[1]*f)); return [...o.entries()];
+}
+function lqDay(se){ if(!se) return []; const f=lqJo(se); return f==null?[]:(se.d||[]).map(r=>[r[0], r[1]*f]); }
+const lqT=d=>d.length===7?Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, 15):Date.parse(d+'T00:00:00Z');
+const lqLb=d=>d.length===7?d.slice(2,4)+'.'+d.slice(5,7):d.slice(2).replace(/-/g,'.');
+function lqDiv(A, B, mul){ const m=new Map(B); return A.filter(r=>m.get(r[0])).map(r=>[r[0], r[1]/m.get(r[0])*(mul||100)]); }
+function lqSum(A, B){ const m=new Map(B); return A.filter(r=>m.has(r[0])).map(r=>[r[0], r[1]+m.get(r[0])]); }
+function lqPctl(P){ if(P.length<12) return null; const v=P[P.length-1][1], n=P.filter(r=>r[1]<v).length; return n/(P.length-1)*100; }
+function lqLevel(p){ return p==null?{t:'-',c:'#8b92a6'}:p>=90?{t:'매우 높음',c:'#e53935'}:p>=70?{t:'높음',c:'#ef8a50'}:p>=30?{t:'보통',c:'#c5cad8'}:{t:'낮음',c:'#3fb950'}; }
+function lqAvg(P){ return P.length?P.reduce((a,r)=>a+r[1],0)/P.length:null; }
+function lqChart(id, key, S, o){   /* S: [{nm,col,dec,u,P,dash}] — 그래프마다 자기 기간 */
+  const el=$('#'+id); if(!el) return;
+  if(!S.some(x=>x.P.length>1)){ el.innerHTML='<div class="nb-msg" style="padding:18px 10px">자료가 아직 없습니다.</div>'; return; }
+  rspWith(key, ()=>{
+    const SE=S.filter(x=>x.P.length>1).map((x,i)=>cpiClip({k:id+'_'+i, nm:x.nm, col:x.col, dash:x.dash?1:0, dec:x.dec, u:x.u, pts:x.P.map(r=>[lqT(r[0]), r[1], lqLb(r[0])])}));
+    const V=SE.flatMap(se=>se.pts.map(p=>p[1])).concat((o.hl||[]).map(h=>h.v)); if(!V.length){ el.innerHTML='<div class="nb-msg">이 기간에는 자료가 없습니다.</div>'; return; }
+    let lo=Math.min(...V), hi=Math.max(...V); const pad=(hi-lo)*0.12||1; lo-=pad; hi+=pad;
+    const raw=(hi-lo)/5, mag=Math.pow(10,Math.floor(Math.log10(raw))), step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);
+    lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step; if(o.min0) lo=Math.max(0,lo);
+    cpiSvg(id, SE, Object.assign({lo, hi, step, u:o.u||'', leg:SE.length>1}, o));
+  });
+}
+function lqRender(){
+  const msg=$('#lqMsg'); if(!msg) return;
+  if(!LQ){
+    msg.innerHTML=LQ_ERR.indexOf('OLD:')===0
+      ? '<b style="color:#f2c800">nonarb 워커를 v18 로 바꿔 배포해야 합니다</b> (지금 '+escHtml(LQ_ERR.slice(4)||'이전 판')+'). 배포 뒤 워커 설정에 변수 <b>ECOS_KEY</b>(한국은행 ECOS 인증키)를 넣어 주세요.'
+      : (LQ_ERR?'자료를 받지 못했습니다: '+escHtml(LQ_ERR):'자료를 받는 중…');
+    return;
+  }
+  const S=LQ.series||{}, W=LQ.warnings||[];
+  const m2=lqMon(S.m2), mK=lqMon(S.mcapK), mQ=lqMon(S.mcapQ), mc=mQ.length?lqSum(mK,mQ):mK;
+  const dep=lqMon(S.dep), cma=lqMon(S.cma), cr=lqMon(S.credit);
+  const r1=lqDiv(mc, m2), r2=lqDiv(dep, m2), r2b=cma.length?lqDiv(lqSum(dep,cma), m2):[];
+  const crD=lqDay(S.credit), mcD=(()=>{ const a=lqDay(S.mcapK), b=lqDay(S.mcapQ); return b.length?lqSum(a,b):a; })();
+  const r3=(crD.length && mcD.length) ? lqDiv(crD, mcD) : lqDiv(cr, mc);
+  const per=(S.per&&S.per.d)||[], pbr=(S.pbr&&S.pbr.d)||[], vk=(S.vkospi&&S.vkospi.d)||[];
+  msg.innerHTML=(LQ.ecosKey===false?'<b style="color:#f2c800">워커 변수 ECOS_KEY 가 없어 M2·시가총액·예탁금·신용융자를 받지 못했습니다.</b> 한국은행 ECOS 인증키를 넣어 주세요.<br>':'')
+    +(W.length?'<span style="color:#8b92a6">'+W.map(escHtml).join(' · ')+'</span>':'');
+  const mk=mQ.length?'코스피+코스닥':'코스피';
+  /* 카드 */
+  const cd=(nm,col,P,dec,u)=>{ if(!P.length) return ecoCard({nm, col, sym:'line', badge:{t:'자료 없음',c:'#8b92a6'}, val:'-', sub:'워커 자료 대기'});
+    const a=P[P.length-1], b=P[Math.max(0,P.length-2)], L=lqLevel(lqPctl(P));
+    return ecoCard({nm, col, sym:'line', badge:L, val:a[1].toFixed(dec), unit:u, sub:lqLb(a[0])+' · 전기대비 '+ecoChg(+(a[1]-b[1]).toFixed(dec+1),dec,u==='%'?'%p':'')}); };
+  $('#lqNow').innerHTML=cd('시총 ÷ M2','#f2c800',r1,1,'%')+cd('예탁 ÷ M2','#4fc3a1',r2b.length?r2b:r2,2,'%')+cd('신용 ÷ 시총','#ef5350',r3,2,'%')+cd('VKOSPI','#ef8a50',vk,1,'');
+  /* 그래프 */
+  const avg=P=>{ const v=lqAvg(P); return v==null?[]:[{v, col:'#ffffff', txt:'평균 '+v.toFixed(1), left:1}]; };
+  lqChart('lqCh1','lq1',[{nm:'M2 대비 '+mk+' 시총', col:'#f2c800', dec:1, u:'%', P:r1}], {u:'%', hl:avg(r1), min0:1});
+  lqChart('lqCh2','lq2',[{nm:'예탁금 ÷ M2', col:'#4fc3a1', dec:2, u:'%', P:r2}].concat(r2b.length?[{nm:'(예탁금+CMA) ÷ M2', col:'#5aa9ff', dash:1, dec:2, u:'%', P:r2b}]:[]), {u:'%', min0:1});
+  lqChart('lqCh3','lq3',[{nm:'신용융자 ÷ '+mk+' 시총', col:'#ef5350', dec:2, u:'%', P:r3}], {u:'%', hl:avg(r3), min0:1});
+  lqChart('lqCh4','lq4',[{nm:'PER(배)', col:'#f2c800', dec:1, u:'', P:per},{nm:'PBR(배)', col:'#5aa9ff', dash:1, dec:2, u:'', P:pbr}], {});
+  lqChart('lqCh5','lq5',[{nm:'VKOSPI', col:'#ef8a50', dec:1, u:'', P:vk}], {hl:avg(vk)});
+  /* 요약 카드 — 현재 상황 + 판단 (받은 기간 안에서의 위치) */
+  const sm=(id, title, P, dec, u, txt)=>{ const el=$('#'+id); if(!el) return;
+    if(!P.length){ el.innerHTML=`<div class="tl">${title}</div><div>자료가 아직 없습니다.</div>`; return; }
+    const a=P[P.length-1], av=lqAvg(P), p=lqPctl(P), L=lqLevel(p), hi=P.reduce((m,r)=>r[1]>m[1]?r:m,P[0]);
+    el.innerHTML=`<div class="tl">${title}</div><div><b>현재 상황</b> — ${lqLb(a[0])} <b>${a[1].toFixed(dec)}${u}</b> · 평균 ${av.toFixed(dec)}${u} · 최고 ${hi[1].toFixed(dec)}${u}(${lqLb(hi[0])}) · 받은 기간(${lqLb(P[0][0])}~) 중 <b>상위 ${p==null?'-':Math.max(1,Math.round(100-p))+'%'}</b></div>`
+      +`<div><b>판단</b> — <b style="color:${L.c}">${L.t}</b> · ${txt(L.t)}</div>`; };
+  sm('lqSum1','M2 대비 시가총액', r1, 1, '%', t=>t==='매우 높음'?'시중 돈에 비해 주가가 역대 가장 높은 편입니다. 앞으로의 기대수익이 낮아질 수 있는 구간입니다(시기를 알려 주지는 않음).':t==='높음'?'평균보다 비싼 편입니다.':t==='보통'?'평균 근처입니다.':'시중 돈에 비해 주가가 싼 편입니다.');
+  sm('lqSum2','M2 대비 예탁금', r2b.length?r2b:r2, 2, '%', t=>t==='매우 높음'?'주식을 살 대기 자금이 역대 많은 편입니다. 상승 연료이지만, 이 비율이 갑자기 치솟은 때가 상투였던 적도 많았습니다.':t==='높음'?'대기 자금이 평균보다 많습니다.':t==='보통'?'대기 자금이 평균 근처입니다.':'대기 자금이 적어 새로 들어올 돈이 부족한 편입니다.');
+  sm('lqSum3','신용융자 ÷ 시가총액', r3, 2, '%', t=>t==='매우 높음'?'빚내서 산 비중이 역대 높은 편입니다. 급락하면 반대매매로 하락이 커질 수 있습니다.':t==='높음'?'빚 비중이 평균보다 높습니다.':t==='보통'?'빚 비중이 평균 근처입니다.':'빚 비중이 낮아 반대매매 부담이 작습니다.');
+  sm('lqSum4','코스피 PER', per, 1, '배', t=>t==='매우 높음'?'이익에 비해 지수가 받은 기간 중 가장 비싼 편입니다.':t==='높음'?'이익에 비해 비싼 편입니다.':t==='보통'?'이익에 비해 보통입니다.':'이익에 비해 싼 편입니다(이익 전망이 꺾이는 중인지 함께 보세요).');
+  sm('lqSum5','VKOSPI', vk, 1, '', t=>t==='매우 높음'?'공포가 큰 구간입니다. 신용·예탁금 지표가 함께 꺾이면 바닥을 찾는 국면일 수 있습니다.':t==='높음'?'불안이 평균보다 큽니다.':t==='보통'?'변동성이 평균 근처입니다.':'시장이 안심하는 구간입니다. 과열 지표들이 높을 때 이 값까지 낮으면 위험을 덜 보고 있는 것입니다.');
+  const src=Object.entries(S).filter(([k,v])=>v&&(v.statM||v.statD)).map(([k,v])=>escHtml(v.name)+': ECOS '+escHtml(v.statM||v.statD)+(v.unit?' ('+escHtml(v.unit)+')':''));
+  $('#lqSrc').innerHTML='출처: 한국은행 ECOS · KRX 정보데이터시스템 — nonarb 워커 '+escHtml(LQ.ver||'')+' · 받은 시각 '+escHtml(String(LQ.fetchedAt||'').slice(0,16).replace('T',' '))+(src.length?'<br>'+src.join('<br>'):'');
+}
 function ecoAllRender(){
   if(!$('#ecoAll') || $('#ecoAll').style.display==='none') return;
   $$('#eaMenu input[data-ea]').forEach(c=>{ c.checked=EA_SEL.includes(c.dataset.ea); c.parentNode.classList.toggle('on', c.checked); });
@@ -12218,11 +12336,11 @@ function ecoEpRender(){
   $('#ecoLegE').innerHTML=lg(S[0],1)+lg(S[1],2);
 }
 function setEcoView(v){
-  v=(['risk','biz','cpi','job','rate','fx'].includes(v))?v:'risk';   /* 경제종합 삭제 (2026-12-18) — 옛 'all' 은 위험지표로 */
+  v=(['risk','liq','biz','cpi','job','rate','fx'].includes(v))?v:'risk';   /* 경제종합 삭제 (2026-12-18) — 옛 'all' 은 위험지표로 */
   try{ localStorage.setItem(ECO_KEY, v); }catch(e){}
   $$('.eco-bar .tf').forEach(b=>b.classList.toggle('on', b.dataset.ev===v));
   const show=(id,on)=>{ const el=$('#'+id); if(el) el.style.display=on?'':'none'; };
-  show('ecoAll', v==='all'); show('trdIdx2', v==='risk'); show('trdPmi', v==='biz'); show('trdCpi', v==='cpi'); show('ecoJob', v==='job'); show('ecoRate', v==='rate'); show('ecoFx', v==='fx');
+  show('ecoAll', v==='all'); show('trdIdx2', v==='risk'); show('trdPmi', v==='biz'); show('trdCpi', v==='cpi'); show('ecoJob', v==='job'); show('ecoRate', v==='rate'); show('ecoFx', v==='fx'); show('ecoLiq', v==='liq');
   const sec=$('#economy'); if(!sec || !sec.classList.contains('on')) return;   /* 경제 화면이 열려 있을 때만 그래프를 불러온다 */
   try{ rtLiveLoad(); }catch(e){}   /* 미국 국채 금리 실시간 점 — 메뉴를 눌러 들어올 때도 (2026-12-16) */
   try{
@@ -12233,6 +12351,7 @@ function setEcoView(v){
     if(v==='job' || v==='rate' || v==='fx' || v==='cpi') ecoRender();   /* 물가: 기대 물가 vs 실제 물가 (2026-12-18 금리에서 옮김) */
     if(v==='rate'){ cpiBuild(); }   /* 국채 금리 그래프의 나스닥 */
     if(v==='fx') ecoFxLoad();
+    if(v==='liq'){ cpiBuild(); lqLoad(); }   /* 유동성 (2026-12-18) */
   }catch(e){ console.error(e); }
 }
 $$('.eco-bar .tf').forEach(b=>b.onclick=()=>{ setEcoView(b.dataset.ev); window.scrollTo(0,0); });
@@ -12240,14 +12359,14 @@ $$('.eco-bar .tf').forEach(b=>b.onclick=()=>{ setEcoView(b.dataset.ev); window.s
 function ecoSpanLbl(){ if(!ECO_PAN) return '최근 '+ecoSpanTxt(); const f=t=>{ const d=new Date(t); return String(d.getUTCFullYear()).slice(2)+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+(ECO_SPAN===0?'.'+String(d.getUTCDate()).padStart(2,'0'):''); }; return f(CPI_T0)+' ~ '+f(CPI_T1); }
 /* 위험지표 그래프마다 따로 쓰는 기간 (2026-12-18) — i2a 선행 · c4 번지는 순서 · bd 레버리지론 · pc 사모신용 · sl SLOOS · i2b 심리 */
 const RSP_KEY='kg_rsp_v1'; let RSP={}; try{ RSP=JSON.parse(localStorage.getItem(RSP_KEY)||'{}')||{}; }catch(e){ RSP={}; }
-function rspN(k){ const n=RSP[k]; return [0,1,3,5,10].includes(n)?n:3; }
+function rspN(k){ const n=RSP[k]; return [0,1,3,5,10].includes(n)?n:(/^lq/.test(k)?10:3); }   /* 유동성 그래프는 처음 10년 */
 function rspWith(k, fn){ const a=CPI_T0, b=CPI_T1, sp=ECO_SPAN; ECO_SPAN=rspN(k); CPI_T0=ecoSpanT0(ECO_SPAN)-ECO_PAN; CPI_T1=CPI_TEND-ECO_PAN;
   try{ return fn(); } finally{ CPI_T0=a; CPI_T1=b; ECO_SPAN=sp; } }
 function rspMark(){ $$('.rsp[data-rk]').forEach(w=>{ const n=rspN(w.dataset.rk); w.querySelectorAll('[data-rsp]').forEach(b=>b.classList.toggle('on', +b.dataset.rsp===n)); }); }
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-rsp]'); if(!b) return; const w=b.closest('[data-rk]'); if(!w) return;
   RSP[w.dataset.rk]=+b.dataset.rsp; try{ localStorage.setItem(RSP_KEY, JSON.stringify(RSP)); }catch(e2){}
   rspMark(); const k=w.dataset.rk;
-  if(k==='i2a'||k==='i2b'){ try{ i2Render(); }catch(e3){ console.error(e3); } } else { try{ ecoCrRender(); }catch(e3){ console.error(e3); } } });
+  if(k==='i2a'||k==='i2b'){ try{ i2Render(); }catch(e3){ console.error(e3); } } else if(/^lq/.test(k)){ try{ lqRender(); }catch(e3){ console.error(e3); } } else { try{ ecoCrRender(); }catch(e3){ console.error(e3); } } });
 function ecoSpanMark(){ try{ rspMark(); }catch(e){} $$('[data-efc]').forEach(b=>b.classList.toggle('on', ecoFcOn())); $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
 /* 경제 그래프 날짜 줄 (2026-12-14) — 그래프 바로 아래에 지표마다 '최근 기록 날짜 → 다음 날짜(발표일)'.
    발표일은 공식 일정표에서 확인한 날(ECO_REL) 우선, 없으면 관례로 짐작한 날(~ 표시).
@@ -22982,8 +23101,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v21';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표 선행·심리 그래프: x축에서 주말·휴일 빼기';
+const KG_APP_VER = '12.18.-v22';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 › 유동성 부메뉴 (M2 대비 시총·예탁금·신용융자·PER·PBR·VKOSPI, nonarb 워커 v18 ?fund=1)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
