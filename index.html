@@ -11487,9 +11487,16 @@ function ecoRender(){
   /* 물가 카드 4칸 — 이번 달 전년비, 지난달 대비 변화 (2026-12-05) */
   if($('#ecoNowC')){
     const lj=iy=>{ let j=CPI_M.length-1; while(j>0 && CPI_M[j][iy]==null) j--; let i=j-1; while(i>0 && CPI_M[i][iy]==null) i--; return [CPI_M[j], CPI_M[i]]; };
-    $('#ecoNowC').innerHTML=[[6,'근원PCE','#4fc3a1','bar'],[5,'근원CPI','#ef8a50','dash'],[1,'미국 CPI','#5aa9ff','line'],[2,'한국 CPI','#b48cff','line']].map(([iy,nm,col,sym])=>{
+    /* 카드 4칸 = 근원PCE · 근원CPI · PPI · 기대 물가 (2026-12-18, 미국 CPI·한국 CPI 대신) */
+    $('#ecoNowC').innerHTML=[[6,'근원PCE','#4fc3a1','bar'],[5,'근원CPI','#ef8a50','dash']].map(([iy,nm,col,sym])=>{
       const [r,q]=lj(iy), d=+(r[iy]-q[iy]).toFixed(2);
-      return ecoCard({nm:cpiMon(r[0])+' '+nm, col, sym, badge:ecoDir(d,0.05), val:r[iy].toFixed(1), unit:'%', sub:'전월대비 '+ecoChg(d,1,'%p')}); }).join('');
+      return ecoCard({nm:cpiMon(r[0])+' '+nm, col, sym, badge:ecoDir(d,0.05), val:r[iy].toFixed(1), unit:'%', sub:'전월대비 '+ecoChg(d,1,'%p')}); }).join('')
+      +(()=>{ try{ const P=ECO_PPI, yy=j=>{ const Y=P.find(r=>r[0]===cpiYm(P[j][0],-12)); return Y?(P[j][1]/Y[1]-1)*100:null; };   /* PPI 헤드라인(최종수요) 전년비 */
+          const n=P.length-1, v=yy(n), w=yy(n-1); if(v==null) return '';
+          const d=w==null?0:+(v-w).toFixed(2);
+          return ecoCard({nm:cpiMon(P[n][0])+' PPI', col:'#f2c800', sym:'dash', badge:ecoDir(d,0.05), val:v.toFixed(1), unit:'%', sub:'전월대비 '+(w==null?'—':ecoChg(d,1,'%p'))}); }catch(e){ return ''; } })()
+      +(()=>{ try{ const a=ECO_BE[ECO_BE.length-1], b=ECO_BE[ECO_BE.length-2], d=+(a[1]-b[1]).toFixed(2);   /* 10년 기대 물가(FRED T10YIE 월평균) */
+          return ecoCard({nm:cpiMon(a[0])+' 기대 물가', col:'#5aa9ff', sym:'line', badge:ecoDir(d,0.05), val:a[1].toFixed(2), unit:'%', sub:'전월대비 '+ecoChg(d,2,'%p')}); }catch(e){ return ''; } })();
   }
   /* 고용 카드 4칸 (2026-12-05) */
   if($('#ecoNowJ')){
@@ -22827,8 +22834,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v6';
-const KG_APP_BUILD = KG_APP_VER + ' 물가: 기대 물가 해석 문장 삭제 · 생산자물가와 기대 물가 위치 교환';
+const KG_APP_VER = '12.18.-v7';
+const KG_APP_BUILD = KG_APP_VER + ' 물가: 상단 카드 근원PCE·근원CPI·PPI·기대 물가';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
