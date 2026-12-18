@@ -11027,6 +11027,8 @@ let CPI_TEND=CPI_T1;   /* 자료의 마지막 날 — 창의 오른쪽 끝은 CP
 function ecoPanMax(){ return Math.max(0, ecoSpanT0(ECO_SPAN)-CPI_TMIN); }
 function ecoWin(){ ECO_PAN=Math.min(Math.max(0,ECO_PAN), ecoPanMax()); CPI_T0=ecoSpanT0(ECO_SPAN)-ECO_PAN; CPI_T1=CPI_TEND-ECO_PAN; }
 function ecoEnd(t){ if(t>CPI_TEND){ CPI_TEND=t; ecoWin(); } }
+/* 경제 메뉴 그래프의 나스닥 선 (2026-12-18) — 두께 30% 얇게(2.1→1.47) · 색 더 어둡게(회색 #9aa0a6 → #6b7079). 범례·점·눈금 글자는 읽기 쉽게 원래 색 */
+const NQ_LC='#6b7079', NQ_SW=(2.1*0.7).toFixed(2);
 const CPI_IDX=[   /* S&P500(빨강)·나스닥(초록)만 (2026-12-05, 코스피·코스닥 뺌) */
   {k:'sp', sym:'^GSPC', nm:'S&P500', col:'#ef8a50'},
   {k:'nq', sym:'^IXIC', nm:'나스닥', col:'#3fb950'},
@@ -11036,7 +11038,7 @@ function cpiStk(t0, t1, keys){
   if(!CPI_ST.idx) return [];
   keys=keys||['sp','nq'];
   return keys.map(k=>CPI_IDX.find(d=>d.k===k)).filter(Boolean).map(d=>{   /* keys 순서대로 (범례 순서) */ const a=(CPI_ST.idx[d.k]||[]).filter(p=>p[0]>=t0-6*86400000 && (!t1 || p[0]<=t1+6*86400000)); if(!a.length) return null;
-    const b=a[0][3]; return {k:d.k, nm:d.nm, col:d.col, dec:0, u:'', pts:a.map(p=>[p[0], p[3]/b*100, p[2], p[3]])}; }).filter(Boolean);
+    const b=a[0][3]; return {k:d.k, nm:d.nm, col:d.col, lc:d.k==='nq'?'#2b7a3f':undefined, sw:d.k==='nq'?NQ_SW:undefined, dec:0, u:'', pts:a.map(p=>[p[0], p[3]/b*100, p[2], p[3]])}; }).filter(Boolean);
 }
 function cpiStkDraw(id, t0, t1, h, keys, marks){
   if(!$('#'+id)) return;
@@ -11145,7 +11147,7 @@ function cpiSvg(id, S, o){
     P0.forEach(p=>{ if(p[1]==null){ if(seg.length) segs.push(seg); seg=[]; } else seg.push(cpiX(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)); });
     if(seg.length) segs.push(seg);
     if(lvI>0){ const g=se.pts.slice(lvI-1).filter(p=>p[1]!=null).map(p=>cpiX(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)); if(g.length>1) s+=`<polyline fill="none" stroke="${se.col}" stroke-width="2.1" stroke-dasharray="4 3" stroke-linejoin="round" points="${g.join(' ')}"/>`; }
-    segs.forEach(g=>{ const pl=`<polyline fill="none" stroke="${se.col}" stroke-width="${se.dash?2.3:2.1}"${se.dash?' stroke-dasharray="5 4"':''} stroke-linejoin="round" points="${g.join(' ')}"/>`; s+=pl; if(se.top) topS+=pl; });   /* se.top: 범례 위에 다시 그림 (2026-12-12) */
+    segs.forEach(g=>{ const pl=`<polyline fill="none" stroke="${se.lc||se.col}" stroke-width="${se.sw||(se.dash?2.3:2.1)}"${se.dash?' stroke-dasharray="5 4"':''} stroke-linejoin="round" points="${g.join(' ')}"/>`; s+=pl; if(se.top) topS+=pl; });   /* se.top: 범례 위에 다시 그림 (2026-12-12) */
     const e=[...se.pts].reverse().find(p=>p[1]!=null);
     if(e){ s+=`<circle cx="${cpiX(e[0]).toFixed(1)}" cy="${Y(e[1]).toFixed(1)}" r="3.3" fill="${se.col}"/>`; ends.push({se, x:cpiX(e[0]), y:Y(e[1]), v:se.raw?e[3]:e[1]}); }
   });
@@ -12063,7 +12065,7 @@ function ecoNqOv(lo, hi, step, k){
   if(!(CPI_ST.idx && CPI_ST.idx.nq && CPI_ST.idx.nq.length>2)) return null;
   let mx=0; const DD=CPI_ST.idx.nq.map(p=>{ if(p[3]>mx) mx=p[3]; return [p[0], (p[3]/mx-1)*100, p[2]]; });
   const yN=Math.max(1, Math.round((hi-lo)/step)), Dw=DD.filter(p=>p[0]>=CPI_T0-14*86400000), mn=Math.min(-5, ...Dw.map(p=>p[1])), k5=-mn>40?5:1, dst=Math.max(1, Math.ceil(-mn*1.05/yN/k5)*k5), dLo=-dst*yN;
-  return {se:{k:k||'nqov', nm:'나스닥 고점 대비', col:'#9aa0a6', top:1, raw:1, dec:1, u:'%', pts:DD.map(p=>[p[0], hi+(hi-lo)*p[1]/(-dLo), p[2], p[1]])}, ax2:{lo:dLo, hi:0, col:'#9aa0a6', u:'%'}};
+  return {se:{k:k||'nqov', nm:'나스닥 고점 대비', col:'#9aa0a6', lc:NQ_LC, sw:NQ_SW, top:1, raw:1, dec:1, u:'%', pts:DD.map(p=>[p[0], hi+(hi-lo)*p[1]/(-dLo), p[2], p[1]])}, ax2:{lo:dLo, hi:0, col:'#9aa0a6', u:'%'}};
 }
 function nqDD(){ if(!ECO_NQL.pts) return null; let mx=0; return ECO_NQL.pts.map(p=>{ if(p[1]>mx) mx=p[1]; return [p[0], (p[1]/mx-1)*100, p[2]]; }); }
 const NBER_REC=[['1990-07','1991-03','걸프전'],['2001-03','2001-11','IT버블 붕괴'],['2007-12','2009-06','금융위기'],['2020-02','2020-04','코로나']];   /* 미국 경기침체 (NBER, 월) */
@@ -12080,7 +12082,7 @@ function ecoCr2Render(){
              {k:'laaa', nm:'Aaa', col:'#ffffff',   /* Baa−Aaa 노랑(카드·번지는 순서와 같게) · Aaa 흰색 (2026-12-18) */ mon:1, dec:2, u:'%p', pts:mp(ECO_AAA)}];
     /* 나스닥 고점 대비 하락률 — 오른쪽 눈금 0 ~ −80% 를 왼쪽 0 ~ 8 자리에 (2026-12-12) */
     const DD=nqDD(), nqMp=d=>(d+80)/80*8; if(!ECO_NQL.pts) ecoNqLoad();
-    const S=DD?S0.concat([{k:'lnq', nm:'나스닥 고점 대비', col:'#9aa0a6', top:1, raw:1, dec:1, u:'%', pts:DD.filter(p=>p[0]>=Date.UTC(1996,11,1)).map(p=>[p[0]+14*86400000, nqMp(Math.max(-80,p[1])), p[2], p[1]])}]):S0;
+    const S=DD?S0.concat([{k:'lnq', nm:'나스닥 고점 대비', col:'#9aa0a6', lc:NQ_LC, sw:NQ_SW, top:1, raw:1, dec:1, u:'%', pts:DD.filter(p=>p[0]>=Date.UTC(1996,11,1)).map(p=>[p[0]+14*86400000, nqMp(Math.max(-80,p[1])), p[2], p[1]])}]):S0;
     const tEnd=Math.max(hy[hy.length-1][0], Date.UTC(2026,11,1))+20*86400000, N=ECO_LSPAN, t1=N?tEnd:CPI_T1, t0=N>=30?Date.UTC(1997,0,1):(N?tEnd-N*365.25*86400000:CPI_T0);   /* 단추를 안 눌렀으면 페이지 기간 */
     $$('[data-elsp]').forEach(b2=>b2.classList.toggle('on', +b2.dataset.elsp===N));
     const vmax=Math.max(...S.flatMap(se=>se.pts.filter(p=>p[0]>=t0).map(p=>p[1])).filter(v=>v!=null)), hiL=8;   /* 0~8 (오른쪽 나스닥 0 ~ −80% 와 칸 맞춤, 2026-12-12) */   /* 1년도 장기 평균 5.2 선이 보이게 */
@@ -12123,7 +12125,7 @@ function ecoCr4Render(){
   /* 나스닥 → 고점 대비 하락률 (2026-12-18) — 0% = 맨 위, 기간 안 가장 깊은 하락 = 아래쪽 */
   if(CPI_ST.idx && CPI_ST.idx.nq){ let pk=0; const a=CPI_ST.idx.nq.filter(p=>p[3]>0).map(p=>{ if(p[3]>pk) pk=p[3]; return [p[0], (p[3]/pk-1)*100, p[2]]; }).filter(p=>p[0]>=CPI_T0);
     if(a.length>2){ const mn=Math.min(-5, ...a.map(p=>p[1]));
-      S.push({k:'c4nq', nm:'나스닥 고점 대비', col:'#9aa0a6', top:1, raw:1, dec:1, u:'%', pts:a.map(p=>[p[0], lo+(hi-lo)*(0.08+0.84*(p[1]-mn)/(-mn)), p[2], p[1]])}); } }
+      S.push({k:'c4nq', nm:'나스닥 고점 대비', col:'#9aa0a6', lc:NQ_LC, sw:NQ_SW, top:1, raw:1, dec:1, u:'%', pts:a.map(p=>[p[0], lo+(hi-lo)*(0.08+0.84*(p[1]-mn)/(-mn)), p[2], p[1]])}); } }
   cpiSvg('ecoChC4', S, {hl:(wide||hi>=1.0)?[{v:1.0, col:'#e53935', tcol:'#5aa9ff', txt:'BBB−AA 1.0 경기 경고', left:1}]:[], lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
 function ecoCrRender(){
@@ -13176,7 +13178,7 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
   if(ov && ov.pts){ const P=ov.pts.filter(p=>p[0]>=t0-7*86400000 && p[0]<=t1+7*86400000);
     if(P.length>2){ const mn=Math.min(...P.map(p=>p[1]), ov.dd?-5:Infinity), mx=ov.dd?0:Math.max(...P.map(p=>p[1])), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
       ovP=P; const e=P[P.length-1], xe=Math.min(Xt(e[0]), W-R);
-      s+=`<polyline fill="none" stroke="${ov.col}" stroke-width="2" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
+      s+=`<polyline fill="none" stroke="${ov.dd?NQ_LC:ov.col}" stroke-width="${ov.dd?(2*0.7).toFixed(2):2}" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
        ; } }   /* 선 끝 '나스닥 23,309' 글자는 뺌 (2026-12-15) */
   /* 현재값 — 자기 눈금 쪽(첫 지표 왼쪽, 둘째 지표 오른쪽)에 선 색 바탕 글자로, 끝점에서 그 눈금까지 가는 점선 */
   ends.forEach(o=>{ const j=keys.indexOf(o.k), c=I2_DEF[o.k].col, tx=i2Fmt(o.k,o.v), w=tx.length*7.4+8, yy=o.y;
@@ -23103,8 +23105,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v26';
-const KG_APP_BUILD = KG_APP_VER + ' 유동성: VKOSPI 공공데이터포털 (워커 v22)';
+const KG_APP_VER = '12.18.-v27';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 그래프 나스닥 선: 30% 얇게 · 더 어둡게';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
