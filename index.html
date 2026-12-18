@@ -12996,7 +12996,10 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
   const W=640, H=304, L=56, R=62, T=30, B=30;   // T: 눈금 위 축 이름 자리 · 왼쪽 눈금 = keys[0], 오른쪽 눈금 = keys[1] (각자의 실제 값)
   const all=keys.flatMap(k=>S[k].map(p=>p[0])).sort();
   const t0=Date.parse(all[0]), t1=Date.parse(all[all.length-1]);
-  const X=d=>L+(W-L-R)*(Date.parse(d)-t0)/(t1-t0||1);
+  /* x축에서 주말 빼기 (2026-12-18) — 평일만 센 날수로 자리를 잡는다(토·일은 금요일 끝 = 월요일 시작에 붙음). 주간 자료는 평일 5칸 간격 그대로 */
+  const bdN=t=>{ const u=t/86400000+3, w=Math.floor(u/7), r=u-7*w; return 5*w+Math.min(r,5); };   /* 1970-01-01(목)=3 → 월요일 0 */
+  const b0=bdN(t0), bS=(bdN(t1)-b0)||1;
+  const Xt=t=>L+(W-L-R)*(bdN(t)-b0)/bS, X=d=>Xt(Date.parse(d));
   /* y축 고정 — 아래 Y_FIX[k].min, 위 Y_FIX[k].max. 위아래로 최고·최저 글자 자리만큼 띄운다 */
   const PT=T+14, PH=H-T-B-30;
   const YF={}; keys.forEach(k=>{ const F=Y_FIX[k], mx=Math.max(...S[k].map(p=>p[1])); YF[k]=Object.assign({}, F, {max:Math.max(F.max, Math.ceil(mx/F.step)*F.step)}); });   /* 고정 눈금보다 높은 값이 있으면 위를 늘린다 (v19) */
@@ -13021,7 +13024,7 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
       s+=`<line x1="${L}" x2="${W-R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${c}" stroke-width="1.3" stroke-dasharray="6 4" opacity=".9"/>`; }
   });
   /* 주가 충격 회색 띠 (2026-12-16) — 주가지수 그래프와 같은 사건, 마우스를 올리면 이름 */
-  try{ eaEvMarks().forEach(([a,b,n,f])=>{ if(b<t0 || a>t1) return; const xt=t=>L+(W-L-R)*(t-t0)/(t1-t0||1), xa=xt(Math.max(a,t0)), xb=xt(Math.min(b,t1));
+  try{ eaEvMarks().forEach(([a,b,n,f])=>{ if(b<t0 || a>t1) return; const xt=Xt, xa=xt(Math.max(a,t0)), xb=xt(Math.min(b,t1));
     const nm=(typeof f==='function'?f():'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'); EVV.push([a,b,f,xa,xb]);
     s+=`<g><title>${nm.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</title><rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(3,xb-xa).toFixed(1)}" height="${H-T-B}" fill="#c5cad8" fill-opacity=".13"/>`
      +`<line x1="${xa.toFixed(1)}" x2="${xa.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="3 3"/></g>`; }); }catch(e){ console.error('[위험지표 충격 띠]', e); }
@@ -13050,7 +13053,7 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
   });
   let ovP=null;
   if(ov && ov.pts){ const P=ov.pts.filter(p=>p[0]>=t0-7*86400000 && p[0]<=t1+7*86400000);
-    if(P.length>2){ const mn=Math.min(...P.map(p=>p[1])), mx=Math.max(...P.map(p=>p[1])), Xt=t=>L+(W-L-R)*(t-t0)/(t1-t0||1), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
+    if(P.length>2){ const mn=Math.min(...P.map(p=>p[1])), mx=Math.max(...P.map(p=>p[1])), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
       ovP=P; const e=P[P.length-1], xe=Math.min(Xt(e[0]), W-R);
       s+=`<polyline fill="none" stroke="${ov.col}" stroke-width="2" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
        ; } }   /* 선 끝 '나스닥 23,309' 글자는 뺌 (2026-12-15) */
@@ -22979,8 +22982,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v20';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표 선행·심리 그래프: 충격 띠 이름을 그래프 아래에 (금리 스프레드처럼)';
+const KG_APP_VER = '12.18.-v21';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표 선행·심리 그래프: x축에서 주말·휴일 빼기';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
