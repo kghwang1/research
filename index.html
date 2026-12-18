@@ -3322,7 +3322,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="i2Now"></div>
    <!-- 공통 기간 줄 삭제 → 그래프마다 기간 버튼 (2026-12-18) -->
    <div class="ixa-card">
-    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp rsp" data-rk="i2a"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#9aa0a6">나스닥(회색 실선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">High Yield</b> - 신용등급이 낮은 회사의 채권 금리 − 미국 국채 금리(즉, 국채보다 더 받는 금리)</span><span class="pmi-sub" style="color:#c5cad8"><b style="color:#ef8a50;font-size:12px">MOVE</b> - 미국 국채 금리가 앞으로 한 달 동안 얼마나 크게 움직일 거라고 시장이 예상하는지(금리변동불안)</span></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp rsp" data-rk="i2a"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#9aa0a6">나스닥 고점 대비(회색 실선)</span><span class="pmi-sub" id="i2RangeA"></span></div><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">High Yield</b> - 신용등급이 낮은 회사의 채권 금리 − 미국 국채 금리(즉, 국채보다 더 받는 금리)</span><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">하이일드 신용등급</b> : BB ~ C <span style="color:#8b92a6">(S&amp;P·피치 BB+ 이하 · 무디스 Ba1 이하)</span></span><!-- 2026-12-18 --><span class="pmi-sub" style="color:#c5cad8"><b style="color:#ef8a50;font-size:12px">MOVE</b> - 미국 국채 금리가 앞으로 한 달 동안 얼마나 크게 움직일 거라고 시장이 예상하는지(금리변동불안)</span></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
@@ -23130,8 +23130,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v33';
-const KG_APP_BUILD = KG_APP_VER + ' Study › 하이일드 스프레드: 신용등급 기준 추가';
+const KG_APP_VER = '12.18.-v34';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표 선행 지표: 하이일드 신용등급 BB ~ C 줄';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
