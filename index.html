@@ -460,6 +460,7 @@
   .eco-gc .gz{position:absolute;left:0;right:0}
   .eco-gc .gz.on{outline:2px solid #f0f2f6;outline-offset:-1px;z-index:1}
   .eco-gc .gn{position:absolute;left:17px;font-size:10.5px;color:#8b92a6;transform:translateY(50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .eco-gc .gn.g0,.eco-gc .gn.g4{color:#626a7d}   /* 맨 아래·맨 위 끝 숫자는 흐리게 (2026-12-18) */
   .eco-gc .gm{position:absolute;left:-3px;right:-3px;height:0;border-top:2px solid #f0f2f6;z-index:2}
   .eco-gc .gm::before{content:'';position:absolute;right:100%;top:-6px;border:5px solid transparent;border-left:6px solid #f0f2f6;border-right:0}
   .eco-gc .gm b{position:absolute;right:calc(100% + 6px);top:0;transform:translateY(-50%);text-align:right;background:#0d1017;color:#f0f2f6;font-size:19px;font-weight:800;padding:1px 5px;border-radius:4px;border:1px solid #f0f2f6;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
@@ -11942,7 +11943,8 @@ function ecoGc(o){
   let pos=null; if(z>=0){ const f=Math.min(Math.max((o.v-B[z])/((B[z+1]-B[z])||1),0),1); pos=(z+f)/4*100; }
   let h=`<div class="gc"${z>=0?` style="border-color:${ECO_GZ[z][1]}"`:''}><div class="gt" style="color:${o.col||'#f0f2f6'}">${o.nm}</div>${o.ds?`<div class="gd">${o.ds}</div>`:''}<div class="gw"><div class="gb">`;
   ECO_GZ.forEach((g,i)=>{ h+=`<div class="gz${i===z?' on':''}" style="bottom:${i*25}%;height:25%;background:${g[1]}${i===z?'':'55'}"></div>`; });
-  for(let i=1;i<4;i++) h+=`<span class="gn" style="bottom:${i*25}%">${fmt(B[i])}</span>`;
+  /* 맨 아래(B[0])·맨 위(B[4]) 숫자도 표시 (2026-12-18) — 구간 안 위치는 아래 경계에서 위 경계까지 비례라, 아래 끝이 안 보이면 '값이 경계선에 붙어 있다'고 잘못 보였다 (예: SLOOS 평온 −40~+10% 에서 +1.7% 가 +10% 선 바로 밑) */
+  for(let i=0;i<5;i++) h+=`<span class="gn${i===0?' g0':(i===4?' g4':'')}" style="bottom:${i*25}%">${fmt(B[i])}</span>`;
   if(pos!=null) h+=`<div class="gm" style="bottom:${pos.toFixed(1)}%"><b><span class="lf">${o.lbl}</span><span class="sh">${o.sh||o.lbl}</span><span class="zt" style="color:${ECO_GZ[z][1]}">${ECO_GZ[z][0]}</span></b></div>`;
   h+=`</div></div>`;
   h+= z<0 ? `<div class="ge">${o.empty||'자료 없음'}</div>` : (o.rows||[]).map(r=>`<div class="gl"><span>${r[0]}</span>${r[1]}</div>`).join('');
@@ -23111,8 +23113,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v31';
-const KG_APP_BUILD = KG_APP_VER + ' 유동성: 예탁금 노랑 실선(중요) · 예탁금+CMA 초록 실선';
+const KG_APP_VER = '12.18.-v32';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표 기둥: 맨 아래·맨 위 숫자 표시';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
