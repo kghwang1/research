@@ -11839,9 +11839,9 @@ function ecoCr2Render(){
   if($('#ecoChBaa')){   /* 동영상형 장기 그래프 (2026-12-10) */
     const mp=A=>A.filter(r=>r[0]>='1997-01').map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')]);
     const hy=HY6.map(r=>[Date.UTC(2000+ +r[0].slice(0,2), +r[0].slice(2,4)-1, +r[0].slice(4,6)), r[1], '20'+r[0].slice(0,2)+'.'+r[0].slice(2,4)+'.'+r[0].slice(4,6)]);
-    /* Baa−Aaa 간격 막대 — 1~1.5 황토색, 1.5 넘는 부분은 붉은색 (2026-12-17) */
+    /* Baa−Aaa 간격 막대 — 1~1.5 보라색(2026-12-18, 예전 황토), 1.5 넘는 부분은 붉은색 (2026-12-17) */
     const AA=Object.fromEntries(ECO_AAA.map(r=>[r[0],r[1]])), GAP=ECO_BAA.filter(r=>r[0]>='1997-01' && AA[r[0]]!=null).map(r=>[r[0], +(r[1]-AA[r[0]]).toFixed(2)]);
-    const S0=[{k:'lgap', nm:'Baa−Aaa 간격', col:'#f2c800', bar:0, split:{v:1.0, col:'#c98b2b'}, split2:{v:1.5, col:'#e53935'}, mon:1, dec:2, u:'%p', pts:GAP.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
+    const S0=[{k:'lgap', nm:'Baa−Aaa 간격', col:'#f2c800', bar:0, split:{v:1.0, col:'#9c6ade'}, split2:{v:1.5, col:'#e53935'}, mon:1, dec:2, u:'%p', pts:GAP.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
              {k:'lhy', nm:'하이일드', col:'#ef5350', dec:2, u:'%p', pts:hy},
              {k:'lbaa', nm:'Baa', col:'#3fb950', mon:1, dec:2, u:'%p', pts:mp(ECO_BAA)},
              {k:'laaa', nm:'Aaa', col:'#ffffff',   /* Baa−Aaa 노랑(카드·번지는 순서와 같게) · Aaa 흰색 (2026-12-18) */ mon:1, dec:2, u:'%p', pts:mp(ECO_AAA)}];
@@ -22844,8 +22844,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v14';
-const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드 장기 흐름: Baa−Aaa 노랑 · Aaa 흰색';
+const KG_APP_VER = '12.18.-v15';
+const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드 장기 흐름: Baa−Aaa 1~1.5 보라색';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
