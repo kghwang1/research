@@ -3558,6 +3558,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq3"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh3"></div></div>
    <div class="eco-sum eco-cm" id="lqSum3" style="margin-top:10px"></div>
    <div class="eco-sec">코스피 PER · PBR<small>주가 ÷ 이익 · 주가 ÷ 순자산 · 월별</small></div>
+   <div class="pmi-sub" style="padding:0 2px 8px;font-size:13.5px;color:#c9d1d9"><b style="color:#f2c800">PER</b> = 코스피가 기업 1년 이익의 몇 배에 거래되나(높을수록 이익 대비 비쌈) · <b style="color:#5aa9ff">PBR</b> = 순자산의 몇 배인가(1배 아래면 장부가보다 쌈)</div><!-- 의미 한 줄 (2026-12-18) -->
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">PER = 한국은행 ECOS 주식시장(월) · 흰 점선 = PER 전체 평균 · PBR 은 출처를 찾는 중</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
    <div class="eco-sum eco-cm" id="lqSum4" style="margin-top:10px"></div>
    <div class="eco-sec">VKOSPI<small>코스피200 옵션으로 본 앞으로 한 달 변동성(공포) · 일별 · 2020년부터 · 다음 영업일 13시 뒤 갱신</small></div>
@@ -23105,8 +23106,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v27';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 그래프 나스닥 선: 30% 얇게 · 더 어둡게';
+const KG_APP_VER = '12.18.-v28';
+const KG_APP_BUILD = KG_APP_VER + ' 유동성: PER·PBR 의미 한 줄';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
