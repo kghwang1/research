@@ -411,6 +411,9 @@
   .ea-ev .v{white-space:nowrap;font-variant-numeric:tabular-nums;color:#c5cad8}
   @media(max-width:700px){ .ea-ev li{grid-template-columns:auto auto 1fr;font-size:12.5px} .ea-ev .v{grid-column:2 / 4} }
   .eco-sp button.on{background:#f2c800;border-color:#f2c800;color:#0d1017}
+  .eco-sp.i2hy{margin-left:auto;margin-right:6px}
+  .eco-sp.i2hy button.on{background:#4fc3a1;border-color:#4fc3a1;color:#06241c}   /* 하이일드만 보기 (2026-12-18) */
+  #trdIdx2.hyonly .i2-mv{display:none}
   .eco-sum{background:#0d1017;color:#d0d5e2;border:1px solid #6b7385;border-radius:10px;padding:12px 14px;margin:0 0 10px;font-size:14.5px;line-height:1.75}
   .eco-sum b{color:#f0f2f6}
   .eco-sum .up{color:var(--up);font-weight:700} .eco-sum .dn{color:var(--dn);font-weight:700} .eco-sum .fl{color:#aab0bf;font-weight:700}
@@ -444,6 +447,11 @@
   /* 금리 화면 정리 (2026-12-07) — 카드 4·5칸을 핸드폰에서도 한 줄로, 테두리 = 신호 색, 기둥은 카드 오른쪽 */
   #ecoRate .eco-sec:first-of-type{margin-top:4px;border-top:0;padding-top:2px}
   #ecoRate .eco-sec small, #trdIdx2 .eco-sec small{display:inline-block}
+  /* CCC−BB 격차 한 줄 (2026-12-18) */
+  .eco-cbgap{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:2px 2px 9px;padding:7px 10px;border:1px solid #3a4152;border-left:3px solid #ff6b81;border-radius:7px;background:#161b24;font-size:12.5px;color:#aab0bf;line-height:1.5}
+  .eco-cbgap b.v{font-size:17px;font-weight:800;color:#ff6b81;font-variant-numeric:tabular-nums}
+  .eco-cbgap .st{font-weight:800}
+  .eco-cbgap .ex{color:#8b92a6}
   .eco-gk{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:11.5px;font-weight:600;color:#aab0bf;vertical-align:1px}
   .eco-gk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-left:4px}
   #ecoRate .eco-rd, #trdIdx2 .eco-rd{margin:10px 0 4px}
@@ -455,22 +463,22 @@
   .eco-gc{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;padding:0 0 10px}
   .eco-gc .gc{border:2px solid #6b7385;border-radius:8px;padding:6px 8px 7px;background:var(--panel2);min-width:0}
   .eco-gc .gt{font-size:13.5px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .eco-gc .gw{display:flex;justify-content:flex-end;margin:16px 0 22px}
-  .eco-gc .gb{position:relative;height:130px;width:18px;border-radius:3px;margin-right:38px;flex:none}
+  .eco-gc .gw{display:flex;justify-content:flex-start;margin:16px 0 22px}
+  .eco-gc .gb{position:relative;height:130px;width:18px;border-radius:3px;margin-left:38px;flex:none}
   .eco-gc .gz{position:absolute;left:0;right:0}
   .eco-gc .gz.on{outline:2px solid #f0f2f6;outline-offset:-1px;z-index:1}
-  .eco-gc .gn{position:absolute;left:17px;font-size:10.5px;color:#8b92a6;transform:translateY(50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .eco-gc .gn{position:absolute;right:19px;text-align:right;font-size:12.6px;color:#8b92a6;transform:translateY(50%);white-space:nowrap;font-variant-numeric:tabular-nums}   /* 기준 숫자 = 기둥 왼쪽, 20% 확대 (2026-12-18) */
   .eco-gc .gn.g0,.eco-gc .gn.g4{color:#626a7d}   /* 맨 아래·맨 위 끝 숫자는 흐리게 (2026-12-18) */
   .eco-gc .gm{position:absolute;left:-3px;right:-3px;height:0;border-top:2px solid #f0f2f6;z-index:2}
-  .eco-gc .gm::before{content:'';position:absolute;right:100%;top:-6px;border:5px solid transparent;border-left:6px solid #f0f2f6;border-right:0}
-  .eco-gc .gm b{position:absolute;right:calc(100% + 6px);top:0;transform:translateY(-50%);text-align:right;background:#0d1017;color:#f0f2f6;font-size:19px;font-weight:800;padding:1px 5px;border-radius:4px;border:1px solid #f0f2f6;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+  .eco-gc .gm::before{content:'';position:absolute;left:100%;top:-6px;border:5px solid transparent;border-right:6px solid #f0f2f6;border-left:0}
+  .eco-gc .gm b{position:absolute;left:calc(100% + 6px);top:0;transform:translateY(-50%);text-align:left;background:#0d1017;color:#f0f2f6;font-size:19px;font-weight:800;padding:1px 5px;border-radius:4px;border:1px solid #f0f2f6;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
   .eco-gc .gm b .zt{display:block;font-size:.62em;font-weight:800}   /* 숫자 아래 구간 글자 (2026-12-07) */
   .eco-gc.nar .gm b{font-size:13.75px}   /* 운용사 5칸은 +10% 만 */
   .eco-gc .gd{font-size:11.5px;color:#aab0bf;line-height:1.35;min-height:2.7em}   /* 카드 안 짧은 소개 */
   .eco-gc .gl{display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:4px;font-size:12px;color:#aab0bf;line-height:1.55;font-variant-numeric:tabular-nums}
   .eco-gc .gl b{white-space:nowrap}
   .eco-gc .gm b .sh{display:none}
-  @media(max-width:480px){ .eco-gc.nar .gm b .lf{display:none} .eco-gc.nar .gm b .sh{display:inline} .eco-gc.nar .gm b{right:calc(100% + 4px);font-size:11px;padding:0 2px;letter-spacing:-.4px} .eco-gc.nar .gc{padding-left:2px;padding-right:3px} .eco-gc.nar .gm::before{border-left-width:4px} }
+  @media(max-width:480px){ .eco-gc.nar .gm b .lf{display:none} .eco-gc.nar .gm b .sh{display:inline} .eco-gc.nar .gm b{left:calc(100% + 4px);font-size:11px;padding:0 2px;letter-spacing:-.4px} .eco-gc.nar .gc{padding-left:2px;padding-right:3px} .eco-gc.nar .gm::before{border-right-width:4px} }
   .eco-cm .tl{margin-bottom:2px} .eco-cm div+div{margin-top:2px}   /* 항목별 짧은 코멘트 (2026-12-07) */
   .eco-gc .ge{font-size:11.5px;color:#8b92a6;line-height:1.4}
   @media(max-width:700px){
@@ -484,7 +492,7 @@
     .eco-gc .gc{padding:5px 4px 6px}
     .eco-gc .gt{font-size:11.5px}
     .eco-gc .gn{display:none}
-    .eco-gc .gb{margin-right:2px;width:15px;height:120px}
+    .eco-gc .gb{margin-left:2px;width:15px;height:120px}
     .eco-gc .gm b{font-size:16.5px;padding:0 3px}
     .eco-gc.nar .gm b{font-size:12px}
     .eco-gc .gd{font-size:10px;letter-spacing:-.3px;min-height:4.05em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -3322,7 +3330,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="i2-now" id="i2Now"></div>
    <!-- 공통 기간 줄 삭제 → 그래프마다 기간 버튼 (2026-12-18) -->
    <div class="ixa-card">
-    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp rsp" data-rk="i2a"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#9aa0a6">나스닥 고점 대비(회색 실선)</span><span class="pmi-sub" id="i2RangeA"></span></div><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">High Yield</b> - 신용등급이 낮은 회사의 채권 금리 − 미국 국채 금리(즉, 국채보다 더 받는 금리)</span><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">하이일드 신용등급</b> : BB ~ C <span style="color:#8b92a6">(S&amp;P·피치 BB+ 이하 · 무디스 Ba1 이하)</span></span><!-- 2026-12-18 --><span class="pmi-sub" style="color:#c5cad8"><b style="color:#ef8a50;font-size:12px">MOVE</b> - 미국 국채 금리가 앞으로 한 달 동안 얼마나 크게 움직일 거라고 시장이 예상하는지(금리변동불안)</span></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp i2hy"><button type="button" id="i2HyBtn" title="하이일드만 보기 — y축을 하이일드 값에 맞춥니다">High Yield</button></span><span class="eco-sp rsp" data-rk="i2a"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span><span class="i2-mv"> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#9aa0a6">나스닥 고점 대비(회색 실선)</span></span><span class="pmi-sub" id="i2RangeA"></span></div><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">High Yield</b> - 신용등급이 낮은 회사의 채권 금리 − 미국 국채 금리(즉, 국채보다 더 받는 금리)</span><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">하이일드 신용등급</b> : BB ~ C <span style="color:#8b92a6">(S&amp;P·피치 BB+ 이하 · 무디스 Ba1 이하)</span></span><!-- 2026-12-18 --><span class="pmi-sub i2-mv" style="color:#c5cad8"><b style="color:#ef8a50;font-size:12px">MOVE</b> - 미국 국채 금리가 앞으로 한 달 동안 얼마나 크게 움직일 거라고 시장이 예상하는지(금리변동불안)</span></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
@@ -3330,6 +3338,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <!-- 신용 위험 — 금리 화면에서 옮김 (2026-12-17): 신용 스프레드 → 사각지대 → 사모신용 운용사 → 은행 대출 기준 -->
    <div class="eco-sec">금리 스프레드<small>회사채 금리 − 국채 금리 · 단위 %p</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="pmi-sub" style="padding:0 2px 8px;font-size:14.3px;font-weight:700;color:#f2c800">신용 위험이 번지는 순서 — <i style="font-style:normal;color:#ef5350">CCC</i> · <i style="font-style:normal;color:#3fb950">BB</i> · <i style="font-style:normal;color:#5aa9ff">BBB−AA</i> · <i style="font-style:normal;color:#f2c800">Baa−Aaa</i></div><!-- 제목 아래로 옮김 (2026-12-18) -->
+   <div class="eco-cbgap" id="ecoCbGap"></div><!-- CCC−BB 격차 한 줄 (2026-12-18) -->
    <div class="eco-gc" id="ecoGgCr" style="--n:4"></div>
    <div class="ixa-card" style="margin-top:10px"><div class="eco-hrow rsp-row"><span class="eco-sp rsp" data-rk="c4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChC4"></div></div>
    <!-- 신용 스프레드 순서 (2026-12-17): 카드 4개 → 신용 위험이 번지는 순서 → 신호등 → 장기 흐름(+읽기) · 등급간 위험 수당 그래프는 번지는 순서와 겹쳐 삭제(CCC·BBB−AA 같고, CCC−BB 는 막대 위 붉은 부분) -->
@@ -12146,7 +12155,10 @@ function ecoCr4Render(){
   const S=[{k:'c4ccc', nm:'CCC', col:'#ef5350', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.85, pts:R.map(r=>[r.t, mp(r.ccc), r.d, r.ccc])},
            {k:'c4bb',  nm:'BB',  col:'#3fb950', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.9,  pts:R.map(r=>[r.t, mp(r.bb), r.d, r.bb])},
            {k:'c4ba',  nm:'BBB−AA', col:'#5aa9ff', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, +(r.bbb-r.aa).toFixed(2), r.d])},
-           {k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', dec:2, u:'%p', side:'L', pts:GAP}];
+           {k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', dec:2, u:'%p', side:'L', pts:GAP},
+           /* CCC−BB 격차 (2026-12-18) — 오른쪽 눈금(CCC·BB 막대와 같은 축). 벌어지면 '선별 중', 좁혀지며 둘 다 오르면 '번지는 중' */
+           {k:'c4cb', nm:'CCC−BB 격차', col:'#ff6b81', dash:1, sw:2.2, top:1, raw:1, dec:2, u:'%p',
+            pts:R.map(r=>[r.t, mp(r.ccc-r.bb), r.d, +(r.ccc-r.bb).toFixed(2)])}];
   /* 나스닥 → 고점 대비 하락률 (2026-12-18) — 0% = 맨 위, 기간 안 가장 깊은 하락 = 아래쪽 */
   if(CPI_ST.idx && CPI_ST.idx.nq){ let pk=0; const a=CPI_ST.idx.nq.filter(p=>p[3]>0).map(p=>{ if(p[3]>pk) pk=p[3]; return [p[0], (p[3]/pk-1)*100, p[2]]; }).filter(p=>p[0]>=CPI_T0);
     if(a.length>2){ const mn=Math.min(-5, ...a.map(p=>p[1]));
@@ -12184,6 +12196,18 @@ function ecoCrRender(){
     $('#ecoGgCr').innerHTML=g('CCC','#ef5350',bp(now.ccc),GB.ccc,bp(now.ccc-w1.ccc),bp(now.ccc-m3.ccc))
       +g('BB','#3fb950',bp(now.bb),GB.bb,bp(now.bb-w1.bb),bp(now.bb-m3.bb))
       +g('BBB−AA','#5aa9ff',bp(now.ba),GB.ba,bp(now.ba-w1.ba),bp(now.ba-m3.ba))+gq; }
+  /* CCC−BB 격차 (2026-12-18) — 벌어지는 중이면 '선별', 좁혀지면서 BB 가 오르면 '번지는 중' */
+  { const el=$('#ecoCbGap');
+    if(el){ const gNow=now.cb, gW=now.cb-w1.cb, gM=now.cb-m3.cb, dBB3=now.bb-m3.bb;
+      /* 판정: 격차가 벌어지면 약한 곳만 걸러지는 중 · 격차가 좁아지는데 BB 도 오르면 위로 번지는 중 */
+      const wide = gM>=0.25, narrowUp = gM<=-0.25 && dBB3>=0.25;
+      const st = narrowUp ? ['번지는 중','#ef8a50','격차가 좁아지는데 BB 도 오릅니다 — 위 등급으로 옮겨붙는 모습']
+               : wide     ? ['선별 중','#3fb950','바닥(CCC)만 벌어집니다 — 약한 기업을 골라내는 국면']
+                          : ['보합','#c5cad8','격차가 거의 그대로입니다'];
+      el.innerHTML = `<span>CCC−BB 격차</span><b class="v">${gNow.toFixed(2)}<small style="font-size:12px;font-weight:700"> %p</small></b>`
+        + `<span class="st" style="color:${st[1]}">${st[0]}</span>`
+        + `<span>전주 ${ecoChg(gW,2,'%p')} · 3개월 ${ecoChg(gM,2,'%p')}</span>`
+        + `<span class="ex">${st[2]}</span>`; } }
   /* 신용 신호등 — 앱이 숫자로 자동 판단 (3개월 = 13주 전과 비교) */
   const CB=bp(now.cb), dCB=bp(now.cb-m3.cb), BB=bp(now.bb), dBB=bp(now.bb-m3.bb), BA=bp(now.ba), dBA=bp(now.ba-m3.ba);
   const s2=(dBB>=75 || BB>=300), s3=s2 && (dBA>=25 || BA>=100), s1=(dCB>=150 || CB>=900);
@@ -13140,7 +13164,8 @@ function i2Stat(P, full){
 function i2Fmt(k,x){ return x.toFixed(I2_DEF[k].dec); }
 function i2Md(d){ return Number(d.slice(5,7))+'/'+Number(d.slice(8,10)); }
 /* keys: 그릴 두 지표 / marks: 구간 표시 {k, band:[a,b]} 또는 {k, line:x, txt} */
-function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t, 값]]} — 자기 최고=위·최저=아래, 흰 점선 (2026-12-12, 나스닥) */
+function i2Svg(S, keys, marks, ov, tight){   /* tight: y축 위를 고정값이 아니라 그 기간 실제 최고값까지만 (2026-12-18, High Yield 단독 보기) */
+/* ov: 겹쳐 그릴 선 {nm, col, pts:[[t, 값]]} — 자기 최고=위·최저=아래, 흰 점선 (2026-12-12, 나스닥) */
   const W=640, H=304, L=56, R=62, T=30, B=30;   // T: 눈금 위 축 이름 자리 · 왼쪽 눈금 = keys[0], 오른쪽 눈금 = keys[1] (각자의 실제 값)
   const all=keys.flatMap(k=>S[k].map(p=>p[0])).sort();
   const t0=Date.parse(all[0]), t1=Date.parse(all[all.length-1]);
@@ -13150,7 +13175,18 @@ function i2Svg(S, keys, marks, ov){   /* ov: 겹쳐 그릴 선 {nm, col, pts:[[t
   const Xt=t=>L+(W-L-R)*(bdN(t)-b0)/bS, X=d=>Xt(Date.parse(d));
   /* y축 고정 — 아래 Y_FIX[k].min, 위 Y_FIX[k].max. 위아래로 최고·최저 글자 자리만큼 띄운다 */
   const PT=T+14, PH=H-T-B-30;
-  const YF={}; keys.forEach(k=>{ const F=Y_FIX[k], mx=Math.max(...S[k].map(p=>p[1])); YF[k]=Object.assign({}, F, {max:Math.max(F.max, Math.ceil(mx/F.step)*F.step)}); });   /* 고정 눈금보다 높은 값이 있으면 위를 늘린다 (v19) */
+  const YF={}; keys.forEach(k=>{ const F=Y_FIX[k], vs=S[k].map(p=>p[1]), mx=Math.max(...vs);
+    let hi = Math.max(F.max, Math.ceil(mx/F.step)*F.step);          /* 고정 눈금보다 높은 값이 있으면 위를 늘린다 (v19) */
+    let lo = F.min;
+    if(tight){                                                       /* 하이일드만 볼 때 — 위는 실제 최고값, 아래는 실제 최저값에 맞춘다 */
+      const mn=Math.min(...vs), st=F.step/2 || F.step;
+      hi = Math.ceil((mx+st*0.2)/st)*st;
+      lo = Math.min(F.min, Math.floor((mn-st*0.2)/st)*st);
+      if(hi-lo < st*2) hi = lo + st*2;
+      YF[k]=Object.assign({}, F, {min:lo, max:hi, step:st});
+      return;
+    }
+    YF[k]=Object.assign({}, F, {max:hi}); });
   const Ys={}; keys.forEach(k=>{ const lo=YF[k].min, hi=YF[k].max; Ys[k]={lo, hi, f:v=>PT+PH*(hi-Math.min(Math.max(v,lo),hi))/(hi-lo)}; });
   let s=`<svg class="pmi-svg" viewBox="0 0 ${W} ${H+20}" role="img">`;   /* 아래 20 = 충격 이름 칸 — 금리 스프레드 그래프처럼 (2026-12-18) */
   const EVV=[];
@@ -13352,13 +13388,22 @@ function i2CardPsy(T){
   else j=`<b style="color:#3fb950">중립</b> — 주식 심리에 뚜렷한 쏠림이 없습니다(공포탐욕 ${I2_DEF.fg.zone(f.v).t}).`;
   return `<div class="tl">심리 지표</div><div><b>현재 상황</b> — ${i2CardLine('vix',v)} · ${i2CardLine('fg',f)}</div><div><b>판단</b> — ${j}</div>`
     +`<div style="font-size:12px;color:#8b92a6">지켜볼 선: VIX ${v.v<20?20:25} · 공포탐욕 25(극단적 공포)·75(극단적 탐욕)</div>`; }
+let I2_HYONLY = false;   /* 선행 지표 — 하이일드만 보기 (2026-12-18) */
+function i2HyToggle(){
+  I2_HYONLY = !I2_HYONLY;
+  const b=document.getElementById('i2HyBtn'); if(b) b.classList.toggle('on', I2_HYONLY);
+  const p=document.getElementById('trdIdx2'); if(p) p.classList.toggle('hyonly', I2_HYONLY);
+  try{ i2Render(); }catch(e){ console.error(e); }
+}
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('#i2HyBtn'); if(b){ e.preventDefault(); i2HyToggle(); } });
 function i2Render(){
   const box=$('#i2ChartA'); if(!box) return;
   const S=rspWith('i2a', ()=>i2Series()), S2=rspWith('i2b', ()=>i2Series()), K=['hy','move','vix','fg'], T={}, SF=i2Series(1);   /* 선행·심리 기간 따로 (2026-12-18) */ K.forEach(k=>T[k]=i2Stat(SF[k]));   /* 카드는 늘 최신 값 (2026-12-08) */
   const col=x=>x>0?'var(--up)':(x<0?'var(--dn)':'var(--sub)'), ar=x=>x>0?'▲':(x<0?'▼':'');
   const rg=ks=>ecoSpanLbl()+' · 마지막 '+ks.map(k=>I2_DEF[k].sh+' '+T[k].date.slice(5).replace('-','.')).join(' / ');
-  $('#i2RangeA').textContent=rspWith('i2a', ()=>rg(['hy','move'])); $('#i2RangeB').textContent=rspWith('i2b', ()=>rg(['vix','fg']));
-  $('#i2ZoneA').innerHTML=yZoneLegend(['hy','move']); $('#i2ZoneB').innerHTML=yZoneLegend(['vix','fg']);
+  const KA = I2_HYONLY ? ['hy'] : ['hy','move'];   /* High Yield 버튼 (2026-12-18) */
+  $('#i2RangeA').textContent=rspWith('i2a', ()=>rg(KA)); $('#i2RangeB').textContent=rspWith('i2b', ()=>rg(['vix','fg']));
+  $('#i2ZoneA').innerHTML=yZoneLegend(KA); $('#i2ZoneB').innerHTML=yZoneLegend(['vix','fg']);
   /* 하이일드·MOVE·VIX 카드를 누르면 STUDY 의 해당 부메뉴로 (2026-11-25) */
   window.i2GoStudy=k=>{ goSub('study'); const b=document.querySelector('.stu-bar .sf[data-s="'+k+'"]'); if(b) b.click(); };
   $('#i2Now').innerHTML=['hy','move'].map(k=>{ const D=I2_DEF[k], t=T[k], z=D.zone(t.v);   /* VIX·공포탐욕 카드 삭제 (2026-12-18) */
@@ -13368,7 +13413,9 @@ function i2Render(){
      +`<div class="cg">전일 <b style="color:${col(t.d1)}">${ar(t.d1)}${i2Fmt(k,Math.abs(t.d1))} (${t.r1>=0?'+':''}${t.r1.toFixed(1)}%)</b></div></div>`; }).join('');
   let i2MetaA=null;
   const nqOv=(CPI_ST.idx && CPI_ST.idx.nq)?(()=>{ let mx=0; return {nm:'나스닥 고점 대비', col:'#9aa0a6', dd:1, pts:CPI_ST.idx.nq.map(p=>{ if(p[3]>mx) mx=p[3]; return [p[0], (p[3]/mx-1)*100]; })}; })():null;   /* 나스닥 → 고점 대비 하락률 (2026-12-18) — 0% = 맨 위 */   /* 선행 지표에 나스닥 흰 점선 (2026-12-12) */
-  box.innerHTML=rspWith('i2a', ()=>i2Svg(S,['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'},{k:'move',line:100,txt:'MOVE 100 · 평상시/경계'}], nqOv));
+  box.innerHTML = I2_HYONLY
+    ? rspWith('i2a', ()=>i2Svg(S,['hy'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'}], null, 1))
+    : rspWith('i2a', ()=>i2Svg(S,['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'},{k:'move',line:100,txt:'MOVE 100 · 평상시/경계'}], nqOv));
   i2Hover(box, I2_META_LAST); i2MetaA=I2_META_LAST;
   $('#i2ChartB').innerHTML=rspWith('i2b', ()=>i2Svg(S2,['vix','fg'],[{k:'vix',line:20,txt:'VIX 20 · 평상시/경계'},{k:'fg',line:75,txt:'공포탐욕 75 · 극단적 탐욕'},{k:'fg',line:25,txt:'공포탐욕 25 · 극단적 공포'}]));
   i2Hover($('#i2ChartB'), I2_META_LAST);
@@ -23130,7 +23177,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v34';
+const KG_APP_VER = '12.18.-v36';
 const KG_APP_BUILD = KG_APP_VER + ' 위험지표 선행 지표: 하이일드 신용등급 BB ~ C 줄';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
