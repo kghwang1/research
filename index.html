@@ -2736,8 +2736,25 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li>예를 들어 하이일드 금리가 7.5%, 국채 금리가 4.2%라면 스프레드는 3.3%p(330bp)입니다.</li>
     </ul>
    </div>
+   <div class="pmi-box"><!-- 신용등급 기준 (2026-12-18) -->
+    <h3>② 신용등급 기준 — 투자적격과 하이일드</h3>
+    <p>신용평가사가 매긴 등급이 <b>BBB−(무디스 Baa3)까지는 투자적격</b>, <b>BB+(무디스 Ba1) 이하는 하이일드(투기등급)</b>입니다.</p>
+    <table class="hy-tbl">
+     <tr><th>구분</th><th>S&amp;P · 피치</th><th>무디스</th></tr>
+     <tr><td>투자적격 (우량)</td><td>AAA · AA · A · BBB<br>(BBB− 까지)</td><td>Aaa · Aa · A · Baa<br>(Baa3 까지)</td></tr>
+     <tr><td><b>하이일드 (투기등급)</b></td><td><b>BB+ 이하</b><br>BB · B · CCC · CC · C</td><td><b>Ba1 이하</b><br>Ba · B · Caa · Ca · C</td></tr>
+     <tr><td>부도</td><td>D</td><td>—</td></tr>
+    </table>
+    <ul>
+     <li><b>BB</b> — 하이일드 중 가장 나은 등급. 빚이 많지만 사업은 안정적인 회사가 많고, 하이일드 지수에서 비중이 가장 큽니다.</li>
+     <li><b>B</b> — 빚 부담이 더 크고 경기에 민감합니다. 사모펀드가 빚을 내 사들인 회사(LBO)가 많습니다.</li>
+     <li><b>CCC 이하</b> — 부도 가능성이 실제로 걱정되는 회사. 경기가 나빠지면 가장 먼저 무너집니다.</li>
+     <li><b>추락한 천사</b> — BBB− 에서 BB+ 로 떨어지는 회사. 투자적격 채권만 담을 수 있는 연기금·보험사가 한꺼번에 팔아 값이 크게 흔들리기 쉽습니다.</li>
+     <li>위험지표 화면의 <b>CCC · BB</b> 는 하이일드 안의 등급별 가산금리이고, <b>BBB−AA · Baa−Aaa</b> 는 투자적격 안의 격차입니다.</li>
+    </ul>
+   </div>
    <div class="pmi-box">
-    <h3>② 해석</h3>
+    <h3>③ 해석</h3>
     <p>스프레드는 시장이 느끼는 <b>신용 위험과 경기 불안의 온도계</b>입니다.</p>
     <table class="hy-tbl">
      <tr><th>구간 (대략)</th><th>의미</th></tr>
@@ -2754,7 +2771,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
     </ul>
    </div>
    <div class="pmi-box">
-    <h3>③ 주식과의 관계</h3>
+    <h3>④ 주식과의 관계</h3>
     <ul>
      <li><b>선행성</b> — 채권 투자자는 원금 손실에 민감해서 신용시장이 주식시장보다 위험을 먼저 반영하는 경우가 많습니다. 주가는 오르는데 스프레드가 같이 벌어지면 경고 신호로 해석합니다.</li>
      <li><b>역상관</b> — 스프레드가 확대될 때 S&amp;P500은 대체로 하락하고, 축소될 때는 상승하는 경향이 있습니다. VIX(변동성지수)와는 같은 방향으로 움직이는 경우가 많습니다.</li>
@@ -23113,8 +23130,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v32';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표 기둥: 맨 아래·맨 위 숫자 표시';
+const KG_APP_VER = '12.18.-v33';
+const KG_APP_BUILD = KG_APP_VER + ' Study › 하이일드 스프레드: 신용등급 기준 추가';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
