@@ -12910,45 +12910,20 @@ const FUT_KEY='kg_fut_v2';   /* v2: 1년치(260거래일)로 늘림 — 예전 3
 const FUT_ST={   /* 기간은 매매추이 드롭다운(ftrendPeriod)을 따른다 (2026-12-07) */ data:null, stale:false, busy:false, at:0, err:''};
 const FUT_META={};
 const FUT_SER=[{k:'fgn', nm:'외국인', col:'#ef5350', w:2.6},{k:'ins', nm:'기관', col:'#3fb950', w:1.7},{k:'ind', nm:'개인', col:'#b388ff', w:1.7}];   /* 2026-12-19 색: 외국인 붉은색 · 기관 초록 · 개인 보라 */
-/* 외국인 선물 추정 잔고 (2026-12-03)
-   거래소는 투자자별 잔고(미결제약정)를 공개하지 않는다. 그래서 증권사 HTS 의 외국인 누적 잔고 하나를 기준점으로 잡고,
-   그 날 뒤의 일별 순매수를 더하고(앞은 빼고) 날짜별 잔고를 추정한다. 자료는 월물 구분 없는 코스피200 선물 전체라 롤오버는 대부분 상쇄된다.
-   기준점: 12/4 증권사 화면 '누적' 12월물 매수 24,402계약. 화면 아래 칸에서 새 값으로 고칠 수 있다(이 기기에만 저장) */
-/* 2026-12-19 월물별 기준점으로 바꿈 — 기준점 하나에서 1년을 거슬러 계산하면 분기 만기마다(결제로 없어진 물량은 매매에 안 잡힘) 오차가 쌓인다.
-   그래서 날짜마다 그 날이 속한 월물(다음 분기 만기 futQExp)을 정하고, 같은 월물 안에 증권사 값이 있을 때만 잔고를 계산한다.
-   같은 월물에 기준점이 여럿이면 날짜가 가장 가까운 것을 쓴다. 기준점이 없는 월물 기간은 비워 둔다(막대 없음). */
-const FUT_ANCHORS_SEED=[
-  {d:'2026-12-02', v:16131},   /* 12월물 매수 16,131 */
-  {d:'2026-12-04', v:24402},   /* 12월물 매수 24,402 */
-  {d:'2026-12-18', v:10468},   /* 12/18 마감 [0355] 투자주체별 포지션 외국인 누적, 03월물 매수 10,468 (총단가 781.05) */
-];
-const FUT_ANCHOR_SEED=FUT_ANCHORS_SEED[FUT_ANCHORS_SEED.length-1];
-const FUT_ANCHOR_KEY='kg_fut_anchor';      /* 예전: 기준점 하나 {d,v} */
-const FUT_ANCHORS_KEY='kg_fut_anchors';    /* 지금: 이 기기에서 넣은 기준점 목록 [{d,v}] */
-const FUT_BAL_UP='#c8963e', FUT_BAL_DN='#42a5f5';   /* 추정 잔고 막대: 매수 잔고(0 위) 황토색 · 매도 잔고(0 아래) 파랑 (2026-12-19) */
-function futAnchorOk(o){ return o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && isFinite(o.v); }
-function futAnchors(){
-  const m={}; FUT_ANCHORS_SEED.forEach(a=>{ m[a.d]=a; });
-  try{ const o=JSON.parse(localStorage.getItem(FUT_ANCHOR_KEY)||'null'); if(futAnchorOk(o)) m[o.d]={d:o.d, v:+o.v}; }catch(e){}
-  try{ const L=JSON.parse(localStorage.getItem(FUT_ANCHORS_KEY)||'[]'); if(Array.isArray(L)) L.forEach(o=>{ if(futAnchorOk(o)) m[o.d]={d:o.d, v:+o.v}; }); }catch(e){}
-  return Object.values(m).sort((a,b)=>a.d<b.d?-1:1);
-}
-function futAnchor(){ const L=futAnchors(); return L[L.length-1]||FUT_ANCHOR_SEED; }   /* 가장 최근 기준점 (입력칸 기본값) */
-function futAnchorSave(d, v){
-  let L=[]; try{ L=JSON.parse(localStorage.getItem(FUT_ANCHORS_KEY)||'[]'); if(!Array.isArray(L)) L=[]; }catch(e){}
-  L=L.filter(o=>o && o.d!==d); L.push({d, v:Math.round(v)});
-  try{ localStorage.setItem(FUT_ANCHORS_KEY, JSON.stringify(L)); localStorage.removeItem(FUT_ANCHOR_KEY); }catch(e){}
-}
+/* 외국인 만기 후 누적 (2026-12-19) — 막대
+   증권사 [0355] 투자주체별 포지션의 '누적'은 진짜 잔고(미결제약정)가 아니라, 분기 만기일부터 다시 센 투자자별 순매수 누적이다
+   (12/18 03월물 10,468계약 ≈ 앱 자료 12/10~12/18 외국인 순매수 합 10,861계약). 거래소는 투자자별 잔고를 공개하지 않는다.
+   그래서 날짜마다 그 날 이전(포함)의 가장 가까운 분기 만기일을 시작점으로 잡고 외국인 순매수를 더한다 — 만기일마다 0 에서 다시 시작.
+   자료가 분기 중간부터 시작하면 그 분기는 앞부분이 빠져 틀리므로 비워 둔다. (예전 기준점 방식 FUT_ANCHORS_SEED 는 없앰) */
+const FUT_BAL_UP='#c8963e', FUT_BAL_DN='#42a5f5';   /* 막대: 0 위 황토색 · 0 아래 파랑 */
+function futQStart(d){ return futQExp(d)===d ? d : futQPrev(d); }   /* d 가 속한 구간의 시작 만기일 (만기일 당일은 새 구간) */
 function futEstMap(all){
-  const m={}, cum={}; let acc=0;
-  all.forEach(r=>{ acc+=r.fgn; cum[r.d]=acc; });
-  const cumAt=d=>{ let v=0; for(const r of all){ if(r.d>d) break; v=cum[r.d]; } return v; };   /* d 까지 순매수 합 (d 가 휴장이어도 됨) */
-  const byP={}; futAnchors().forEach(a=>{ const p=futQExp(a.d); if(p) (byP[p]=byP[p]||[]).push(a); });
-  const dist=(x,y)=>Math.abs(Date.parse(x)-Date.parse(y));
+  const m={}; if(!all.length) return m;
+  const first=all[0].d; let cur=null, acc=0;
   all.forEach(r=>{
-    const A=byP[futQExp(r.d)]; if(!A) return;   /* 증권사 값이 없는 월물 기간 → 비움 */
-    let a=A[0]; A.forEach(b=>{ if(dist(b.d,r.d)<dist(a.d,r.d)) a=b; });
-    m[r.d]=a.v + cum[r.d] - cumAt(a.d);
+    const st=futQStart(r.d); if(st!==cur){ cur=st; acc=0; }
+    acc+=r.fgn;
+    if(st && st>=first) m[r.d]=acc;   /* 구간 첫날부터 자료가 있을 때만 */
   });
   return m;
 }
@@ -12984,7 +12959,7 @@ function futSvgCum(R, C, E){
   const ax=narbAxis(Math.min(...all), Math.max(...all));
   const X=i=>L+(W-L-Rr)*(i+.5)/n, Y=v=>T+(H-T-B)*(ax.hi-v)/(ax.hi-ax.lo);
   let s=`<svg class="pmi-svg" data-fu="cum" viewBox="0 0 ${W} ${H}" role="img">`+futGrid(ax,Y,L,W,Rr,true)+futMonthLines(R,X,T,H,B);
-  /* 추정 잔고 — 회색 막대, 누적선보다 먼저 그려 뒤에 깔리게 */
+  /* 외국인 만기 후 누적 막대 — 누적선보다 먼저 그려 뒤에 깔리게 */
   if(EV.length){ const bw=Math.max(1,(W-L-Rr)/n*.78), y0=Y(0);
     EV.forEach((v,i)=>{ if(v==null) return; const y=Y(v); s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y,y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.6,Math.abs(y0-y)).toFixed(1)}" fill="${v>=0?FUT_BAL_UP:FUT_BAL_DN}" fill-opacity=".55"/>`; });
     const vl=EV[n-1]; if(vl!=null) s+=`<text x="${(X(n-1)+6).toFixed(1)}" y="${(Y(vl)+4).toFixed(1)}" font-size="10.5" font-weight="700" fill="${vl>=0?FUT_BAL_UP:FUT_BAL_DN}">${futFmt(vl)}</text>`; }
@@ -13006,7 +12981,7 @@ function futHover(card, R, C, EX){
       dots[0].setAttribute('cx',x); dots[0].setAttribute('cy',M.Y(v)); dots[0].setAttribute('fill',c); }
     else { FUT_SER.forEach((d,k)=>{ const v=C[d.k][i]; rows.push([`${d.nm} 누적 ${futFmt(v)}`, d.col]);
       dots[k].setAttribute('cx',x); dots[k].setAttribute('cy',M.Y(v)); dots[k].setAttribute('fill',d.col); });
-      const ev=FUT_EST&&FUT_EST[R[i].d]; if(ev!=null) rows.push([`외국인 추정 잔고 ${futFmt(ev)}`, ev>=0?FUT_BAL_UP:FUT_BAL_DN]); }
+      const ev=FUT_EST&&FUT_EST[R[i].d]; if(ev!=null) rows.push([`외국인 만기 후 누적 ${futFmt(ev)}`, ev>=0?FUT_BAL_UP:FUT_BAL_DN]); }
     const tx=g.querySelector('.tx'), bx=g.querySelector('.bx');
     let h=`<tspan x="0" dy="0" fill="#d6dae3" font-weight="700">${R[i].d.replace(/-/g,'.')}</tspan>`, w=78;
     rows.forEach(([t,c])=>{ h+=`<tspan x="0" dy="16" fill="${c}" font-weight="700">${t}</tspan>`; w=Math.max(w, t.length*7.4+16); });
@@ -13066,35 +13041,12 @@ function futChartRead(R, C, pLab){
    +`하루 가장 큰 거래는 ${md(R[big].d)}의 ${f(R[big].fgn)}입니다.`
    +(opp?` 기관 누적(${f(ins)})은 외국인과 반대 방향이라, 외국인이 ${now>0?'산 물량을 기관이 팔아 준':'판 물량을 기관이 받아 준'} 모양입니다.`:'');
 }
-/* 추정 잔고 기준 포지션 설명 (2026-12-04) — 매매(흐름)가 아니라 지금 들고 있는 물량(저량)으로 본다 */
-function futBalRead(R, E, anc){
-  const n=R.length, B=R.map(r=>E[r.d]); if(B[n-1]==null) return '';
-  const now=B[n-1], f=v=>futFmt(v)+'계약', ab=v=>Math.abs(Math.round(v)).toLocaleString('en-US')+'계약', md=d=>(+d.slice(5,7))+'/'+(+d.slice(8,10));
-  const vals=B.filter(v=>v!=null), mx=Math.max(...vals), mn=Math.min(...vals), fi=B.findIndex(v=>v!=null);   /* 앞쪽은 기준점 없는 월물이라 비어 있을 수 있다 */
-  const k5=Math.min(5,n-1-fi), k20=Math.min(20,n-1-fi), d5=now-B[n-1-k5], d20=now-B[n-1-k20];
-  let head;
-  if(now>0) head=`외국인은 선물을 <b style="color:#ef5350">${f(now)} 매수</b> 쪽으로 들고 있습니다 — <b>상승 쪽 포지션</b>입니다.`;
-  else if(now<0) head=`외국인은 선물을 <b style="color:#2e9e4f">${f(now)} 매도</b> 쪽으로 들고 있습니다 — <b>하락 쪽 포지션</b>(또는 현물 보유분 헤지)입니다.`;
-  else head='외국인의 선물 포지션은 거의 <b>중립</b>입니다.';
-  let tr;
-  if(Math.abs(d20)<Math.max(1000,Math.abs(now)*.03)) tr=`최근 ${k20}거래일 동안 잔고가 거의 변하지 않아 <b>포지션을 유지</b>하고 있습니다.`;
-  else if(now>=0) tr=d20>0?`최근 ${k20}거래일 동안 ${ab(d20)} 늘어 <b>매수 포지션을 키우는 중</b>입니다.`:`최근 ${k20}거래일 동안 ${ab(d20)} 줄어 <b>매수 포지션을 줄이는 중</b>(차익 실현 또는 상승 베팅 축소)입니다.`;
-  else tr=d20<0?`최근 ${k20}거래일 동안 ${ab(d20)} 늘어 <b>매도 포지션을 키우는 중</b>입니다.`:`최근 ${k20}거래일 동안 ${ab(d20)} 줄어 <b>매도 포지션을 되사며 줄이는 중</b>(숏커버링)입니다.`;
-  if(k5>=2 && Math.sign(d5)!==Math.sign(d20) && Math.abs(d5)>=Math.max(1000,Math.abs(now)*.02)) tr+=` 다만 최근 ${k5}일은 ${d5>0?'다시 늘리고':'다시 줄이고'} 있어(${f(d5)}) 방향이 바뀔 수 있습니다.`;
-  let at='';
-  if(now>0 && mx>0) at=` 이 기간 최대 매수 잔고(${f(mx)}) 대비 <b>${Math.round(now/mx*100)}%</b> 수준입니다.`;
-  else if(now<0 && mn<0) at=` 이 기간 최대 매도 잔고(${f(mn)}) 대비 <b>${Math.round(now/mn*100)}%</b> 수준입니다.`;
-  let cross='';
-  for(let i=n-1;i>0;i--){ if(B[i]!=null && B[i-1]!=null && (B[i]>0)!==(B[i-1]>0)){ cross=` 잔고가 0선을 ${B[i]>0?'아래에서 위로':'위에서 아래로'} 넘어 <b>${B[i]>0?'매수':'매도'} 쪽으로 돌아선 때는 ${md(R[i].d)}</b>입니다.`; break; } }
-  return `<p><b>추정 잔고 기준 포지션</b> — ${head} ${tr}${at}${cross}</p>`
-   +`<p style="color:#aeb4c4;font-size:12px">매매(순매수)는 그날 사고판 양이고, 잔고는 지금까지 쌓아 둔 물량입니다. 잔고가 매수 쪽에 있어도 하루 순매도가 이어지면 포지션을 정리하는 중입니다. 거래소는 투자자별 잔고를 공개하지 않아, 증권사 화면의 외국인 잔고(${anc.d.slice(5).replace('-','/')} ${futFmt(anc.v)}계약)를 기준으로 그 뒤 순매수를 더해 계산한 추정값입니다. 실제와 다를 수 있으니 방향과 크기만 참고하세요.</p>`;
-}
 function futVerdict(all, run){
   const last=all[all.length-1].d, y=+last.slice(0,4), m=+last.slice(5,7);
   const ex=futQPrev(last);                                      /* 지난 분기 만기 (자료 마지막 날이 만기일이면 그 앞 분기) */
   const nx=futQExp(last>ex?last:ex), cm=+nx.slice(5,7)+'월물';    /* 지금 최근월물 */
   const dd=Math.round((Date.parse(nx)-Date.parse(futKstToday()))/86400000);
-  const sE=all.filter(r=>r.d>ex).reduce((a,r)=>a+r.fgn,0), s5=all.slice(-5).reduce((a,r)=>a+r.fgn,0), nE=all.filter(r=>r.d>ex).length;
+  const sE=all.filter(r=>r.d>=ex).reduce((a,r)=>a+r.fgn,0), s5=all.slice(-5).reduce((a,r)=>a+r.fgn,0), nE=all.filter(r=>r.d>=ex).length;   /* 만기일부터 센다 — 증권사 [0355] 누적과 같은 기준 (2026-12-19) */
   const strong=Math.abs(s5)>=10000, f=v=>futFmt(v)+'계약';
   let tag, col, head;
   if(sE>0 && s5>0){ tag=strong?'상승 베팅 강화':'상승 베팅'; col='#ef5350'; head=`외국인은 ${cm}에서 선물 매수 포지션을 쌓고 있습니다 — <b>상승 쪽 베팅</b>${strong?'이고 최근 5일 동안 속도가 빨라졌습니다':''}.`; }
@@ -13102,7 +13054,7 @@ function futVerdict(all, run){
   else if(sE>0){ tag='상승 베팅 일부 정리'; col='#f2c800'; head=`${cm} 전체로는 매수 우위지만 <b>최근 5일은 팔고 있어</b> 상승 베팅을 줄이는 중입니다.`; }
   else if(sE<0 && s5>0){ tag='하락 베팅 되사기'; col='#4dd0e1'; head=`${cm} 전체로는 매도 우위지만 <b>최근 5일은 사들여</b> 하락 베팅을 거둬들이는 중입니다(숏커버링).`; }
   else { tag='방향 없음'; col='#8b92a6'; head='뚜렷한 방향 없이 사고팔기를 반복하고 있습니다.'; }
-  const lines=[head, `${cm} 누적(지난 만기 이후 ${nE}거래일)  <b style="color:${narbCol(sE)}">${f(sE)}</b> · 최근 5일 <b style="color:${narbCol(s5)}">${f(s5)}</b>${Math.abs(run)>=2?` · <b>${Math.abs(run)}거래일 연속 ${run>0?'순매수':'순매도'}</b>`:''} (지난 만기 ${ex.slice(5).replace('-','/')} · 이번 만기 ${nx.slice(5).replace('-','/')})`];
+  const lines=[head, `${cm} 누적(지난 만기일부터 ${nE}거래일)  <b style="color:${narbCol(sE)}">${f(sE)}</b> · 최근 5일 <b style="color:${narbCol(s5)}">${f(s5)}</b>${Math.abs(run)>=2?` · <b>${Math.abs(run)}거래일 연속 ${run>0?'순매수':'순매도'}</b>`:''} (지난 만기 ${ex.slice(5).replace('-','/')} · 이번 만기 ${nx.slice(5).replace('-','/')})`];
   if(dd>=0 && dd<=7) lines.push(`<b>만기 주간</b>(D-${dd}) — ${cm}을 정리하고 다음 월물로 넘기는 <b>롤오버 물량</b>이 섞여 순매수·순매도가 크게 흔들립니다. 이 기간 숫자는 방향보다 롤오버로 보는 편이 안전합니다.`);
   /* 현물(외국인 기관 매매추이의 코스피 외국인)과 같은 방향인지 */
   try{
@@ -13134,28 +13086,22 @@ function futRender(){
   let run=0; for(let i=all.length-1;i>=0;i--){ const v=all[i].fgn; if(!v) break; if(run===0) run=v>0?1:-1; else if((v>0)===(run>0)) run+=run>0?1:-1; else break; }
   const V=futVerdict(all, run);
   const tag=[V.tag, V.col];
-  FUT_EST=futEstMap(all); const anc=futAnchor(), estNow=FUT_EST[last.d];
+  FUT_EST=futEstMap(all);
   const cell=(k,v,u)=>`<span class="chg" style="color:${narbCol(v)}"><span class="k">${k}</span>${futFmt(v)}<small>${u||'계약'}</small></span>`;
   const pLab=trdShort(all, trdPer(), 'd')?n+'거래일':trdPerLabel(trdPer());   /* 자료가 기간보다 짧으면 실제 거래일 수로 */
   card.innerHTML=`<div class="ixa-h"><b>외국인 코스피200 선물 순매수</b><span class="pmi-sub">${R[0].d} ~ ${last.d} (${n}거래일)</span></div>`
-   +`<div class="hy-now">${cell('최근일',last.fgn)}${cell('5일 누적',sum5)}${cell(V.cm+' 누적',V.sE)}${cell(pLab+' 누적',sumP)}${estNow!=null?cell('추정 잔고',estNow):''}<span class="zn" style="color:${tag[1]}">${tag[0]}</span></div>`
+   +`<div class="hy-now">${cell('최근일',last.fgn)}${cell('5일 누적',sum5)}${cell(V.cm+' 누적',V.sE)}${cell(pLab+' 누적',sumP)}<span class="zn" style="color:${tag[1]}">${tag[0]}</span></div>`
    +`<div class="nb-h2">외국인 일별 순매수 (계약)</div>`
    +`<div class="nb-leg"><span><i style="background:#ef5350"></i>순매수</span><span><i style="background:#2e9e4f"></i>순매도</span><span><i style="background:none;border:1.2px solid #aeb4c4"></i>만기일</span></div>`
    +futSvgBars(R, EX)
-   +`<div class="nb-h2">선물 누적순매수 및 잔고</div>`
-   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm}</span>`).join('')}<span><i style="background:${FUT_BAL_UP};opacity:.6;margin-right:2px"></i><i style="background:${FUT_BAL_DN};opacity:.6"></i>외국인 잔고 <span style="color:#8b92a6;font-weight:400">(증권사 값이 있는 월물만)</span></span></div>`
+   +`<div class="nb-h2">선물 누적순매수 및 외국인 만기 후 누적</div>`
+   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm}</span>`).join('')}<span><i style="background:${FUT_BAL_UP};opacity:.6;margin-right:2px"></i><i style="background:${FUT_BAL_DN};opacity:.6"></i>외국인 만기 후 누적</span></div>`
    +futSvgCum(R, C, FUT_EST)   /* 잔고 막대 다시 그림 (2026-12-19) — 0 위 황토색 · 아래 파랑 */
    +`<div class="fu-read">`
    +`<p><b>외국인 포지션</b> <span style="color:#aeb4c4">(매매 기준)</span> — ${V.lines[0]}</p>${V.lines.slice(1).map(t=>`<p>${t}</p>`).join('')}`
-   +(estNow!=null?futBalRead(R, FUT_EST, anc)
-     +`<details class="fu-anc" style="font-size:12px;color:#aeb4c4;margin-top:4px"><summary style="cursor:pointer">기준 고치기</summary>증권사 '누적' 화면 날짜 <input type="date" id="fuAncD" value="${anc.d}" style="font-size:12px"> 잔고 <input type="number" id="fuAncV" value="${anc.v}" style="width:84px;font-size:12px"> 계약 <button type="button" id="fuAncSave" class="nb-b">저장</button></details>`:'')
+   +`<p style="color:#aeb4c4;font-size:12px">막대(외국인 만기 후 누적)는 분기 만기일마다 0 에서 다시 센 외국인 순매수 합입니다. 증권사 [0355] 투자주체별 포지션의 '누적'과 같은 기준이며, 진짜 잔고(미결제약정)는 아닙니다 — 거래소는 투자자별 잔고를 공개하지 않습니다.</p>`
    +`</div>`;   /* 해석은 그래프 아래 (2026-11-27) */
   futHover(card, R, C, EX);
-  const ab=document.getElementById('fuAncSave');
-  if(ab) ab.onclick=()=>{ const d=(document.getElementById('fuAncD')||{}).value, v=parseFloat((document.getElementById('fuAncV')||{}).value);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'') || !isFinite(v)){ toast('날짜와 잔고(계약)를 넣어 주세요'); return; }
-    futAnchorSave(d, v);
-    toast(d+' '+futFmt(v)+'계약을 그 월물의 잔고 기준점으로 넣었습니다'); futRender(); };
   if(src){ const w=(D.warnings&&D.warnings.length)?' · 알림: '+D.warnings.join(' / '):'';
     src.innerHTML='출처: '+(D.src||'코스피200 선물 투자자별 매매동향')+' (순매수 계약, 금액 백만원). 외국인 = 외국인 + 기타외국인, 기관 = 금융투자·보험·투신·사모·은행·기타금융·연기금. '+(FUT_ST.stale?'<b>방금 받지 못해 저장해 둔 값을 보여 줍니다.</b> ':'')+'자료 받은 때 '+String(D.fetchedAt||'').replace('T',' ').slice(0,16)+' (UTC)'+w; }
 }
@@ -23225,7 +23171,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.19.-v5';
+const KG_APP_VER = '12.19.-v6';
 const KG_APP_BUILD = KG_APP_VER + ' 유동성: 하루 한 번 받아 저장 (워커 v25 이상)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
