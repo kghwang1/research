@@ -12909,7 +12909,7 @@ async function narbBuild(force){
 const FUT_KEY='kg_fut_v2';   /* v2: 1년치(260거래일)로 늘림 — 예전 30일 저장분은 버림 */
 const FUT_ST={   /* 기간은 매매추이 드롭다운(ftrendPeriod)을 따른다 (2026-12-07) */ data:null, stale:false, busy:false, at:0, err:''};
 const FUT_META={};
-const FUT_SER=[{k:'fgn', nm:'외국인', col:'#ff8a65', w:2.6},{k:'ins', nm:'기관', col:'#ffd54f', w:1.7},{k:'ind', nm:'개인', col:'#64b5f6', w:1.7}];
+const FUT_SER=[{k:'fgn', nm:'외국인', col:'#ef5350', w:2.6},{k:'ins', nm:'기관', col:'#3fb950', w:1.7},{k:'ind', nm:'개인', col:'#b388ff', w:1.7}];   /* 2026-12-19 색: 외국인 붉은색 · 기관 초록 · 개인 보라 */
 /* 외국인 선물 추정 잔고 (2026-12-03)
    거래소는 투자자별 잔고(미결제약정)를 공개하지 않는다. 그래서 증권사 HTS 의 외국인 누적 잔고 하나를 기준점으로 잡고,
    그 날 뒤의 일별 순매수를 더하고(앞은 빼고) 날짜별 잔고를 추정한다. 자료는 월물 구분 없는 코스피200 선물 전체라 롤오버는 대부분 상쇄된다.
@@ -23201,7 +23201,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v39';
+const KG_APP_VER = '12.19.-v1';
 const KG_APP_BUILD = KG_APP_VER + ' 유동성: 하루 한 번 받아 저장 (워커 v25 이상)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
