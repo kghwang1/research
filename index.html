@@ -6912,12 +6912,14 @@ function renderWatchTable(){
       + `<button type="button" data-selsub="csl"${selSub==='csl'?' class="on"':''} title="국내·해외 종목 중 CANSLIM 총점 70점 이상">CANSLIM <b>${selCslMainCount()}</b></button>`
       + `<button type="button" data-selsub="div"${selSub==='div'?' class="on"':''} title="챠트 › 🎯 다이버전스 에서 찾은 국내 종목 (최근 10거래일)">다이버전스 <b>${new Set(selDivList().map(x=>x.code)).size}</b></button>`
       + `<button type="button" data-selsub="top20"${selSub==='top20'?' class="on"':''} title="한국 주간수익률 Top20 중 다빈도 등장 종목 (${SEL_TOP20_ASOF})">주간Top20 <b>${SEL_TOP20.length}</b></button>`
+      + `<button type="button" data-selsub="ubs"${selSub==='ubs'?' class="on"':''} title="UBS 증권 US Stocks for 2027 추천 종목">UBS <b>${UBS_DATA.length}</b></button>`
 
       + '<button type="button" id="watchDataBtn" class="rfr selrfr">↻ 새로</button>'
       + '<button type="button" id="selSaveBtn" class="rfr selrfr" title="서버에 저장합니다">💾 저장</button>'
       + '<button type="button" id="selRestoreBtn" class="rfr selrfr" title="서버에 저장된 관심·보유 목록을 확인하고 되돌립니다">⛁ 서버</button>'
       + '</span>'
     : '';
+  if(isSel && selSub==='ubs'){ renderUbsTable(t, subNav); return; }   /* 관심 › UBS 표 (2026-12-18) */
   const capBtns = isSel
     ? {}                                                                             // 선정주: 새로고침은 위 줄로 옮김
     : {refresh:'watchDataBtn', save:'watchSaveBtn', load:'watchLoadBtn', reset:'watchResetBtn'};
@@ -8501,10 +8503,117 @@ function selLongEmptyMsg(){
     ? '장기보유(해외)에 담긴 종목이 없습니다. 장기투자 화면에서 해외 종목을 채점해 담으면 여기에 나옵니다.'
     : '장기보유에 담긴 종목이 없습니다. 장기투자 화면에서 ＋후보 담기로 담으세요.';
 }
+/* ===== 관심 › UBS (2026-12-18) =====
+   UBS 증권 'US Stocks for 2027' 추천 27종목. 행: [티커, 이름, UBS 분류]. 표 열은 한국(체) 기준에서 미국 종목에 쓸 수 있는 것만
+   (종목 · 분류(관심·투자) · UBS 분류 · 현재가 · 52주최고가 · 목표가 · 컨센서스 · 기록). FM 은 캐나다 토론토 상장(First Quantum Minerals) 이라 야후 티커 FM.TO */
+const UBS_LABEL='UBS · US Stocks for 2027 추천 27종목';
+const UBS_DATA=[
+  ["PLTR", "Palantir", "AI 수익화"],
+  ["ACN", "Accenture", "AI 수익화"],
+  ["SPCX", "SpaceX", "AI 수익화"],
+  ["ANET", "Arista Networks", "AI 인프라"],
+  ["AVGO", "Broadcom", "AI 인프라"],
+  ["URI", "United Rentals", "산업재"],
+  ["UNP", "Union Pacific", "산업재"],
+  ["MMM", "3M", "산업재"],
+  ["LMT", "Lockheed Martin", "산업재"],
+  ["UNH", "UnitedHealth", "헬스케어"],
+  ["DHR", "Danaher", "헬스케어"],
+  ["IQV", "IQVIA", "헬스케어"],
+  ["ZBH", "Zimmer Biomet", "헬스케어"],
+  ["VTRS", "Viatris", "헬스케어"],
+  ["PRAX", "Praxis Precision Medicines", "헬스케어"],
+  ["BIIB", "Biogen", "헬스케어"],
+  ["GS", "Goldman Sachs", "금융"],
+  ["APO", "Apollo Global", "금융"],
+  ["SPGI", "S&P Global", "금융"],
+  ["MA", "Mastercard", "금융"],
+  ["HD", "Home Depot", "가치주 + 촉매"],
+  ["VSXY", "Victoria's Secret", "가치주 + 촉매"],
+  ["HAS", "Hasbro", "가치주 + 촉매"],
+  ["TPR", "Tapestry", "가치주 + 촉매"],
+  ["RGA", "Reinsurance Group of America", "가치주 + 촉매"],
+  ["OVV", "Ovintiv", "가치주 + 촉매"],
+  ["FM.TO", "First Quantum Minerals", "가치주 + 촉매"],
+];
+const UBS_REC_KEY='kg_ubs_rec';
+const UBS_GCOL={'AI 수익화':'#3fb950','AI 인프라':'#3fb950','산업재':'#4fc3a1','헬스케어':'#4fc3a1','금융':'#8b949e','가치주 + 촉매':'#8b949e'};
+function ubsRec(){ try{ const o=JSON.parse(localStorage.getItem(UBS_REC_KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+let _ubsBusy=false;
+async function ubsLoad(force){
+  if(_ubsBusy) return; _ubsBusy=true;
+  try{
+    await fetchUscLive(UBS_DATA); renderWatchTable();
+    for(let k=0;k<3;k++){ const more=await fillUscGaps(UBS_DATA); renderWatchTable(); if(!more) break; }   /* 목표가·컨센서스 (한 번에 20종목) */
+  }catch(e){ console.warn('[UBS]', e); }
+  finally{ _ubsBusy=false; }
+}
+function renderUbsTable(t, subNav){
+  const W=[150,60,84,96,100,100,84,110];
+  const H=["종목","분류","UBS 분류","현재가<span class=\"usbsub\">(전일대비%)</span>","52주최고가<br>(상승여력%)","목표가<br>(상승여력%)","컨센서스","기록"];
+  const rec=ubsRec();
+  let h='<caption class="kr-cap">'+subNav+'<span style="display:block;font-size:12px;color:#c5cad8;margin-top:4px;font-weight:600">'+UBS_LABEL+'</span>'
+       +pfMenuHtml({refresh:'ubsRefresh'})+'</caption><colgroup>'+W.map(w=>`<col style="width:${w}px">`).join('')+'</colgroup>';
+  h+='<thead><tr>'+H.map(thGen).join('')+'</tr></thead><tbody>';
+  const disp=pfTopSort(UBS_DATA.slice(), r=>'US:'+String(r[0]||'').toUpperCase());
+  disp.forEach(r=>{
+    const sym=String(r[0]).toUpperCase(), q=uscLive[sym];
+    const liveStr=q?addComma(q.priceStr||String(q.price)):(SRV_URL?'…':'—');
+    const tgt=uscTarget[sym], tgtStr=tgt?addComma(tgt):((!SRV_URL||uscTgtDone[sym])?'—':'…');
+    const up=krUpside(tgt, q?q.price:undefined), upHtml=up!==''?` <span class="diffp${parseFloat(up)>=0?'':' neg'}">(${up}%)</span>`:'';
+    const hi=q&&q.high52!=null?q.high52:null, hiStr=hi!=null?addComma(String(hi)):(SRV_URL?'…':'—');
+    const hd=krUpside(hi, q?q.price:undefined), hdHtml=hd!==''?` <span class="diffp${parseFloat(hd)>=0?'':' neg'}">(${hd}%)</span>`:'';
+    h+='<tr>'
+      +`<td class="al"><a href="#" class="uscnv" data-sym="${encodeURIComponent(sym)}"><span class="sy">${escHtml(r[0])}</span><span class="nm">${escHtml(r[1])}</span></a></td>`
+      +`<td class="cls-cell">${clsCellHtmlUS(sym, r[1])}</td>`
+      +`<td style="color:${UBS_GCOL[r[2]]||'#c5cad8'};font-weight:600">${escHtml(r[2])}</td>`
+      +`<td class="uslive" data-sym="${sym}" data-name="${escHtml(r[1])}"${q?' style="cursor:pointer;text-decoration:underline dotted"':''}><span class="usreg">${liveStr}${q?rateHtml(q.rate):''}</span></td>`
+      +`<td>${hiStr}${hdHtml}</td><td>${tgtStr}${upHtml}</td><td>${consCell('US:'+sym)}</td>`
+      +`<td class="usc-rec"><div class="kredit ubsrec" contenteditable data-sym="${sym}">${escHtml(rec[sym]||'')}</div></td>`
+      +'</tr>';
+  });
+  h+=`</tbody><tfoot><tr class="add-row"><td colspan="8" style="padding:8px 6px;font-size:10.5px;color:#6e7681;text-align:left;white-space:normal;line-height:1.6">
+      UBS 증권 'US Stocks for 2027' 추천 명단 27종목(고정) · 현재가를 누르면 챠트, 종목을 누르면 네이버 해외주식 · 목표가·컨센서스는 미국(체)와 같은 자료(애널리스트 평균)<br>
+      FM 은 캐나다 토론토 상장(First Quantum Minerals)이라 FM.TO 로 조회 — 목표가·컨센서스가 없을 수 있습니다 · 기록은 이 기기에 저장됩니다</td></tr></tfoot>`;
+  t.className='val-tbl usb usc'; t.innerHTML=h;
+  t.querySelectorAll('.selnav button[data-selsub]').forEach(b=>{ b.onclick=(ev)=>{ ev.preventDefault(); ev.stopPropagation(); setSelSub(b.dataset.selsub); }; });
+  const ubsRef=()=>{ UBS_DATA.forEach(r=>{ delete uscTgtDone[String(r[0]).toUpperCase()]; }); ubsLoad(true); };
+  const rb=$('#ubsRefresh'); if(rb) rb.onclick=ubsRef;
+  const wb=t.querySelector('#watchDataBtn'); if(wb) wb.onclick=(ev)=>{ ev.preventDefault(); ubsRef(); };   /* 위 줄 ↻ 새로 도 UBS 시세로 */
+  t.querySelectorAll('#selSaveBtn,#selRestoreBtn').forEach(b=>b.style.display='none');   /* 고정 명단이라 저장·서버 단추는 감춤 */
+  bindPfTopBar(renderWatchTable);
+  t.querySelectorAll('a.uscnv').forEach(a=>{ a.onclick=ev=>{ ev.preventDefault(); openNaverWorld(decodeURIComponent(a.dataset.sym||'')); }; });
+  t.querySelectorAll('td.uslive').forEach(td=>{ td.onclick=()=>{ const s=td.dataset.sym; if(s) openChart(s, td.dataset.name, domVisRows(t,'td.uslive','sym','name')); }; });
+  try{ usExtDecorate(t); }catch(e){}
+  t.querySelectorAll('.ubsrec').forEach(d=>{
+    d.onblur=()=>{ const o=ubsRec(), k=d.dataset.sym, v=d.textContent.trim(); if(v) o[k]=v; else delete o[k]; try{ localStorage.setItem(UBS_REC_KEY, JSON.stringify(o)); }catch(e){} };
+    d.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); d.blur(); } };
+  });
+}
+/* 관심보유에 담겨 있던 UBS 명단 종목 정리 — 한 번만 (2026-12-18). 관심(kg_watch_rows)·추가종목(kg_addstk_rows)에서 빼고, 보유(투자)는 건드리지 않는다 */
+const UBS_DEDUP_KEY='kg_ubs_dedup_20261218';
+function ubsDedupOnce(){
+  try{ if(localStorage.getItem(UBS_DEDUP_KEY)) return; }catch(e){ return; }
+  if(typeof _myLoadErr!=='undefined' && _myLoadErr) return;   // 서버 목록을 못 받았으면 다음에
+  const S=new Set(UBS_DATA.map(r=>'US:'+String(r[0]).toUpperCase()));
+  const code=r=>String((Array.isArray(r)?r[0]:(r&&r.code))||'').trim().toUpperCase();
+  let n=0;
+  try{
+    const w=selReadRows('kg_watch_rows'), w2=w.filter(r=>!(S.has(code(r)) && !inPort('kg_invpf_rows', code(r))));
+    n=w.length-w2.length; if(n) selWriteRows('kg_watch_rows', w2, true);
+    const a=selReadRows('kg_addstk_rows'), a2=a.filter(r=>!(S.has(code(r)) && !inPort('kg_invpf_rows', code(r))));
+    if(a2.length!==a.length) selWriteRows('kg_addstk_rows', a2, true);
+  }catch(e){ console.warn('[UBS 정리]', e); return; }
+  try{ localStorage.setItem(UBS_DEDUP_KEY, new Date().toISOString()); }catch(e){}
+  if(n){ try{ if(typeof myServerSave==='function') myServerSave(); }catch(e){}
+    try{ _WATCH_ROWS_invpf=null; WATCH_ROWS=null; selSyncRows(); if(typeof valMarket!=='undefined' && valMarket==='invpf') renderWatchTable(); }catch(e){}
+    try{ toast('관심보유에서 UBS 명단 '+n+'종목을 뺐습니다 — 관심 › UBS 에서 보세요'); }catch(e){} }
+}
 function setSelSub(v){
   /* 옛 장기보유1·2 → 장기보유(통합)의 국내·해외 체크로 (2026-12-16) */
   if(v==='long1'||v==='long2'){ const want=v==='long1'?'kr':'us'; if(selLongMkt!=='all' && selLongMkt!==want) selLongMktSet(want); v='long'; }
-  selSub = (v==='long'||v==='csl'||v==='wait'||v==='top20'||v==='div') ? v : 'own';
+  selSub = (v==='long'||v==='csl'||v==='wait'||v==='top20'||v==='div'||v==='ubs') ? v : 'own';
+  if(selSub==='ubs'){ renderWatchTable(); ubsLoad(); return; }   /* 관심 › UBS (2026-12-18) */
   _WATCH_ROWS_invpf=null; WATCH_ROWS=null;
   selSyncRows(); renderWatchTable();
   if(selSub==='csl') selCslLoad();
@@ -8622,7 +8731,10 @@ function selSyncRows(){
     return rows;
   }
   const f = selFilter;
+  const ubsSet = (selSub==='own' && typeof UBS_DATA!=='undefined') ? new Set(UBS_DATA.map(r=>'US:'+String(r[0]).toUpperCase())) : null;
   const vis = selAllRows().filter(it => {
+    /* UBS 명단 종목은 관심보유에서 빼고 UBS 부메뉴에만 (2026-12-18) — 보유(투자) 체크된 종목은 그대로 둔다 */
+    if(ubsSet && ubsSet.has(String(it.code).toUpperCase()) && !inPort('kg_invpf_rows', it.code)) return false;
     if(!f.kr && !f.us) return true;          // 둘 다 해제 = 전부
     return it.isUS ? !!f.us : !!f.kr;
   });
@@ -14079,7 +14191,7 @@ function drawFtrend(canvasId){
 
 // 토글 버튼
 document.addEventListener('DOMContentLoaded', () => {
-  Promise.resolve(myServerLoad()).catch(()=>{}).then(()=>{ try{ secSeedOnce(); }catch(e){} });   // 장기 후보·추가종목을 서버에서 먼저 받아온다 (기기 공유) → 그다음 보안주 담기(1회)
+  Promise.resolve(myServerLoad()).catch(()=>{}).then(()=>{ try{ secSeedOnce(); }catch(e){} try{ ubsDedupOnce(); }catch(e){} });   // 장기 후보·추가종목을 서버에서 먼저 받아온다 (기기 공유) → 그다음 보안주 담기(1회)
   setTimeout(()=>{ try{ myEnsureWatch(); }catch(e){} }, 2500);   // 관심 체크 재확인
   loadIdx3();   // 시황 상단 코스피·코스닥·선물 비교 그래프
   anlInit();    // 분석 페이지 (종목 검색·재무 그래프·해석)
@@ -22860,8 +22972,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v17';
-const KG_APP_BUILD = KG_APP_VER + ' 챠트 분석: 주가 밑 1주·1개월 줄 삭제 · 회사 소개 추가';
+const KG_APP_VER = '12.18.-v19';
+const KG_APP_BUILD = KG_APP_VER + ' 관심 › UBS 부메뉴 · UBS 종목은 관심보유에서 빼고 UBS 에만';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
