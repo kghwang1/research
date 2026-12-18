@@ -11954,7 +11954,7 @@ function ecoCrRender(){
   const emp=ECO_CRL.err||'주가 불러오는 중…';
   const SB=grp('bd'), SP=grp('pc');
   /* 레버리지론 그래프 — BIZD 를 사모신용으로 옮겨 BKLN·SRLN 두 선만, 한 눈금 (2026-12-17) */
-  rspWith('bd', ()=>ecoDDDraw('ecoChBd', SB, emp, {loMax:-6, hl:[{v:-4, col:'#e53935', txt:'부실 신호 −4%', left:1}]}));   /* −4% 붉은 점선 (2026-12-18) */
+  rspWith('bd', ()=>ecoDDDraw('ecoChBd', SB, emp, {loMax:rspN('bd')<=3?-10:-6,   /* 3년 이하는 아래 끝 −10% (2026-12-18) */ hl:[{v:-4, col:'#e53935', txt:'부실 신호 −4%', left:1}]}));   /* −4% 붉은 점선 (2026-12-18) */
   /* 사각지대 기둥 — 1년(52주) 최고가 대비 하락률 */
   const ggS=(g,id)=>{ const el=$('#'+id); if(!el) return; el.innerHTML=ECO_CRS.filter(d=>d.g===g).map(d=>{ const P=ECO_CRL.pts&&ECO_CRL.pts[d.k];
       if(!P||!P.length) return ecoGc({nm:d.nm, col:d.col, ds:d.ds, v:null, B:d.B, empty:emp});
@@ -22841,8 +22841,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v11';
-const KG_APP_BUILD = KG_APP_VER + ' 환율: 달러-원 노랑 · 달러-엔 회색';
+const KG_APP_VER = '12.18.-v12';
+const KG_APP_BUILD = KG_APP_VER + ' 레버리지론 그래프: 3년 이하 y축 아래 끝 −10%';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
