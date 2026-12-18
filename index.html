@@ -3552,7 +3552,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq1"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh1"></div></div>
    <div class="eco-sum eco-cm" id="lqSum1" style="margin-top:10px"></div>
    <div class="eco-sec">M2 대비 예탁금<small>고객예탁금(+CMA) ÷ M2 · 월별</small></div>
-   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">주식을 살 대기 자금 · 흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq2"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh2"></div></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">노랑 = 예탁금(주식 대기 자금, 중요) · 초록 = 예탁금+CMA(참고) · 흰 점선 = 예탁금 평균</span><span class="eco-sp rsp" data-rk="lq2"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh2"></div></div>
    <div class="eco-sum eco-cm" id="lqSum2" style="margin-top:10px"></div>
    <div class="eco-sec">신용융자 ÷ 시가총액<small>빚내서 산 주식의 비중</small></div>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq3"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh3"></div></div>
@@ -11610,11 +11610,12 @@ function lqRender(){
   const cd=(nm,col,P,dec,u)=>{ if(!P.length) return ecoCard({nm, col, sym:'line', badge:{t:'자료 없음',c:'#8b92a6'}, val:'-', sub:'워커 자료 대기'});
     const a=P[P.length-1], b=P[Math.max(0,P.length-2)], L=lqLevel(lqPctl(P));
     return ecoCard({nm, col, sym:'line', badge:L, val:a[1].toFixed(dec), unit:u, sub:lqLb(a[0])+' · 전기대비 '+ecoChg(+(a[1]-b[1]).toFixed(dec+1),dec,u==='%'?'%p':'')}); };
-  $('#lqNow').innerHTML=cd('시총 ÷ M2','#f2c800',r1,1,'%')+cd('예탁 ÷ M2','#4fc3a1',r2b.length?r2b:r2,2,'%')+cd('신용 ÷ 시총','#ef5350',r3,2,'%')+cd('VKOSPI','#ef8a50',vk,1,'');
+  $('#lqNow').innerHTML=cd('시총 ÷ M2','#f2c800',r1,1,'%')+cd('예탁 ÷ M2','#f2c800',r2,2,'%')+cd('신용 ÷ 시총','#ef5350',r3,2,'%')+cd('VKOSPI','#ef8a50',vk,1,'');
   /* 그래프 */
   const avg=(P,d)=>{ const v=lqAvg(P); return v==null?[]:[{v, col:'#ffffff', txt:'평균 '+v.toFixed(d||1), left:1}]; };
   lqChart('lqCh1','lq1',[{nm:'M2 대비 '+mk+' 시총', col:'#f2c800', dec:1, u:'%', P:r1}], {u:'%', hl:avg(r1), min0:1});
-  lqChart('lqCh2','lq2',[{nm:'예탁금 ÷ M2', col:'#4fc3a1', dec:2, u:'%', P:r2}].concat(r2b.length?[{nm:'(예탁금+CMA) ÷ M2', col:'#5aa9ff', dash:1, dec:2, u:'%', P:r2b}]:[]), {u:'%', hl:avg(r2b.length?r2b:r2,2), min0:1});   /* 평균선 — 모든 그래프에 (2026-12-18) */
+  /* 중요한 선 = 예탁금 ÷ M2(노랑 실선) — 주식을 사려고 증권 계좌에 넣어 둔 돈. CMA 는 주식 말고도 쓰는 단기 자금이라 보조(초록 실선) (2026-12-18) */
+  lqChart('lqCh2','lq2',[{nm:'예탁금 ÷ M2', col:'#f2c800', dec:2, u:'%', P:r2}].concat(r2b.length?[{nm:'(예탁금+CMA) ÷ M2', col:'#3fb950', dec:2, u:'%', P:r2b}]:[]), {u:'%', hl:avg(r2,2), min0:1});   /* 평균선 — 모든 그래프에 (2026-12-18) */
   lqChart('lqCh3','lq3',[{nm:'신용융자 ÷ '+mk+' 시총', col:'#ef5350', dec:2, u:'%', P:r3}], {u:'%', hl:avg(r3,2), min0:1});
   /* 각국 PER (2026-12-18) — 미국(뉴욕)·일본·중국(상하이)·영국(런던): 대만 금융감독위원회 공개자료(워커 v24 series.peWorld). 코스피는 ECOS */
   const PW=(S.peWorld&&S.peWorld.s)||{}, pwS=[['us','미국','#ef5350'],['jp','일본','#b48cff'],['cn','중국','#ef8a50'],['uk','영국','#3fb950']].filter(([k])=>PW[k]&&PW[k].length).map(([k,nm,col])=>({nm, col, dec:1, u:'', P:PW[k]}));
@@ -11627,7 +11628,7 @@ function lqRender(){
     el.innerHTML=`<div class="tl">${title}</div><div><b>현재 상황</b> — ${lqLb(a[0])} <b>${a[1].toFixed(dec)}${u}</b> · 평균 ${av.toFixed(dec)}${u} · 최고 ${hi[1].toFixed(dec)}${u}(${lqLb(hi[0])}) · 받은 기간(${lqLb(P[0][0])}~) 중 <b>상위 ${p==null?'-':Math.max(1,Math.round(100-p))+'%'}</b></div>`
       +`<div><b>판단</b> — `+(p==null?'받은 기간이 짧아(12개 미만) 판단을 보류합니다.':`<b style="color:${L.c}">${L.t}</b> · ${txt(L.t)}`)+`</div>`; };
   sm('lqSum1','M2 대비 시가총액', r1, 1, '%', t=>t==='매우 높음'?'시중 돈에 비해 주가가 역대 가장 높은 편입니다. 앞으로의 기대수익이 낮아질 수 있는 구간입니다(시기를 알려 주지는 않음).':t==='높음'?'평균보다 비싼 편입니다.':t==='보통'?'평균 근처입니다.':'시중 돈에 비해 주가가 싼 편입니다.');
-  sm('lqSum2','M2 대비 예탁금', r2b.length?r2b:r2, 2, '%', t=>t==='매우 높음'?'주식을 살 대기 자금이 역대 많은 편입니다. 상승 연료이지만, 이 비율이 갑자기 치솟은 때가 상투였던 적도 많았습니다.':t==='높음'?'대기 자금이 평균보다 많습니다.':t==='보통'?'대기 자금이 평균 근처입니다.':'대기 자금이 적어 새로 들어올 돈이 부족한 편입니다.');
+  sm('lqSum2','M2 대비 예탁금', r2, 2, '%', t=>t==='매우 높음'?'주식을 살 대기 자금이 역대 많은 편입니다. 상승 연료이지만, 이 비율이 갑자기 치솟은 때가 상투였던 적도 많았습니다.':t==='높음'?'대기 자금이 평균보다 많습니다.':t==='보통'?'대기 자금이 평균 근처입니다.':'대기 자금이 적어 새로 들어올 돈이 부족한 편입니다.');
   sm('lqSum3','신용융자 ÷ 시가총액', r3, 2, '%', t=>t==='매우 높음'?'빚내서 산 비중이 역대 높은 편입니다. 급락하면 반대매매로 하락이 커질 수 있습니다.':t==='높음'?'빚 비중이 평균보다 높습니다.':t==='보통'?'빚 비중이 평균 근처입니다.':'빚 비중이 낮아 반대매매 부담이 작습니다.');
   sm('lqSum4','코스피 PER', per, 1, '배', t=>t==='매우 높음'?'이익에 비해 지수가 받은 기간 중 가장 비싼 편입니다.':t==='높음'?'이익에 비해 비싼 편입니다.':t==='보통'?'이익에 비해 보통입니다.':'이익에 비해 주식이 싼 편입니다');
   sm('lqSum5','VKOSPI', vk, 1, '', t=>t==='매우 높음'?'공포가 큰 구간입니다. 신용·예탁금 지표가 함께 꺾이면 바닥을 찾는 국면일 수 있습니다.':t==='높음'?'불안이 평균보다 큽니다.':t==='보통'?'변동성이 평균 근처입니다.':'시장이 안심하는 구간입니다. 과열 지표들이 높을 때 이 값까지 낮으면 위험을 덜 보고 있는 것입니다.');
@@ -23110,8 +23111,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v30';
-const KG_APP_BUILD = KG_APP_VER + ' 유동성: 코스피 PER 판단 글(낮음) 수정';
+const KG_APP_VER = '12.18.-v31';
+const KG_APP_BUILD = KG_APP_VER + ' 유동성: 예탁금 노랑 실선(중요) · 예탁금+CMA 초록 실선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
