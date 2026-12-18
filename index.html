@@ -3559,7 +3559,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sum eco-cm" id="lqSum3" style="margin-top:10px"></div>
    <div class="eco-sec">코스피 PER · PBR<small>주가 ÷ 이익 · 주가 ÷ 순자산 · 월별</small></div>
    <div class="pmi-sub" style="padding:0 2px 8px;font-size:13.5px;color:#c9d1d9"><b style="color:#f2c800">PER</b> = 코스피가 기업 1년 이익의 몇 배에 거래되나(높을수록 이익 대비 비쌈) · <b style="color:#5aa9ff">PBR</b> = 순자산의 몇 배인가(1배 아래면 장부가보다 쌈)</div><!-- 의미 한 줄 (2026-12-18) -->
-   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">PER = 한국은행 ECOS 주식시장(월) · 흰 점선 = PER 전체 평균 · PBR 은 출처를 찾는 중</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">코스피 = 한국은행 ECOS · 미국(뉴욕)·일본·중국(상하이)·영국(런던) = 대만 금융감독위원회 · 흰 점선 = 코스피 평균</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
    <div class="eco-sum eco-cm" id="lqSum4" style="margin-top:10px"></div>
    <div class="eco-sec">VKOSPI<small>코스피200 옵션으로 본 앞으로 한 달 변동성(공포) · 일별 · 2020년부터 · 다음 영업일 13시 뒤 갱신</small></div>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq5"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh5"></div></div>
@@ -3571,6 +3571,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>M2 대비 시가총액</b> - 시중에 풀린 돈(M2)에 비해 주식 값의 합이 얼마나 큰지입니다. 높을수록 돈보다 주가가 빨리 올랐다는 뜻으로, 과거 기준으로는 과열 쪽입니다. 다만 2025년 이후 돈이 예금·부동산에서 주식으로 옮겨 가고 반도체 이익이 크게 늘어, 예전 고점 기준을 그대로 대기는 어렵습니다.</li>
      <li><b>M2 대비 예탁금</b> - 증권 계좌에서 주식을 살 차례를 기다리는 돈입니다. 늘면 앞으로 살 힘이 남아 있다는 뜻이지만, 예전에는 이 비율이 갑자기 치솟은 때가 상투였던 적이 많았습니다.</li>
      <li><b>신용융자 ÷ 시가총액</b> - 빚내서 산 주식의 비중입니다. 높을수록 주가가 빠질 때 담보 부족으로 강제로 파는 물량(반대매매)이 늘어 하락이 커지기 쉽습니다.</li>
+     <li><b>각국 PER</b> - 미국·일본·중국·영국 선은 대만 금융감독위원회가 모은 각 시장 PER 입니다. 거래소마다 계산 대상과 이익 기준이 달라 수준을 1:1 로 비교하기보다, 코스피가 다른 시장보다 싸고 비싼 정도가 어떻게 변하는지를 봅니다.</li>
      <li><b>PER · PBR</b> - 이익과 순자산에 비해 지수가 얼마나 비싼지입니다. 이익이 함께 늘면 주가가 올라도 PER 은 그대로일 수 있어, 유동성 지표가 놓치는 '벌이'를 보완합니다.</li>
      <li><b>VKOSPI</b> - 한국판 VIX 입니다. 낮으면 안심, 급등하면 공포입니다. 과열 지표들이 높은데 VKOSPI 까지 낮으면 시장이 위험을 덜 보고 있다는 뜻입니다.</li>
      <li><b>요약 카드의 판단</b> - 받은 기간 안에서 지금 값이 몇 % 위치인지(상위 10% 이내 = 매우 높음)로만 정합니다. 정해진 공식 기준은 없습니다.</li>
@@ -11615,7 +11616,9 @@ function lqRender(){
   lqChart('lqCh1','lq1',[{nm:'M2 대비 '+mk+' 시총', col:'#f2c800', dec:1, u:'%', P:r1}], {u:'%', hl:avg(r1), min0:1});
   lqChart('lqCh2','lq2',[{nm:'예탁금 ÷ M2', col:'#4fc3a1', dec:2, u:'%', P:r2}].concat(r2b.length?[{nm:'(예탁금+CMA) ÷ M2', col:'#5aa9ff', dash:1, dec:2, u:'%', P:r2b}]:[]), {u:'%', hl:avg(r2b.length?r2b:r2,2), min0:1});   /* 평균선 — 모든 그래프에 (2026-12-18) */
   lqChart('lqCh3','lq3',[{nm:'신용융자 ÷ '+mk+' 시총', col:'#ef5350', dec:2, u:'%', P:r3}], {u:'%', hl:avg(r3,2), min0:1});
-  lqChart('lqCh4','lq4',[{nm:'PER(배)', col:'#f2c800', dec:1, u:'', P:per},{nm:'PBR(배)', col:'#5aa9ff', dash:1, dec:2, u:'', P:pbr}], {hl:avg(per)});
+  /* 각국 PER (2026-12-18) — 미국(뉴욕)·일본·중국(상하이)·영국(런던): 대만 금융감독위원회 공개자료(워커 v24 series.peWorld). 코스피는 ECOS */
+  const PW=(S.peWorld&&S.peWorld.s)||{}, pwS=[['us','미국','#ef5350'],['jp','일본','#b48cff'],['cn','중국','#ef8a50'],['uk','영국','#3fb950']].filter(([k])=>PW[k]&&PW[k].length).map(([k,nm,col])=>({nm, col, dec:1, u:'', P:PW[k]}));
+  lqChart('lqCh4','lq4',[{nm:'코스피', col:'#f2c800', dec:1, u:'', P:per}].concat(pwS, pbr.length?[{nm:'코스피 PBR', col:'#5aa9ff', dash:1, dec:2, u:'', P:pbr}]:[]), {hl:avg(per), min0:1});
   lqChart('lqCh5','lq5',[{nm:'VKOSPI', col:'#ef8a50', dec:1, u:'', P:vk}], {hl:avg(vk)});
   /* 요약 카드 — 현재 상황 + 판단 (받은 기간 안에서의 위치) */
   const sm=(id, title, P, dec, u, txt)=>{ const el=$('#'+id); if(!el) return;
@@ -11629,6 +11632,7 @@ function lqRender(){
   sm('lqSum4','코스피 PER', per, 1, '배', t=>t==='매우 높음'?'이익에 비해 지수가 받은 기간 중 가장 비싼 편입니다.':t==='높음'?'이익에 비해 비싼 편입니다.':t==='보통'?'이익에 비해 보통입니다.':'이익에 비해 싼 편입니다(이익 전망이 꺾이는 중인지 함께 보세요).');
   sm('lqSum5','VKOSPI', vk, 1, '', t=>t==='매우 높음'?'공포가 큰 구간입니다. 신용·예탁금 지표가 함께 꺾이면 바닥을 찾는 국면일 수 있습니다.':t==='높음'?'불안이 평균보다 큽니다.':t==='보통'?'변동성이 평균 근처입니다.':'시장이 안심하는 구간입니다. 과열 지표들이 높을 때 이 값까지 낮으면 위험을 덜 보고 있는 것입니다.');
   const src=Object.entries(S).filter(([k,v])=>v&&(v.statM||v.statD)).map(([k,v])=>escHtml(v.name)+': ECOS '+escHtml(v.statM||v.statD)+(v.unit?' ('+escHtml(v.unit)+')':''));
+  if(S.peWorld && S.peWorld.s) src.push('미국·일본·중국·영국 PER: 대만 금융감독위원회 각국 주식시장 PER 비교(data.gov.tw 103937) — 나라마다 대표 지수·이익 기준이 달라 수준 비교는 참고용');
   if(S.vkospi && S.vkospi.src && S.vkospi.d && S.vkospi.d.length) src.push(escHtml(S.vkospi.name||'VKOSPI')+': 공공데이터포털 금융위원회_지수시세정보(파생상품지수)');
   $('#lqSrc').innerHTML='출처: 한국은행 ECOS · 공공데이터포털 — nonarb 워커 '+escHtml(LQ.ver||'')+' · 받은 시각 '+escHtml(String(LQ.fetchedAt||'').slice(0,16).replace('T',' '))+(src.length?'<br>'+src.join('<br>'):'');
 }
@@ -23106,8 +23110,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v28';
-const KG_APP_BUILD = KG_APP_VER + ' 유동성: PER·PBR 의미 한 줄';
+const KG_APP_VER = '12.18.-v29';
+const KG_APP_BUILD = KG_APP_VER + ' 유동성 PER: 미국·일본·중국·영국 선 추가 (워커 v24)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
