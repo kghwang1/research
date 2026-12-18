@@ -364,7 +364,8 @@
   #economy{padding:0}
   .eco-ttl{font-size:18px;font-weight:800;color:#f2c800;margin:2px 2px 10px}   /* 경제 화면 페이지 제목 (2026-12-05) */
   #pmiTtl #pmiTtlT{font-size:14px}   /* 제조업 PMI 제목은 아래 '미국 소매판매' 제목과 같은 크기 (2026-12-06) */
-  .eco-hrow{display:flex;align-items:center;gap:8px;width:100%}   /* 그래프 이름 + 오른쪽 끝 기간 버튼 (v19) */
+  .eco-hrow{display:flex;align-items:center;gap:8px;width:100%}
+  .eco-hrow .rsp{margin-left:auto} .rsp-row{padding:6px 10px 0;flex-wrap:wrap}   /* 그래프마다 기간 버튼 (2026-12-18) */   /* 그래프 이름 + 오른쪽 끝 기간 버튼 (v19) */
   .eco-sp{margin-left:auto;display:inline-flex;gap:3px;flex:none}
   /* 항목 제목 뒤 녹색 줄 — 남은 너비를 채움 (2026-12-14) */
   #economy .ixa-h > b{display:flex;align-items:center;align-self:stretch;flex:none;min-width:0}
@@ -3299,17 +3300,18 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <!-- 위험지표(내부 이름 idx2, 처음 이름 지수분석2) — 하이일드 스프레드·MOVE·VIX 를 한 그래프에 + 현재값 + 지표별 설명 + 종합 해석 (2026-11-16, 예전 지수분석 칸은 삭제) -->
   <div id="trdIdx2" class="trd-pane" style="display:none">
    <div class="i2-now" id="i2Now"></div>
-   <div class="eco-sprow"><span class="eco-sp"><button data-esp="0">3개월</button><button data-esp="1">1년</button><button data-esp="3" class="on">3년</button><button data-esp="5">5년</button><button data-esp="10">10년</button></span></div><!-- 기간 버튼 — 카드 바로 아래 (2026-12-14) -->
+   <!-- 공통 기간 줄 삭제 → 그래프마다 기간 버튼 (2026-12-18) -->
    <div class="ixa-card">
-    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#9aa0a6">나스닥(회색 실선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">High Yield</b> - 신용등급이 낮은 회사의 채권 금리 − 미국 국채 금리(즉, 국채보다 더 받는 금리)</span><span class="pmi-sub" style="color:#c5cad8"><b style="color:#ef8a50;font-size:12px">MOVE</b> - 미국 국채 금리가 앞으로 한 달 동안 얼마나 크게 움직일 거라고 시장이 예상하는지(금리변동불안)</span></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>선행 지표</b><span class="eco-sp rsp" data-rk="i2a"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div class="i2-kind"><span style="color:#4fc3a1">High Yield Index</span> · <span style="color:#ef8a50">MOVE(채권VIX)</span> · <span style="color:#9aa0a6">나스닥(회색 실선, 높낮이만)</span><span class="pmi-sub" id="i2RangeA"></span></div><span class="pmi-sub" style="color:#c5cad8"><b style="color:#4fc3a1;font-size:12px">High Yield</b> - 신용등급이 낮은 회사의 채권 금리 − 미국 국채 금리(즉, 국채보다 더 받는 금리)</span><span class="pmi-sub" style="color:#c5cad8"><b style="color:#ef8a50;font-size:12px">MOVE</b> - 미국 국채 금리가 앞으로 한 달 동안 얼마나 크게 움직일 거라고 시장이 예상하는지(금리변동불안)</span></div>
     <div id="i2ChartA"></div>
     <div class="i2-zl" id="i2ZoneA"></div>
    </div>
+   <div class="eco-sum eco-cm" id="i2SumA" style="margin-top:10px"></div><!-- 선행 지표 요약 카드 (2026-12-18) -->
    <!-- 신용 위험 — 금리 화면에서 옮김 (2026-12-17): 신용 스프레드 → 사각지대 → 사모신용 운용사 → 은행 대출 기준 -->
    <div class="eco-sec">금리 스프레드<small>회사채 금리 − 국채 금리 · 단위 %p</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="pmi-sub" style="padding:0 2px 8px;font-size:14.3px;font-weight:700;color:#f2c800">신용 위험이 번지는 순서 — <i style="font-style:normal;color:#ef5350">CCC</i> · <i style="font-style:normal;color:#3fb950">BB</i> · <i style="font-style:normal;color:#5aa9ff">BBB−AA</i> · <i style="font-style:normal;color:#f2c800">Baa−Aaa</i></div><!-- 제목 아래로 옮김 (2026-12-18) -->
    <div class="eco-gc" id="ecoGgCr" style="--n:4"></div>
-   <div class="ixa-card" style="margin-top:10px"><div id="ecoChC4"></div></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="eco-hrow rsp-row"><span class="eco-sp rsp" data-rk="c4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChC4"></div></div>
    <!-- 신용 스프레드 순서 (2026-12-17): 카드 4개 → 신용 위험이 번지는 순서 → 신호등 → 장기 흐름(+읽기) · 등급간 위험 수당 그래프는 번지는 순서와 겹쳐 삭제(CCC·BBB−AA 같고, CCC−BB 는 막대 위 붉은 부분) -->
    <div class="eco-sum" id="ecoCrSig" style="margin-top:10px"></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>금리 스프레드 장기 흐름</b><span class="eco-sp"><button data-elsp="30">30년</button></span></div></div><div id="ecoLegBaa" class="cpi-leg"></div><div id="ecoChBaa"></div><div class="i2-zl" id="ecoZlBaa"></div></div>
@@ -3323,7 +3325,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </div>
    <div class="eco-sec">레버리지론(ETF 주가) : 신용이 낮은 기업에 은행이 주선한 변동금리 대출<small>기둥 = 1년 최고가 대비 하락률</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="eco-gc" id="ecoGgBd" style="--n:3"></div>
-   <div class="ixa-card"><div class="pmi-sub" style="padding:6px 10px 0">1년 최고가 대비 하락률 · 대출 BKLN·SRLN · 채권 HYG(회색)</div><div id="ecoChBd"></div></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">1년 최고가 대비 하락률 · 대출 BKLN·SRLN · 채권 HYG(회색)</span><span class="eco-sp rsp" data-rk="bd"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChBd"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmBd" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
@@ -3345,6 +3347,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <tr><td>스프레드</td><td>325bp</td><td>314bp</td><td>399bp</td><td><b>365bp</b></td><td>−34bp</td><td style="border-left:2px solid #8b93a7">435bp</td><td>444bp</td><td>516bp</td><td><b>525bp</b></td><td>+9bp</td></tr>
     </table>
    </div>
+   <div class="eco-sum eco-cm" style="margin-top:10px"><div class="tl">2027 부도율 전망</div><div><b>현재 상황</b> — 하이일드 채권 부도율 2.63%(YE'26) → 2.75%(2027E, +12bp)로 거의 그대로이고, 미국 레버리지 대출은 1.96% → 4.50%(+254bp)로 두 배 넘게 오르는 전망입니다.</div><div><b>판단</b> — 2027년 부도 위험은 채권보다 변동금리 대출 쪽에 몰려 있습니다. 위 레버리지론(BKLN·SRLN)과 아래 사모신용(BIZD) 주가가 먼저 빠지는지가 확인할 신호이고, 하이일드 채권 쪽은 부도율 변화가 작은 전망입니다.</div><div style="font-size:12px;color:#8b92a6">위 표의 전망 값으로 쓴 글입니다 · 보고서 출처 확인 중</div></div><!-- 부도율 요약 카드 (2026-12-18) -->
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
     <ul>
@@ -3361,7 +3364,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sec">사모신용 — BDC · 운용사 (주가)<small>기둥 = S&amp;P 대비 3개월</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="pmi-sub" style="padding:0 2px 8px;font-size:14.3px;color:#f2c800">S&amp;P 대비 3개월<span style="font-size:12.9px;color:#ffffff"> · 흰선 0 = S&amp;P500 과 같음 · 빨간 점선 −5% = 경고 · 배당 포함</span></div><!-- 제목 아래로 옮김 (2026-12-18) -->
    <div class="eco-gc" id="ecoGgPc" style="--n:3"></div>
-   <div class="ixa-card"><div id="ecoChPc"></div></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="eco-sp rsp" data-rk="pc"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChPc"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
@@ -3375,7 +3378,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </div>
    <div class="eco-sec">은행 대출 기준 (SLOOS)<small>기준을 조인 은행 % − 푼 은행 % · 기업대출 · 분기</small><span class="eco-gk"><i style="background:#3fb950"></i>평온<i style="background:#f2c800"></i>경계<i style="background:#ef8a50"></i>위기<i style="background:#e53935"></i>극한위기</span></div>
    <div class="eco-gc" id="ecoGgSl" style="--n:2"></div>
-   <div class="ixa-card"><div id="ecoLegSl" class="cpi-leg"></div><div id="ecoChSl"></div></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="eco-sp rsp" data-rk="sl"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoLegSl" class="cpi-leg"></div><div id="ecoChSl"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmSl" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
@@ -3388,13 +3391,11 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </div>
    <div class="pmi-src" id="ecoSrcCr" style="margin-bottom:10px"></div>
    <div class="ixa-card" style="margin-top:10px">
-    <div class="ixa-h i2-h"><b>심리 지표</b><div class="i2-kind"><span style="color:#ef8a50">VIX</span> · <span style="color:#3fb950">Fear &amp; Greed Index</span><span class="pmi-sub" id="i2RangeB"></span></div></div>
+    <div class="ixa-h i2-h"><div class="eco-hrow"><b>심리 지표</b><span class="eco-sp rsp" data-rk="i2b"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div class="i2-kind"><span style="color:#ef8a50">VIX</span> · <span style="color:#3fb950">Fear &amp; Greed Index</span><span class="pmi-sub" id="i2RangeB"></span></div></div>
     <div id="i2ChartB"></div>
     <div class="i2-zl" id="i2ZoneB"></div>
    </div>
-   <div class="pmi-box"><h3>각 지표의 현재 상황</h3><div id="i2Each"></div></div>
-   <div class="pmi-box"><h3>종합 해석</h3><div id="i2Sum"></div></div>
-   <div class="pmi-src" id="i2Src"></div>
+   <div class="eco-sum eco-cm" id="i2SumB" style="margin-top:10px"></div><!-- 심리 지표 요약 카드 · 각 지표 현재 상황·종합 해석·출처 삭제 (2026-12-18) -->
   </div>
 
   <!-- 제조업 PMI — 한국·미국 / 일본·중국 두 그래프 + 월별 표 + 해설 (2026-11-03) -->
@@ -11879,7 +11880,7 @@ function ecoCr4Render(){
 }
 function ecoCrRender(){
   try{ ecoCr2Render(); }catch(e){ console.error('[eco cr2]', e); }
-  try{ ecoCr4Render(); }catch(e){ console.error('[eco cr4]', e); }
+  try{ rspWith('c4', ecoCr4Render); }catch(e){ console.error('[eco cr4]', e); }   /* 그래프마다 기간 (2026-12-18) */
   if(!$('#ecoGgCr')) return;   /* 등급간 위험 수당 그래프 삭제 (2026-12-17) — 카드·신호등·사각지대는 그대로 */
   const bp=v=>Math.round(v*100);
   const R=ECO_CR.map(r=>({t:Date.parse(r[0]), d:r[0], aa:r[1], bbb:r[2], bb:r[3], ccc:r[4], cb:r[4]-r[3], ba:r[2]-r[1]}));
@@ -11939,7 +11940,7 @@ function ecoCrRender(){
   const emp=ECO_CRL.err||'주가 불러오는 중…';
   const SB=grp('bd'), SP=grp('pc');
   /* 레버리지론 그래프 — BIZD 를 사모신용으로 옮겨 BKLN·SRLN 두 선만, 한 눈금 (2026-12-17) */
-  ecoDDDraw('ecoChBd', SB, emp, {loMax:-6, hl:[{v:-4, col:'#e53935', txt:'부실 신호 −4%', left:1}]});   /* −4% 붉은 점선 (2026-12-18) */
+  rspWith('bd', ()=>ecoDDDraw('ecoChBd', SB, emp, {loMax:-6, hl:[{v:-4, col:'#e53935', txt:'부실 신호 −4%', left:1}]}));   /* −4% 붉은 점선 (2026-12-18) */
   /* 사각지대 기둥 — 1년(52주) 최고가 대비 하락률 */
   const ggS=(g,id)=>{ const el=$('#'+id); if(!el) return; el.innerHTML=ECO_CRS.filter(d=>d.g===g).map(d=>{ const P=ECO_CRL.pts&&ECO_CRL.pts[d.k];
       if(!P||!P.length) return ecoGc({nm:d.nm, col:d.col, ds:d.ds, v:null, B:d.B, empty:emp});
@@ -11957,19 +11958,19 @@ function ecoCrRender(){
       return ecoGc({nm:d.nm, col:d.col, ds:d.ds, v:-v, B:ECO_RS3B, fmt:x=>'−'+x+'%', lbl, sh:(v>=0?'+':'')+Math.round(v)+'%',
         rows:[['S&amp;P 대비','3개월'],[`${R.yrs}년 중 더 나빴던 때`, `<b>${past}</b>`]]}); }).join(''); }
   /* 사모신용 그래프 = 주마다 'S&P 대비 3개월' 을 이은 선 (2026-12-17). 기간 버튼은 얼마나 옛날까지 볼지만 바꾼다 */
-  { const SR=ECO_CRS.filter(d=>d.g==='pc').map(d=>{ const R=ecoRS3(d.k); if(!R) return null;
+  rspWith('pc', ()=>{ const SR=ECO_CRS.filter(d=>d.g==='pc').map(d=>{ const R=ecoRS3(d.k); if(!R) return null;
       const a=R.pts.filter(q=>q[0]>=CPI_T0); return a.length?{k:'r3_'+d.k, nm:d.nm, col:d.col, dec:1, u:'%', pts:a}:null; }).filter(Boolean);
     let lo=-10, hi=10, st=5;
     if(SR.length){ const V=SR.flatMap(se=>se.pts.map(q=>q[1])).concat([-5,0]), mn=Math.min(...V), mx=Math.max(...V), sp=mx-mn;
       st=sp<25?5:(sp<60?10:(sp<120?20:25)); lo=Math.floor((mn-st*0.2)/st)*st; hi=Math.ceil((mx+st*0.2)/st)*st; }
     cpiSvg('ecoChPc', SR, {lo, hi, step:st, ref:0, refCol:'#ffffff', u:'%', leg:true, empty:SR.length?'':emp,
-      hl:SR.length?[{v:0, col:'#ffffff', txt:'S&amp;P500', left:1}, {v:-5, col:'#e53935', txt:'경고 −5%', left:1}]:[]}); }   /* 100 선 흰색 (2026-12-17) */
+      hl:SR.length?[{v:0, col:'#ffffff', txt:'S&amp;P500', left:1}, {v:-5, col:'#e53935', txt:'경고 −5%', left:1}]:[]}); });   /* 100 선 흰색 (2026-12-17) */
   /* 은행 대출 기준 SLOOS — 대형·중견(막대) · 소기업(점선) */
   const qt=m=>Date.UTC(+m.slice(0,4), +m.slice(5,7)-1, 15)+30*86400000;   /* 분기 가운데쯤 */
-  const SL=[{k:'sl_lm', nm:'대형·중견기업', col:'#ef8a50', barCol:['#ef5350','#3fb950'], bar:0, q:1, dec:1, u:'%', pts:ECO_SL.map(r=>[qt(r[0]), r[1], ecoSlLbl(r[0])])},
+  rspWith('sl', ()=>{ const SL=[{k:'sl_lm', nm:'대형·중견기업', col:'#ef8a50', barCol:['#ef5350','#3fb950'], bar:0, q:1, dec:1, u:'%', pts:ECO_SL.map(r=>[qt(r[0]), r[1], ecoSlLbl(r[0])])},
             {k:'sl_s', nm:'소기업', col:'#f2c800', dash:1, dec:1, u:'%', pts:ECO_SL.map(r=>[qt(r[0]), r[2], ecoSlLbl(r[0])])}].map(cpiClip);
   { const V=SL.flatMap(se=>se.pts.map(p=>p[1])), lo=Math.min(-20, Math.floor(Math.min(...V)/20)*20), hi=Math.max(40, Math.ceil(Math.max(...V)/20)*20);
-    cpiSvg('ecoChSl', SL, {lo, hi, step:20, ref:0, u:'%', leg:true}); }
+    cpiSvg('ecoChSl', SL, {lo, hi, step:20, ref:0, u:'%', leg:true}); } });
   { const a=ECO_SL[ECO_SL.length-1], b=ECO_SL[ECO_SL.length-2];
     $('#ecoLegSl').innerHTML=`<span class="it"><span class="c">${ecoSlLbl(a[0])} 조사까지</span></span>`;   /* 값·변화는 위 카드에 (2026-12-07) */
     const B=[-40,10,30,55,100], f=x=>(x>0?'+':'')+x+'%';
@@ -12106,7 +12107,17 @@ function setEcoView(v){
 $$('.eco-bar .tf').forEach(b=>b.onclick=()=>{ setEcoView(b.dataset.ev); window.scrollTo(0,0); });
 /* 기간 버튼 1·3·5년 (v19) — 다섯 화면이 같은 기간을 쓰고, 마지막 선택을 기억한다 */
 function ecoSpanLbl(){ if(!ECO_PAN) return '최근 '+ecoSpanTxt(); const f=t=>{ const d=new Date(t); return String(d.getUTCFullYear()).slice(2)+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+(ECO_SPAN===0?'.'+String(d.getUTCDate()).padStart(2,'0'):''); }; return f(CPI_T0)+' ~ '+f(CPI_T1); }
-function ecoSpanMark(){ $$('[data-efc]').forEach(b=>b.classList.toggle('on', ecoFcOn())); $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
+/* 위험지표 그래프마다 따로 쓰는 기간 (2026-12-18) — i2a 선행 · c4 번지는 순서 · bd 레버리지론 · pc 사모신용 · sl SLOOS · i2b 심리 */
+const RSP_KEY='kg_rsp_v1'; let RSP={}; try{ RSP=JSON.parse(localStorage.getItem(RSP_KEY)||'{}')||{}; }catch(e){ RSP={}; }
+function rspN(k){ const n=RSP[k]; return [0,1,3,5,10].includes(n)?n:3; }
+function rspWith(k, fn){ const a=CPI_T0, b=CPI_T1, sp=ECO_SPAN; ECO_SPAN=rspN(k); CPI_T0=ecoSpanT0(ECO_SPAN)-ECO_PAN; CPI_T1=CPI_TEND-ECO_PAN;
+  try{ return fn(); } finally{ CPI_T0=a; CPI_T1=b; ECO_SPAN=sp; } }
+function rspMark(){ $$('.rsp[data-rk]').forEach(w=>{ const n=rspN(w.dataset.rk); w.querySelectorAll('[data-rsp]').forEach(b=>b.classList.toggle('on', +b.dataset.rsp===n)); }); }
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-rsp]'); if(!b) return; const w=b.closest('[data-rk]'); if(!w) return;
+  RSP[w.dataset.rk]=+b.dataset.rsp; try{ localStorage.setItem(RSP_KEY, JSON.stringify(RSP)); }catch(e2){}
+  rspMark(); const k=w.dataset.rk;
+  if(k==='i2a'||k==='i2b'){ try{ i2Render(); }catch(e3){ console.error(e3); } } else { try{ ecoCrRender(); }catch(e3){ console.error(e3); } } });
+function ecoSpanMark(){ try{ rspMark(); }catch(e){} $$('[data-efc]').forEach(b=>b.classList.toggle('on', ecoFcOn())); $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
 /* 경제 그래프 날짜 줄 (2026-12-14) — 그래프 바로 아래에 지표마다 '최근 기록 날짜 → 다음 날짜(발표일)'.
    발표일은 공식 일정표에서 확인한 날(ECO_REL) 우선, 없으면 관례로 짐작한 날(~ 표시).
    발표일이 지났는데 앱 자료가 그대로면 붉은 글씨 '갱신 필요'. */
@@ -13026,12 +13037,38 @@ function i2Summary(T){
   li.push('<b>한국 주식</b> — 선행 지표가 함께 오르는 국면에는 외국인 매도와 원화 약세가 겹치기 쉽습니다. 이 화면의 외국인 투자심리·매매동향과 같이 확인하는 것이 좋습니다.');
   return `<p class="lead">${lead}</p><p>${tone}</p><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul><p style="color:#c5cad8;font-size:12px;margin-top:6px">이 해석은 그래프의 수치를 정해진 기준으로 읽어 자동으로 만든 글입니다. 투자 판단의 참고 자료일 뿐입니다.</p>`;
 }
+/* 선행·심리 요약 카드 (2026-12-18) — 현재 상황 + 판단. 그래프 값으로 앱이 정해진 기준대로 씀 (i2Summary 기준과 같음) */
+function i2CardLine(k,t){ const D=I2_DEF[k], z=D.zone(t.v), sg=x=>(x>=0?'+':'')+x.toFixed(0);
+  return `${D.sh} <b style="color:${D.col}">${i2Fmt(k,t.v)}${D.unit}</b> <b style="color:${z.c}">${z.t}</b>(3개월 전보다 ${k==='fg'?sg(t.d3)+'점':sg(t.r3)+'%'})`; }
+function i2CardLead(T){
+  const h=T.hy, m=T.move, zh=I2_DEF.hy.zone(h.v).k, zm=I2_DEF.move.zone(m.v).k, up=['hy','move'].filter(k=>T[k].r3>=15).map(k=>I2_DEF[k].sh);
+  let j;
+  if(zh>=3||zm>=3) j='<b style="color:#e53935">위기</b> — 신용·채권시장이 크게 흔들리고 있습니다. 주식에도 큰 하락이 함께 오기 쉬운 국면입니다.';
+  else if(zh>=2&&zm>=2) j='<b style="color:#ef8a50">경계</b> — 신용·채권 두 곳 모두 경계 구간입니다. 주식 위험이 커지는 신호입니다.';
+  else if(zh>=2||zm>=2) j=`<b style="color:#f2c800">부분 경계</b> — ${zh>=2?'하이일드':'MOVE'}만 경계 구간입니다. 다른 쪽으로 번지는지 지켜볼 때입니다.`;
+  else if(up.length) j=`<b style="color:#f2c800">평상시지만 불안이 커지는 중</b> — ${up.join('·')}가 3개월 사이 15% 넘게 올랐습니다. 아직 경계선 아래지만 방향이 나쁩니다.`;
+  else if(zh===0&&zm===0) j='<b style="color:#3fb950">위험선호 강함</b> — 시장이 위험을 낮게 보고 있습니다. 주식에 우호적이지만 작은 충격에도 크게 튈 수 있습니다.';
+  else if(h.offHi<=-8&&m.offHi<=-8) j='<b style="color:#3fb950">안정 — 진정되는 중</b> — 둘 다 3개월 최고치에서 내려와 불안이 가라앉고 있습니다.';
+  else j='<b style="color:#3fb950">안정</b> — 평상시 구간에서 큰 변화 없이 움직여 위험 신호가 두드러지지 않습니다.';
+  return `<div class="tl">선행 지표</div><div><b>현재 상황</b> — ${i2CardLine('hy',h)} · ${i2CardLine('move',m)}</div><div><b>판단</b> — ${j}</div>`
+    +`<div style="font-size:12px;color:#8b92a6">지켜볼 선: 하이일드 ${h.v<3.5?'3.5':'5'}%p · MOVE ${m.v<100?100:110} — 둘이 함께 넘으면 한 단계 더 경계</div>`; }
+function i2CardPsy(T){
+  const v=T.vix, f=T.fg, zv=I2_DEF.vix.zone(v.v).k, zh=I2_DEF.hy.zone(T.hy.v).k, zm=I2_DEF.move.zone(T.move.v).k, ldBad=zh>=2||zm>=2||T.hy.r3>=15||T.move.r3>=15;
+  let j;
+  if(f.v<25) j='<b style="color:#3fb950">극단적 공포 — 역발상 구간</b> — '+(ldBad?'다만 선행 지표도 불안해 바닥을 서두르기는 이릅니다.':'선행 지표가 경계 아래라, 이런 구간은 단기 바닥 근처인 경우가 많았습니다.');
+  else if(f.v>75) j='<b style="color:#ef8a50">극단적 탐욕 — 과열</b> — 작은 악재에도 조정이 커질 수 있어 추격 매수를 조심할 때입니다.';
+  else if(ldBad && v.v<17 && f.v>55) j='<b style="color:#ef8a50">괴리 경고</b> — 신용·채권 쪽은 불안한데 주식 심리는 낙관적입니다. 주식이 위험을 덜 반영하고 있을 수 있습니다.';
+  else if(v.r5>=25 && T.hy.r5<5 && T.move.r5<10) j='<b style="color:#f2c800">주식 쪽 일시 공포</b> — 최근 VIX만 급등하고 신용·채권은 크게 흔들리지 않았습니다. 단기 과매도로 끝나는 일이 많습니다.';
+  else if(zv>=2) j='<b style="color:#ef8a50">경계</b> — 주식시장 변동성이 커졌습니다. 선행 지표가 따라 오르는지 함께 볼 때입니다.';
+  else j=`<b style="color:#3fb950">중립</b> — 주식 심리에 뚜렷한 쏠림이 없습니다(공포탐욕 ${I2_DEF.fg.zone(f.v).t}).`;
+  return `<div class="tl">심리 지표</div><div><b>현재 상황</b> — ${i2CardLine('vix',v)} · ${i2CardLine('fg',f)}</div><div><b>판단</b> — ${j}</div>`
+    +`<div style="font-size:12px;color:#8b92a6">지켜볼 선: VIX ${v.v<20?20:25} · 공포탐욕 25(극단적 공포)·75(극단적 탐욕)</div>`; }
 function i2Render(){
   const box=$('#i2ChartA'); if(!box) return;
-  const S=i2Series(), K=['hy','move','vix','fg'], T={}, SF=i2Series(1); K.forEach(k=>T[k]=i2Stat(SF[k]));   /* 카드는 늘 최신 값 (2026-12-08) */
+  const S=rspWith('i2a', ()=>i2Series()), S2=rspWith('i2b', ()=>i2Series()), K=['hy','move','vix','fg'], T={}, SF=i2Series(1);   /* 선행·심리 기간 따로 (2026-12-18) */ K.forEach(k=>T[k]=i2Stat(SF[k]));   /* 카드는 늘 최신 값 (2026-12-08) */
   const col=x=>x>0?'var(--up)':(x<0?'var(--dn)':'var(--sub)'), ar=x=>x>0?'▲':(x<0?'▼':'');
   const rg=ks=>ecoSpanLbl()+' · 마지막 '+ks.map(k=>I2_DEF[k].sh+' '+T[k].date.slice(5).replace('-','.')).join(' / ');
-  $('#i2RangeA').textContent=rg(['hy','move']); $('#i2RangeB').textContent=rg(['vix','fg']);
+  $('#i2RangeA').textContent=rspWith('i2a', ()=>rg(['hy','move'])); $('#i2RangeB').textContent=rspWith('i2b', ()=>rg(['vix','fg']));
   $('#i2ZoneA').innerHTML=yZoneLegend(['hy','move']); $('#i2ZoneB').innerHTML=yZoneLegend(['vix','fg']);
   /* 하이일드·MOVE·VIX 카드를 누르면 STUDY 의 해당 부메뉴로 (2026-11-25) */
   window.i2GoStudy=k=>{ goSub('study'); const b=document.querySelector('.stu-bar .sf[data-s="'+k+'"]'); if(b) b.click(); };
@@ -13042,16 +13079,16 @@ function i2Render(){
      +`<div class="cg">전일 <b style="color:${col(t.d1)}">${ar(t.d1)}${i2Fmt(k,Math.abs(t.d1))} (${t.r1>=0?'+':''}${t.r1.toFixed(1)}%)</b></div></div>`; }).join('');
   let i2MetaA=null;
   const nqOv=(CPI_ST.idx && CPI_ST.idx.nq)?{nm:'나스닥', col:'#9aa0a6', pts:CPI_ST.idx.nq.map(p=>[p[0], p[3]])}:null;   /* 선행 지표에 나스닥 흰 점선 (2026-12-12) */
-  box.innerHTML=i2Svg(S,['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'},{k:'move',line:100,txt:'MOVE 100 · 평상시/경계'}], nqOv);
+  box.innerHTML=rspWith('i2a', ()=>i2Svg(S,['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'},{k:'move',line:100,txt:'MOVE 100 · 평상시/경계'}], nqOv));
   i2Hover(box, I2_META_LAST); i2MetaA=I2_META_LAST;
-  $('#i2ChartB').innerHTML=i2Svg(S,['vix','fg'],[{k:'vix',line:20,txt:'VIX 20 · 평상시/경계'},{k:'fg',line:75,txt:'공포탐욕 75 · 극단적 탐욕'},{k:'fg',line:25,txt:'공포탐욕 25 · 극단적 공포'}]);
+  $('#i2ChartB').innerHTML=rspWith('i2b', ()=>i2Svg(S2,['vix','fg'],[{k:'vix',line:20,txt:'VIX 20 · 평상시/경계'},{k:'fg',line:75,txt:'공포탐욕 75 · 극단적 탐욕'},{k:'fg',line:25,txt:'공포탐욕 25 · 극단적 공포'}]));
   i2Hover($('#i2ChartB'), I2_META_LAST);
   { const ds=[...((i2MetaA&&i2MetaA.dates)||[]), ...(I2_META_LAST.dates||[])].map(d=>Date.parse(d)).filter(isFinite);   /* 두 그래프를 합친 구간 */
     if(ds.length){ I2_RANGE={t0:Math.min(...ds), t1:Math.max(...ds)}; cpiStkDraw('i2Stk', I2_RANGE.t0, I2_RANGE.t1); } }
-  $('#i2Each').innerHTML=K.map(k=>i2Each(k,T[k])).join('');
-  $('#i2Sum').innerHTML=i2Summary(T);
+  /* 각 지표 현재 상황·종합 해석 상자 삭제 → 선행·심리 요약 카드 (2026-12-18) */
+  { const el=$('#i2SumA'); if(el) el.innerHTML=i2CardLead(T); } { const el=$('#i2SumB'); if(el) el.innerHTML=i2CardPsy(T); }
   ecoAllRender();   /* 경제종합의 위험지표 그래프도 (v20) */
-  $('#i2Src').innerHTML='출처: 하이일드 스프레드 — ICE BofA US High Yield OAS(FRED BAMLH0A0HYM2, 앱에 적어 둔 값) · MOVE — ICE BofA MOVE(야후 ^MOVE) · VIX — CBOE VIX(야후 ^VIX) · 공포탐욕지수 — CNN Fear &amp; Greed Index. MOVE·VIX는 '+(I2_LIVE6.move&&I2_LIVE6.vix?'시황 중계서버로 방금 받은 값':'2026-11-16에 저장해 둔 값')+', 공포탐욕지수는 '+(I2_LIVE6.fg?'CNN에서 방금 받은 값':'2026-11-18에 저장해 둔 값')+'입니다. 값이 오르면 붉은색 ▲, 내리면 초록색 ▼로 표시했습니다(공포탐욕지수는 오를수록 낙관). 각 지표의 자세한 설명은 STUDY 의 하이일드 스프레드 · MOVE 지수 · VIX 지수 부메뉴에 있습니다.';
+  { const el=$('#i2Src'); if(el) el.innerHTML=''; }
 }
 async function idx2Build(){
   i2Render();
@@ -22790,8 +22827,8 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.18.-v4';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 신용 위험이 번지는 순서 줄을 금리 스프레드 제목 아래로';
+const KG_APP_VER = '12.18.-v5';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 그래프마다 기간 버튼 · 각 지표 현재 상황 이하 삭제 · 선행·부도율·심리 요약 카드';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
