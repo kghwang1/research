@@ -12194,7 +12194,7 @@ function ecoCr2Render(){
 /* 신용 위험이 번지는 순서 › 선 하나 보기 (2026-12-20 v20) — CCC−BB · BBB−AA · Baa−Aaa 단추
    기본 그래프의 왼쪽·오른쪽 눈금과 CCC·BB 막대는 그대로 두고, 선은 고른 것 하나만 + 그 선의 기준선 4개(지금보다 높은 선 하나 이상).
    기준선은 모두 앱 자료에서 계산(평균·사건 때 최고·기간 최고) — 공식 기준 아님. 눈금 밖 기준선은 그리지 않음 */
-const C4_FOC={cb:{k:'c4cb', nm:'CCC−BB', col:'#ff6b81', bars:['c4ccc','c4bb']}, ba:{k:'c4ba', nm:'BBB−AA', col:'#5aa9ff', bars:['c4bb','c4aa']}, gap:{k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', bars:['c4bb','c4aa']}};   /* 막대는 그 선과 가까운 등급 2개 (v22) */
+const C4_FOC={cb:{k:'c4cb', nm:'CCC−BB', col:'#ff6b81', bars:['c4ccc','c4bb']}, ba:{k:'c4ba', nm:'BBB−AA', col:'#5aa9ff', bars:[]}, gap:{k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', bars:[]}};   /* 막대 = 그 선을 이루는 두 값 (v23): CCC·BB / BBB·AA / Baa·Aaa */
 let C4_FOCUS=''; try{ C4_FOCUS=localStorage.getItem('kg_c4focus')||''; if(!C4_FOC[C4_FOCUS]) C4_FOCUS=''; }catch(e){}
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-c4f]'); if(!b) return;
   const k=b.dataset.c4f; C4_FOCUS=(C4_FOCUS===k)?'':k; try{ localStorage.setItem('kg_c4focus', C4_FOCUS); }catch(e2){}
@@ -12242,9 +12242,18 @@ function ecoCr4Render(){
       S.push({k:'c4nq', nm:'나스닥 고점 대비', col:'#9aa0a6', lc:NQ_LC, sw:NQ_SW, top:1, raw:1, dec:1, u:'%', pts:a.map(p=>[p[0], lo+(hi-lo)*(0.08+0.84*(p[1]-mn)/(-mn)), p[2], p[1]])}); } }
   { const ord=['c4ccc','c4bb','c4aa','c4cb','c4ba','c4gap']; S.sort((x,y)=>((ord.indexOf(x.k)+1)||99)-((ord.indexOf(y.k)+1)||99)); }   /* 범례 순서 CCC · BB · CCC−BB · BBB−AA · Baa−Aaa · 나스닥(마지막, cpiSvg 가 붙임) (2026-12-20) */
   /* 기본 그래프 기준선 = BBB−AA 0.67(2024.8 엔캐리 청산 때) 하나만 (2026-12-20) — 나머지 기준선은 단추 화면에서 */
-  let HL=(lo<=0.67 && hi>=0.67)?[{v:0.67, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.67 — 엔캐리 청산 때 (2024.8)', left:1}]:[];
+  let AX2HI=hi2, HL=(lo<=0.67 && hi>=0.67)?[{v:0.67, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.67 — 엔캐리 청산 때 (2024.8)', left:1}]:[];
   if(C4_FOCUS){   /* 선 하나 보기 — 눈금·막대는 위에서 정한 그대로 */
     const F=C4_FOC[C4_FOCUS]; S=S.filter(se=>F.bars.includes(se.k) || se.k===F.k);
+    if(C4_FOCUS!=='cb'){   /* BBB·AA(주간) 또는 Baa·Aaa(월간) 막대 — 값이 작아 오른쪽 눈금만 그 막대에 맞춤(칸 수·왼쪽 눈금은 그대로) */
+      const B2=C4_FOCUS==='ba'
+        ? [['c4bbb','BBB','#ffa657',R.map(r=>[r.t, r.bbb, r.d]),1], ['c4aaa','AA','#b48cff',R.map(r=>[r.t, r.aa, r.d]),1]]
+        : [['c4baa','Baa','#ffa657',ECO_BAA.filter(r=>AA[r[0]]!=null).map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')]),0], ['c4aaa2','Aaa','#b48cff',ECO_AAA.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')]),0]];
+      const bmx=Math.max(0.1, ...B2[0][3].filter(p=>inW(p[0])).map(p=>p[1])), raw2=bmx*1.05/n;
+      const st2f=[0.05,0.1,0.2,0.25,0.5,1,2,5].find(x=>x>=raw2)||Math.ceil(raw2); AX2HI=+(st2f*n).toFixed(2);
+      const mpf=v=>lo+v/AX2HI*(hi-lo);
+      S=B2.map((b,i)=>({k:b[0], nm:b[1], col:b[2], bar:lo, wk:b[4]||undefined, raw:1, dec:2, u:'%', barOp:i?.95:.85, pts:b[3].map(p=>[p[0], mpf(p[1]), p[2], p[1]])})).concat(S);
+    }
     const A=C4_FOCUS==='gap'?GAP.map(p=>[p[2], p[1]]):R.map(r=>[r.d, +(C4_FOCUS==='cb'?r.ccc-r.bb:r.bbb-r.aa).toFixed(2)]);
     const cur=A[A.length-1][1], toY=v=>C4_FOCUS==='cb'?mp(v):v, ok=v=>{ const y=toY(v); return y>=lo && y<=hi; };
     let C=c4Refs(C4_FOCUS, A).filter(c=>ok(c[0]));
@@ -12253,7 +12262,7 @@ function ecoCr4Render(){
     const u1=C.find(c=>c[0]>cur);   /* 지금 값이 아직 못 닿은 선 중 가장 가까운 것에 표시 */
     HL=C.map((c,i)=>({v:toY(c[0]), col:'#d8dde3', tcol:'#ffffff',   /* 단추 화면 기준선 — 막대 위에서도 잘 보이게 흰 글자·밝은 회색 선 (2026-12-20 v21) */ txt:F.nm+' '+c[0].toFixed(2)+' — '+c[1]+(c===u1?' · 지금('+cur.toFixed(2)+')보다 위':''), left:i%2===0?1:0}));
   }
-  cpiSvg('ecoChC4', S, {hl:HL, lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
+  cpiSvg('ecoChC4', S, {hl:HL, lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:AX2HI, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
 function ecoCrRender(){
   try{ ecoCr2Render(); }catch(e){ console.error('[eco cr2]', e); }
@@ -18965,8 +18974,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v22';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서: AA 막대 추가 · 단추 화면 막대는 가까운 등급 2개';
+const KG_APP_VER = '12.20.-v23';
+const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 단추 막대: CCC·BB / BBB·AA / Baa·Aaa';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
