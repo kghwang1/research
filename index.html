@@ -10760,8 +10760,8 @@ const Y_ZLAB={
   pmi: {nm:'제조업 PMI', items:['45 미만: 뚜렷한 위축','45~50: 완만한 위축','50~55: 완만한 확장','55 이상: 강한 확장']},
   fg:  {nm:'Fear &amp; Greed', items:['25 미만: 극단적 공포','25~45: 공포','45~55: 중립','55~75: 탐욕','75 이상: 극단적 탐욕']}
 };
-function yZoneLegend(keys){
-  return keys.map(k=>`<div class="row"><span class="nm" style="color:${(I2_DEF[k]||{}).col||'#c5cad8'}">${Y_ZLAB[k].nm}</span>`
+function yZoneLegend(keys, ov){   /* ov: 이름·색 바꾸기 {nm, col} (2026-12-20, 금리 스프레드 장기 흐름은 그래프 선 색) */
+  return keys.map(k=>`<div class="row"><span class="nm" style="color:${(ov&&ov.col)||(I2_DEF[k]||{}).col||'#c5cad8'}">${(ov&&ov.nm)||Y_ZLAB[k].nm}</span>`
     +Y_ZLAB[k].items.map((t,i)=>`<span class="it"><i style="background:${Y_ZONES[k][i][2]}"></i>${t}</span>`).join('')+'</div>').join('');
 }
 /* y축 자리에 구간별 색막대 — x: 막대 왼쪽, Y: 값→y 함수, lo~hi: 그래프 눈금 범위 */
@@ -12171,7 +12171,7 @@ function ecoCr2Render(){
     cpiSvg('ecoChBaa', S, Object.assign({t0, t1, lo:0, hi:hiL, step:1, u:'%', leg:true, yZone:'hy', h:Math.round(CPI_H*1.35), ev:SHOCK_EV(t0), ax2out:1, ax2:DD?{lo:-80, hi:0, col:'#9aa0a6', u:'%'}:null,
       shade:NBER_REC.filter(r=>r[1]>='1997-01').map(r=>[Date.UTC(+r[0].slice(0,4), +r[0].slice(5,7)-1, 1), Date.UTC(+r[1].slice(0,4), +r[1].slice(5,7), 1), r[2]]),
       hl:[{v:5.2, col:'#ef5350', txt:'하이일드 장기 평균 5.2'}, {v:1, col:'#f2c800', txt:'1% 평균 근처', left:1}, {v:1.5, col:'#e53935', tcol:'#f2c800', txt:'Baa−Aaa 1.5 경고', left:1}]}, N>=30?{tickY:2}:(N===10?{tickY:1}:{})));   /* 1% 푸른 선 · 1.5 붉은 경고선 (2026-12-17) */
-    $('#ecoZlBaa').innerHTML=yZoneLegend(['hy']);
+    $('#ecoZlBaa').innerHTML=yZoneLegend(['hy'], {nm:'하이일드(BB+ 이하)', col:'#ef5350'});   /* 그래프의 하이일드 선(빨강)과 같은 색 (2026-12-20) */
     /* 해석 카드 */
     const h=hy[hy.length-1], h3=hy.find(p=>p[0]>=h[0]-91*86400000), d3=h[1]-h3[1], z=hyZone(h[1]);
     const B=ECO_BAA.filter(r=>r[0]>='1997-01'), b=B[B.length-1], bAvg=B.reduce((a2,r)=>a2+r[1],0)/B.length, pct=Math.round(B.filter(r=>r[1]<=b[1]).length/B.length*100);
@@ -18942,8 +18942,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v11';
-const KG_APP_BUILD = KG_APP_VER + ' 나스닥 주가 선도 흰색';
+const KG_APP_VER = '12.20.-v12';
+const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드 장기 흐름: 구간 설명 하이일드(BB+ 이하) 빨강';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
