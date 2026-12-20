@@ -938,7 +938,7 @@
   /* 추세 › CPI (2026-11-25) */
   #trdCpi .ixa-h > b{color:#d6dae3}
   .cpi-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 10px 0;font-size:13px}
-  .nq-tg{display:flex;justify-content:flex-end;padding:4px 6px 0} .nqb{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:5px;border:1px solid #3a4152;background:#1a1e29;color:#c5cad8;cursor:pointer;line-height:1.5} .nqb.m0{border-color:#ffffff;color:#ffffff} .nqb.m1{border-color:#9aa0a6;color:#9aa0a6} .nqb.m2{color:#626a7d}   /* 나스닥 단추 (2026-12-20) */
+  .nq-tg{display:flex;justify-content:flex-end;padding:4px 6px 0} .nqb{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:5px;border:1px solid #3a4152;background:#1a1e29;color:#c5cad8;cursor:pointer;line-height:1.5} .nqb.m0{border-color:#ffffff;color:#ffffff} .nqb.m1{border-color:#ffffff;color:#ffffff} .nqb.m2{color:#626a7d}   /* 나스닥 단추 (2026-12-20) */
   .cpi-leg .it{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
   .cpi-leg .it i{display:inline-block;width:14px;height:3px;border-radius:2px;align-self:center}
   .cpi-leg .nm{font-weight:700}
@@ -11071,7 +11071,7 @@ function ecoEnd(t){ if(t>CPI_TEND){ CPI_TEND=t; ecoWin(); } }
 /* 경제 메뉴 그래프의 나스닥 선 (2026-12-18) — 두께 30% 얇게(2.1→1.47) · 색 더 어둡게(회색 #9aa0a6 → #6b7079). 범례·점·눈금 글자는 읽기 쉽게 원래 색 */
 const NQ_LC='#6b7079', NQ_SW=(2.1*0.7).toFixed(2);
 /* 경제 메뉴 모든 그래프의 나스닥 선 (2026-12-20) — 그래프 위 '나스닥' 단추로 바꿈: 누를 때마다 주가 → 끔 → 고점 대비(기본)
-   0 고점 대비: 그날까지 최고치 대비 하락률, 가는 흰 선, 0% = 맨 위 · 1 주가: 기간 안 최저~최고를 그래프 높이에 맞춤, 다른 선과 같은 두께 · 2 끔
+   0 고점 대비: 그날까지 최고치 대비 하락률, 가는 흰 선, 0% = 맨 위 · 1 주가: 기간 안 최저~최고를 그래프 높이에 맞춤, 흰 선(2026-12-20), 다른 선과 같은 두께 · 2 끔
    값(고점 대비 %·지수)은 십자선 카드에 나온다. 주가지수 비교 그래프(cpiStkDraw)는 빼고(noNq) */
 let NQ_MODE=0; try{ NQ_MODE=(+(localStorage.getItem('kg_nqmode')||0))%3||0; }catch(e){}
 const NQ_MLBL=['고점 대비','주가','끔'];
@@ -11091,7 +11091,7 @@ function nqSeries(lo, hi, T0, T1){
   const yv=v=>lo+(hi-lo)*(0.06+0.88*(v-mn)/((mx-mn)||1));
   return NQ_MODE===0
     ? {k:'nqx', nm:'나스닥 고점 대비', col:'#ffffff', lc:'#ffffff', sw:'1.1', top:1, raw:1, dec:1, u:'%', pts:Wn.map(p=>[p[0], yv(p[1]), p[2], +p[1].toFixed(1)])}
-    : {k:'nqx', nm:'나스닥 주가', col:'#9aa0a6', top:1, raw:1, dec:0, u:'', pts:Wn.map(p=>[p[0], yv(p[1]), p[2], Math.round(p[1])])};
+    : {k:'nqx', nm:'나스닥 주가', col:'#ffffff', lc:'#ffffff', top:1, raw:1, dec:0, u:'', pts:Wn.map(p=>[p[0], yv(p[1]), p[2], Math.round(p[1])])};
 }
 function nqBtn(){ return `<div class="nq-tg"><button type="button" class="nqb m${NQ_MODE}" onclick="nqCycle()" title="누를 때마다 주가 → 끔 → 고점 대비">나스닥 · ${NQ_MLBL[NQ_MODE]}</button></div>`; }
 function nqCycle(){ NQ_MODE=(NQ_MODE+1)%3; try{ localStorage.setItem('kg_nqmode', String(NQ_MODE)); }catch(e){}
@@ -13316,7 +13316,7 @@ function i2Svg(S, keys, marks, ov, tight){   /* tight: y축 위를 고정값이 
   if(ov && ov.pts){ const P=ov.pts.filter(p=>p[0]>=t0-7*86400000 && p[0]<=t1+7*86400000);
     if(P.length>2){ const mn=Math.min(...P.map(p=>p[1]), ov.dd?-5:Infinity), mx=ov.dd?0:Math.max(...P.map(p=>p[1])), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
       ovP=P; const e=P[P.length-1], xe=Math.min(Xt(e[0]), W-R);
-      s+=`<polyline fill="none" stroke="${ov.dd?'#ffffff':ov.col}" stroke-width="${ov.dd?1.1:2.1}" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
+      s+=`<polyline fill="none" stroke="#ffffff" stroke-width="${ov.dd?1.1:2.1}" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
        ; } }   /* 선 끝 '나스닥 23,309' 글자는 뺌 (2026-12-15) */
   /* 현재값 — 자기 눈금 쪽(첫 지표 왼쪽, 둘째 지표 오른쪽)에 선 색 바탕 글자로, 끝점에서 그 눈금까지 가는 점선 */
   ends.forEach(o=>{ const j=keys.indexOf(o.k), c=I2_DEF[o.k].col, tx=i2Fmt(o.k,o.v), w=tx.length*7.4+8, yy=o.y;
@@ -18942,8 +18942,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v10';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 그래프 모두 나스닥 선 + 나스닥 단추(고점 대비·주가·끔)';
+const KG_APP_VER = '12.20.-v11';
+const KG_APP_BUILD = KG_APP_VER + ' 나스닥 주가 선도 흰색';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
