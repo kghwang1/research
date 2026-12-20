@@ -13969,7 +13969,7 @@ async function loadFtrend(){
   // 하루 1회 캐싱
   const today = new Date().toISOString().slice(0,10);
   try{
-    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v5') || 'null');
+    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v6') || 'null');
     if(cached && cached.date === today && cached.rows && cached.rows.length){
       FTREND_DATA = cached.rows;
       drawFtrendAll();
@@ -13983,14 +13983,15 @@ async function loadFtrend(){
   try{
     // 최대 기간(365일) 으로 한 번에 받아 두고 기간은 클라이언트에서 slice
     /* 2026-12-05: quote 워커 ?ftrend= 는 네이버 쪽 번호를 줄 번호로 써서 1개월 넘는 자료가 2005·2008·2012…년 것으로 섞여 왔다.
-       kg-nonarb 워커(v16) ?ftrend= 를 먼저 쓰고, 안 되면 quote 워커 값 중 최근에 이어진 부분만 쓴다(ftrendClean) */
+       kg-nonarb 워커(v16) ?ftrend= 를 먼저 쓰고, 안 되면 quote 워커 값 중 최근에 이어진 부분만 쓴다(ftrendClean) 
+       2026-12-20: 지금 kg-nonarb(v25)에는 ?ftrend= 가 없어 quote 워커가 받는다. quote 워커의 쪽 넘김 오류(startIdx)를 고치고 캐시 이름을 v6 으로 바꿔 예전 1개월 자료를 버림 */
     let j = null;
     try{ if(typeof NARB_URL!=='undefined' && NARB_URL){ const r0 = await fetch(NARB_URL.replace(/\/+$/,'') + '/?ftrend=1&days=800&_t=' + Date.now(), { cache:'no-store' }); const j0 = await r0.json(); if(j0 && j0.ok && j0.rows && j0.rows.length>40) j = j0; } }catch(e){}
     if(!j){ const r = await fetch(SRV_URL + '/?ftrend=1&days=800&_t=' + Date.now(), { cache:'no-store' }); j = await r.json(); }
     if(j && j.rows) j.rows = ftrendClean(j.rows);
     if(j.ok && j.rows && j.rows.length){
       FTREND_DATA = j.rows;
-      try{ localStorage.setItem('ftrend_cache_v5', JSON.stringify({ date: today, rows: j.rows })); }catch(e){}
+      try{ localStorage.setItem('ftrend_cache_v6', JSON.stringify({ date: today, rows: j.rows })); }catch(e){}
       drawFtrendAll();
       updateFtrendNote();
       updateValuationTabColor();
@@ -14142,7 +14143,7 @@ function ftrendBind(){
   /* 자료가 없을 때 그래프를 누르면 다시 받아온다 */
   cv.addEventListener('click', ()=>{
     if(FTREND_DATA && FTREND_DATA.length) return;
-    try{ localStorage.removeItem('ftrend_cache_v5'); }catch(e){}
+    try{ localStorage.removeItem('ftrend_cache_v6'); }catch(e){}
     const note=document.getElementById('ftrendNote');
     if(note) note.textContent='📡 다시 불러오는 중…';
     loadFtrend();
@@ -14411,7 +14412,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 앱 시작 시 캐시된 매매추이 데이터가 있으면 '추세' 탭 색상 즉시 반영
   try{
     const today = new Date().toISOString().slice(0,10);
-    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v5') || 'null');
+    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v6') || 'null');
     if(cached && cached.date === today && cached.rows && cached.rows.length){
       FTREND_DATA = cached.rows;
       updateValuationTabColor();
@@ -23171,7 +23172,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.19.-v6';
+const KG_APP_VER = '12.20.-v1';
 const KG_APP_BUILD = KG_APP_VER + ' 유동성: 하루 한 번 받아 저장 (워커 v25 이상)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽

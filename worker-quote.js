@@ -3340,11 +3340,15 @@ async function foreignTrend(days, raw) {
   };
   const eok = v => { const n = toNum(v); return n == null ? null : Math.round(n / 1e8 * 10) / 10; };   // 원 → 억원
 
+  /* 2026-12-20: startIdx 는 '몇 번째 줄'이 아니라 '몇 번째 쪽'이다 (kg-nonarb 워커 v8 에서 확인한 것과 같은 API).
+     예전처럼 i*30 을 넘기면 30쪽(약 900거래일) 앞 자료가 와서 1개월 넘는 기간에 옛 연도 자료가 섞였다 → 앱이 버려 1개월만 남음.
+     쪽은 0,1,2… 로 넘기고, 새 날짜가 안 나오면 멈춘다. 무료 워커 하위 요청 한도(50) 안에서 시장마다 22쪽(약 660거래일 ≈ 2.7년). */
+  const PAGES = Math.min(22, Math.ceil(days / SIZE));
   async function fetchMarket(marketType) {
-    const rows = [];
-    for (let i = 0; i < 12 && rows.length < days; i++) {
+    const rows = [], seen = new Set();
+    for (let i = 0; i < PAGES && rows.length < days; i++) {
       const url = "https://stock.naver.com/api/domestic/market/trend/daily?tradeType=KRX&marketType=" + marketType +
-                  "&bizdate=" + bizdate + "&startIdx=" + (i * SIZE) + "&pageSize=" + SIZE;
+                  "&bizdate=" + bizdate + "&startIdx=" + i + "&pageSize=" + SIZE;
       let j = null;
       try {
         const r = await fetch(url, { headers, cf: { cacheTtl: 1800 } });
@@ -3354,11 +3358,13 @@ async function foreignTrend(days, raw) {
       const part = (j && (j.content || j.result || j.items || j.list)) || [];
       if (!part.length) break;
       if (!firstKeys) { firstKeys = Object.keys(part[0]); firstItem = part[0]; }
+      const before = seen.size;
       for (const it of part) {
         const b = String(it.bizdate || it.date || "");
         const d = /^\d{8}$/.test(b) ? b.slice(0, 4) + "-" + b.slice(4, 6) + "-" + b.slice(6, 8)
                 : /^\d{4}-\d{2}-\d{2}/.test(b) ? b.slice(0, 10) : null;
-        if (!d) continue;
+        if (!d || seen.has(d)) continue;
+        seen.add(d);
         const by = {};
         (it.netAmounts || []).forEach(x => { by[String(x.investorGubun)] = x.diffValue; });
         const sum = codes => {
@@ -3374,7 +3380,7 @@ async function foreignTrend(days, raw) {
           etc: sum(["7000", "7100"]),       // 기타법인·국가 (참고)
         });
       }
-      if (part.length < SIZE) break;
+      if (part.length < SIZE || seen.size === before) break;
       await usSleep(80);
     }
     return rows;
@@ -3411,8 +3417,9 @@ async function foreignTrend(days, raw) {
 
     // 코스피·코스닥 종가 병합 (야후)
     try {
-      const kospiData = await fetchOHLCV("^KS11", "6mo", "1d");
-      const kosdaqData = await fetchOHLCV("^KQ11", "6mo", "1d");
+      const yr = rows.length > 480 ? "3y" : rows.length > 230 ? "2y" : rows.length > 110 ? "1y" : "6mo";   /* 지수도 받은 기간만큼 (2026-12-20, 예전엔 6개월 고정) */
+      const kospiData = await fetchOHLCV("^KS11", yr, "1d");
+      const kosdaqData = await fetchOHLCV("^KQ11", yr, "1d");
       const kMap = {}, qMap = {};
       if (kospiData && kospiData.ohlcv) kospiData.ohlcv.forEach(o => { kMap[o.date] = o.close; });
       if (kosdaqData && kosdaqData.ohlcv) kosdaqData.ohlcv.forEach(o => { qMap[o.date] = o.close; });
