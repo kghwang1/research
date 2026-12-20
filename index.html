@@ -3344,7 +3344,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="pmi-sub" style="padding:0 2px 8px;font-size:14.3px;font-weight:700;color:#f2c800">신용 위험이 번지는 순서 — <i style="font-style:normal;color:#ef5350">CCC</i> · <i style="font-style:normal;color:#3fb950">BB</i> · <i style="font-style:normal;color:#5aa9ff">BBB−AA</i> · <i style="font-style:normal;color:#f2c800">Baa−Aaa</i></div><!-- 제목 아래로 옮김 (2026-12-18) -->
    <div class="eco-cbgap" id="ecoCbGap"></div><!-- CCC−BB 격차 한 줄 (2026-12-18) -->
    <div class="eco-gc" id="ecoGgCr" style="--n:4"></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="eco-hrow rsp-row"><span class="eco-sp" style="margin-right:auto"><button id="c4Watch" title="BB · BBB−AA · CCC−BB 와 지켜볼 선만">지켜보기</button></span><span class="eco-sp rsp" data-rk="c4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChC4"></div><div class="pmi-sub" style="padding:2px 10px 8px;color:#c5cad8"><b style="color:#5aa9ff">BBB−AA 기준선 0.77</b> = 최근 위기인 2025년 4월 관세 충격 때 최고치(4/11·4/18 주) · 공식 기준이 아니라 앱 자료(2023.12~)에서 정함</div><!-- 2026-12-20 --></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="eco-hrow rsp-row"><span class="eco-sp" style="margin-right:auto"><button id="c4Watch" title="BB · BBB−AA · CCC−BB 와 지켜볼 선만">지켜보기</button></span><span class="eco-sp rsp" data-rk="c4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChC4"></div><div class="pmi-sub" style="padding:2px 10px 8px;color:#c5cad8">기준선 = 최근 사건 때 최고치 · <b style="color:#5aa9ff">BBB−AA 0.77</b>(2025년 4월 관세 충격, 4/11·4/18 주) · <b style="color:#ff6b81">CCC−BB 7.84</b>(2024년 8월 엔캐리 청산, 8/9 주) · <b style="color:#ff6b81">8.09</b>(2025년 4월 관세 충격, 4/11 주) · 공식 기준이 아니라 앱 자료(2023.12~)에서 정함</div><!-- 2026-12-20 --></div>
    <!-- 신용 스프레드 순서 (2026-12-17): 카드 4개 → 신용 위험이 번지는 순서 → 신호등 → 장기 흐름(+읽기) · 등급간 위험 수당 그래프는 번지는 순서와 겹쳐 삭제(CCC·BBB−AA 같고, CCC−BB 는 막대 위 붉은 부분) -->
    <div class="eco-sum" id="ecoCrSig" style="margin-top:10px"></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>금리 스프레드 장기 흐름</b><span class="eco-sp"><button data-elsp="30">30년</button></span></div></div><div id="ecoLegBaa" class="cpi-leg"></div><div id="ecoChBaa"></div><div class="i2-zl" id="ecoZlBaa"></div></div>
@@ -12190,7 +12190,7 @@ function ecoCr2Render(){
 }
 /* 신용 위험이 번지는 순서 한 그래프 (2026-12-12) — CCC·BB 겹친 막대(오른쪽) + BBB−AA·Baa−Aaa 선(왼쪽) + 나스닥 흰 점선(높낮이만) */
 /* 신용 위험이 번지는 순서 › 지켜보기 (2026-12-18) — BB(왼쪽) · BBB−AA(왼쪽) · CCC−BB(오른쪽) 세 선과 지켜볼 선만:
-   BB 2.5(하이일드 우량까지 번짐) · BBB−AA 0.77(2025.4 관세 충격 때 최고, 2026-12-20 0.8→0.77) · CCC−BB 11.8(2026-11-27 주 최고) */
+   BB 2.5(하이일드 우량까지 번짐) · BBB−AA 0.77(2025.4 관세 충격 때 최고, 2026-12-20 0.8→0.77) · CCC−BB 7.84(2024.8 엔캐리 청산)·8.09(2025.4 관세 충격) — 예전 11.8(11월 고점)에서 바꿈 (2026-12-20) */
 let C4_WATCH=false; try{ C4_WATCH=localStorage.getItem('kg_c4watch')==='1'; }catch(e){}
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('#c4Watch'); if(!b) return;
   C4_WATCH=!C4_WATCH; try{ localStorage.setItem('kg_c4watch', C4_WATCH?'1':'0'); }catch(e2){}
@@ -12203,7 +12203,9 @@ function ecoCr4Watch(){
   const S=[{k:'c4wcb', nm:'CCC−BB', col:'#ef5350', raw:1, dec:2, u:'%p', pts:R.map(r=>[r.t, mp(r.ccc-r.bb), r.d, +(r.ccc-r.bb).toFixed(2)])},
            {k:'c4wbb', nm:'BB', col:'#3fb950', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, r.bb, r.d])},
            {k:'c4wba', nm:'BBB−AA', col:'#5aa9ff', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, +(r.bbb-r.aa).toFixed(2), r.d])}];
-  const hl=[{v:2.5, col:'#3fb950', txt:'BB 2.5 — 우량 하이일드로 번짐', left:1}, {v:0.77, col:'#5aa9ff', txt:'BBB−AA 0.77 — 관세 충격 때', left:1}, {v:mp(11.8), col:'#ef5350', txt:'CCC−BB 11.8 (11월 고점)'}];
+  /* CCC−BB 기준선 = 사건 때 최고치 (2026-12-20): 2024.8 엔캐리 청산 7.84 · 2025.4 관세 충격 8.09 — 선과 글자는 그 선 색 하나로 */
+  const hl=[{v:2.5, col:'#3fb950', tcol:'#3fb950', txt:'BB 2.5 — 우량 하이일드로 번짐', left:1}, {v:0.77, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.77 — 관세 충격 때', left:1},
+    {v:mp(7.84), col:'#ef5350', tcol:'#ef5350', txt:'CCC−BB 7.84 — 엔캐리 청산 때', left:1}, {v:mp(8.09), col:'#ef5350', tcol:'#ef5350', txt:'CCC−BB 8.09 — 관세 충격 때'}];
   { const ord=['c4wbb','c4wcb','c4wba']; S.sort((x,y)=>ord.indexOf(x.k)-ord.indexOf(y.k)); }   /* 범례 BB · CCC−BB · BBB−AA (기본 그래프 순서와 같게, 2026-12-20) */
   cpiSvg('ecoChC4', S, {hl, lo, hi, step, u:'', leg:true, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
@@ -12232,7 +12234,8 @@ function ecoCr4Render(){
     if(a.length>2){ const mn=Math.min(-5, ...a.map(p=>p[1]));
       S.push({k:'c4nq', nm:'나스닥 고점 대비', col:'#9aa0a6', lc:NQ_LC, sw:NQ_SW, top:1, raw:1, dec:1, u:'%', pts:a.map(p=>[p[0], lo+(hi-lo)*(0.08+0.84*(p[1]-mn)/(-mn)), p[2], p[1]])}); } }
   { const ord=['c4ccc','c4bb','c4cb','c4ba','c4gap']; S.sort((x,y)=>((ord.indexOf(x.k)+1)||99)-((ord.indexOf(y.k)+1)||99)); }   /* 범례 순서 CCC · BB · CCC−BB · BBB−AA · Baa−Aaa · 나스닥(마지막, cpiSvg 가 붙임) (2026-12-20) */
-  cpiSvg('ecoChC4', S, {hl:(wide||hi>=0.77)?[{v:0.77, col:'#e53935', tcol:'#5aa9ff', txt:'BBB−AA 0.77 — 관세 충격 때', left:1}]:[],   /* 기둥(평온→경계 0.8)·지켜보기와 같은 기준으로 (2026-12-20, 예전 1.0 경기 경고) */ lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
+  cpiSvg('ecoChC4', S, {hl:((wide||hi>=0.77)?[{v:0.77, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.77 — 관세 충격 때', left:1}]:[]).concat([   /* 선·글자 같은 색 (2026-12-20) */
+      {v:mp(7.84), col:'#ff6b81', tcol:'#ff6b81', txt:'CCC−BB 7.84 — 엔캐리 청산 때', left:1}, {v:mp(8.09), col:'#ff6b81', tcol:'#ff6b81', txt:'CCC−BB 8.09 — 관세 충격 때'}]),   /* 기둥(평온→경계 0.8)·지켜보기와 같은 기준으로 (2026-12-20, 예전 1.0 경기 경고) */ lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
 function ecoCrRender(){
   try{ ecoCr2Render(); }catch(e){ console.error('[eco cr2]', e); }
@@ -18944,8 +18947,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v16';
-const KG_APP_BUILD = KG_APP_VER + ' BBB−AA 기준선 0.77 (2025.4 관세 충격 때) · 근거 한 줄';
+const KG_APP_VER = '12.20.-v17';
+const KG_APP_BUILD = KG_APP_VER + ' CCC−BB 기준선 엔캐리 7.84·관세 8.09, 기준선 선·글자 같은 색';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
