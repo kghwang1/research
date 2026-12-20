@@ -417,6 +417,11 @@
   .c4sw i{position:relative;width:30px;height:16px;border-radius:9px;background:#3a4152;transition:background .15s;flex:none}
   .c4sw i::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#c5cad8;transition:left .15s}
   .c4sw.on{color:#f2c800}.c4sw.on i{background:#f2c800}.c4sw.on i::after{left:16px;background:#0d1017}
+  .rsp-dial{display:inline-block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;margin:-6px 0 -10px}
+  .rsp-dial:active{cursor:grabbing}
+  .rsp-dial text{font-size:10px;font-weight:700;fill:#8a90a0;cursor:pointer}
+  .rsp-dial text.on{fill:#f2c800}
+  .rsp-dial .dk{transition:transform .18s ease;transform-origin:50px 50px}
   .rsp-sl{display:inline-flex;flex-direction:column;align-items:stretch;width:230px;max-width:60vw}
   .rsp-sl input{width:100%;margin:0;accent-color:#f2c800;cursor:pointer}
   .rsp-tk{display:flex;justify-content:space-between;font-size:10.5px;color:#8a90a0;margin:0 -4px}
@@ -3356,7 +3361,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="pmi-sub" style="padding:0 2px 8px;font-size:14.3px;font-weight:700;color:#f2c800">신용 위험이 번지는 순서 — <i style="font-style:normal;color:#ef5350">CCC</i> · <i style="font-style:normal;color:#3fb950">BB</i> · <i style="font-style:normal;color:#5aa9ff">BBB−AA</i> · <i style="font-style:normal;color:#f2c800">Baa−Aaa</i></div><!-- 제목 아래로 옮김 (2026-12-18) -->
    <div class="eco-cbgap" id="ecoCbGap"></div><!-- CCC−BB 격차 한 줄 (2026-12-18) -->
    <div class="eco-gc" id="ecoGgCr" style="--n:4"></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="eco-hrow rsp-row"><span class="c4sws" style="margin-right:auto"><button type="button" class="c4sw" role="switch" data-c4f="cb" title="CCC−BB 선과 기준선만 (다시 누르면 전체)"><i></i>CCC−BB</button><button type="button" class="c4sw" role="switch" data-c4f="ba" title="BBB−AA 선과 기준선만 (다시 누르면 전체)"><i></i>BBB−AA</button><button type="button" class="c4sw" role="switch" data-c4f="gap" title="Baa−Aaa 선과 기준선만 (다시 누르면 전체)"><i></i>Baa−Aaa</button></span><span class="rsp-sl" data-rk="c4"><input type="range" min="0" max="5" step="1" aria-label="기간"><span class="rsp-tk"><b>3개월</b><b>1년</b><b>3년</b><b>5년</b><b>10년</b><b>30년</b></span></span></div><div id="ecoChC4"></div><div class="pmi-sub" style="padding:2px 10px 8px;color:#c5cad8">기본 그래프 기준선 = <b style="color:#5aa9ff">BBB−AA 0.67</b>(엔캐리 청산 때) 하나 · 단추를 누르면 눈금·CCC·BB 막대는 그대로, 선은 그 하나와 기준선 4개(평균·사건 때·최고, 지금보다 높은 선 포함, 눈금 밖은 생략) · <b style="color:#ff6b81">CCC−BB 7.84</b>(2024년 8월 엔캐리 청산, 8/9 주)·<b style="color:#ff6b81">8.09</b>(2025년 4월 관세 충격, 4/11 주) · <b style="color:#5aa9ff">BBB−AA 0.67</b>(엔캐리, 8/9 주)·<b style="color:#5aa9ff">0.77</b>(관세, 4/11·4/18 주) · <b style="color:#f2c800">Baa−Aaa 0.73</b>(2024년 8월·2025년 4월 월값) · 공식 기준이 아니라 앱 자료(2023.12~)에서 정함</div><!-- 2026-12-20 --></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="eco-hrow rsp-row"><span class="c4sws" style="margin-right:auto"><button type="button" class="c4sw" role="switch" data-c4f="cb" title="CCC−BB 선과 기준선만 (다시 누르면 전체)"><i></i>CCC−BB</button><button type="button" class="c4sw" role="switch" data-c4f="ba" title="BBB−AA 선과 기준선만 (다시 누르면 전체)"><i></i>BBB−AA</button><button type="button" class="c4sw" role="switch" data-c4f="gap" title="Baa−Aaa 선과 기준선만 (다시 누르면 전체)"><i></i>Baa−Aaa</button></span><span class="rsp-dial" data-rk="c4" title="돌리거나(끌기·휠) 글자를 눌러 기간 고르기"><svg viewBox="-12 -4 124 100" width="124" height="100"><line x1="30.2" y1="69.8" x2="27.7" y2="72.3" stroke="#5a6275" stroke-width="2"/><text class="dl" data-i="0" x="21.0" y="82.5" text-anchor="middle">3개월</text><line x1="22.3" y1="45.6" x2="18.9" y2="45.1" stroke="#5a6275" stroke-width="2"/><text class="dl" data-i="1" x="9.5" y="47.1" text-anchor="middle">1년</text><line x1="37.3" y1="25.1" x2="35.7" y2="21.9" stroke="#5a6275" stroke-width="2"/><text class="dl" data-i="2" x="31.4" y="17.0" text-anchor="middle">3년</text><line x1="62.7" y1="25.1" x2="64.3" y2="21.9" stroke="#5a6275" stroke-width="2"/><text class="dl" data-i="3" x="68.6" y="17.0" text-anchor="middle">5년</text><line x1="77.7" y1="45.6" x2="81.1" y2="45.1" stroke="#5a6275" stroke-width="2"/><text class="dl" data-i="4" x="90.5" y="47.1" text-anchor="middle">10년</text><line x1="69.8" y1="69.8" x2="72.3" y2="72.3" stroke="#5a6275" stroke-width="2"/><text class="dl" data-i="5" x="79.0" y="82.5" text-anchor="middle">30년</text><circle cx="50" cy="50" r="22" fill="url(#c4dg)" stroke="#4a5266" stroke-width="1.5"/><defs><radialGradient id="c4dg" cx="40%" cy="35%"><stop offset="0" stop-color="#3a4152"/><stop offset="1" stop-color="#151922"/></radialGradient></defs><g class="dk"><line x1="50" y1="48" x2="50" y2="31" stroke="#f2c800" stroke-width="3.2" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="#f2c800"/></g></svg></span></div><div id="ecoChC4"></div><div class="pmi-sub" style="padding:2px 10px 8px;color:#c5cad8">기본 그래프 기준선 = <b style="color:#5aa9ff">BBB−AA 0.67</b>(엔캐리 청산 때) 하나 · 단추를 누르면 눈금·CCC·BB 막대는 그대로, 선은 그 하나와 기준선 4개(평균·사건 때·최고, 지금보다 높은 선 포함, 눈금 밖은 생략) · <b style="color:#ff6b81">CCC−BB 7.84</b>(2024년 8월 엔캐리 청산, 8/9 주)·<b style="color:#ff6b81">8.09</b>(2025년 4월 관세 충격, 4/11 주) · <b style="color:#5aa9ff">BBB−AA 0.67</b>(엔캐리, 8/9 주)·<b style="color:#5aa9ff">0.77</b>(관세, 4/11·4/18 주) · <b style="color:#f2c800">Baa−Aaa 0.73</b>(2024년 8월·2025년 4월 월값) · 공식 기준이 아니라 앱 자료(2023.12~)에서 정함</div><!-- 2026-12-20 --></div>
    <!-- 신용 스프레드 순서 (2026-12-17): 카드 4개 → 신용 위험이 번지는 순서 → 신호등 → 장기 흐름(+읽기) · 등급간 위험 수당 그래프는 번지는 순서와 겹쳐 삭제(CCC·BBB−AA 같고, CCC−BB 는 막대 위 붉은 부분) -->
    <div class="eco-sum" id="ecoCrSig" style="margin-top:10px"></div>
    <!-- 금리 스프레드 장기 흐름 그래프 삭제 (2026-12-20 v26) — 번지는 순서 그래프에 30년이 생겨 겹침. '지금 신용시장 읽기'는 신용 신호등 카드에 합침 -->
@@ -12273,7 +12278,9 @@ function ecoCr4Render(){
     const up=C.filter(c=>c[0]>cur), dn=C.filter(c=>c[0]<=cur);
     C=dn.slice(Math.max(0, dn.length-(4-Math.min(up.length,1)))).concat(up).slice(0,4);   /* 지금보다 높은 선 하나 이상 */
     const u1=C.find(c=>c[0]>cur);   /* 지금 값이 아직 못 닿은 선 중 가장 가까운 것에 표시 */
-    HL=C.map((c,i)=>({v:toY(c[0]), col:'#d8dde3', tcol:'#ffffff',   /* 단추 화면 기준선 — 막대 위에서도 잘 보이게 흰 글자·밝은 회색 선 (2026-12-20 v21) */ txt:F.nm+' '+c[0].toFixed(2)+' — '+c[1]+(c===u1?' · 지금('+cur.toFixed(2)+')보다 위':''), left:i%2===0?1:0}));
+    /* 기준선 색 = 사건마다 다르게, 선과 글자는 같은 색 (v27) — 같은 사건은 어느 단추에서나 같은 색 */
+    const evCol=t=>/엔캐리/.test(t)?'#b8f15a':/관세/.test(t)?'#ff8fd8':/평균|최저/.test(t)?'#4dd0e1':/코로나/.test(t)?'#ffe066':/앱 자료 최고/.test(t)?'#ffe066':/금리 급등/.test(t)?'#ffffff':/금융위기/.test(t)?'#ff7b7b':'#ffffff';
+    HL=C.map((c,i)=>({v:toY(c[0]), col:evCol(c[1]), tcol:evCol(c[1]), txt:F.nm+' '+c[0].toFixed(2)+' — '+c[1]+(c===u1?' · 지금('+cur.toFixed(2)+')보다 위':''), left:i%2===0?1:0}));
   }
   cpiSvg('ecoChC4', S, {hl:HL, hlFront:1, tickY:ECO_SPAN>=30?5:0, lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:AX2HI, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
@@ -12532,7 +12539,20 @@ document.addEventListener('input', e=>{ const w=e.target.closest && e.target.clo
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('.rsp-tk b'); if(!b) return; const w=b.closest('.rsp-sl[data-rk]'); if(!w) return; rspSlSet(w.dataset.rk, RSP_SL[[...b.parentNode.children].indexOf(b)]); });   /* 유동성 그래프는 처음 10년 */
 function rspWith(k, fn){ const a=CPI_T0, b=CPI_T1, sp=ECO_SPAN; ECO_SPAN=rspN(k); CPI_T0=ecoSpanT0(ECO_SPAN)-ECO_PAN; CPI_T1=CPI_TEND-ECO_PAN;
   try{ return fn(); } finally{ CPI_T0=a; CPI_T1=b; ECO_SPAN=sp; } }
-function rspMark(){ $$('.rsp-sl[data-rk]').forEach(w=>{ const i=Math.max(0, RSP_SL.indexOf(rspN(w.dataset.rk))), inp=w.querySelector('input'); if(inp && +inp.value!==i) inp.value=i; w.querySelectorAll('.rsp-tk b').forEach((b,j)=>b.classList.toggle('on', j===i)); });
+/* 기간 다이얼 (v27) — 끌어 돌리기 · 휠 · 글자 누르기. 칸 각도 −135°~+135° (54° 간격) */
+function rspDialI(w, e){ const r=w.querySelector('svg').getBoundingClientRect(), cx=r.left+r.width*62/124, cy=r.top+r.height*54/100;
+  let a=Math.atan2(e.clientX-cx, -(e.clientY-cy))*180/Math.PI; a=Math.max(-135, Math.min(135, a)); return Math.round((a+135)/54); }
+(function(){ let drag=null;
+  document.addEventListener('pointerdown', e=>{ const w=e.target.closest && e.target.closest('.rsp-dial[data-rk]'); if(!w) return;
+    const t=e.target.closest('text.dl'); if(t){ rspSlSet(w.dataset.rk, RSP_SL[+t.dataset.i]); return; }
+    drag=w; try{ w.setPointerCapture(e.pointerId); }catch(e2){} e.preventDefault(); });
+  document.addEventListener('pointermove', e=>{ if(!drag) return; const i=rspDialI(drag, e), n=RSP_SL[i]; if(n!==rspN(drag.dataset.rk)) rspSlSet(drag.dataset.rk, n); });
+  document.addEventListener('pointerup', ()=>{ drag=null; }); document.addEventListener('pointercancel', ()=>{ drag=null; });
+  document.addEventListener('wheel', e=>{ const w=e.target.closest && e.target.closest('.rsp-dial[data-rk]'); if(!w) return; e.preventDefault();
+    const i=RSP_SL.indexOf(rspN(w.dataset.rk)), j=Math.max(0, Math.min(RSP_SL.length-1, i+(e.deltaY>0?1:-1))); if(j!==i) rspSlSet(w.dataset.rk, RSP_SL[j]); }, {passive:false});
+})();
+function rspMark(){ $$('.rsp-dial[data-rk]').forEach(w=>{ const i=Math.max(0, RSP_SL.indexOf(rspN(w.dataset.rk))); const g=w.querySelector('.dk'); if(g) g.style.transform='rotate('+(-135+54*i)+'deg)'; w.querySelectorAll('text.dl').forEach(t=>t.classList.toggle('on', +t.dataset.i===i)); });
+  $$('.rsp-sl[data-rk]').forEach(w=>{ const i=Math.max(0, RSP_SL.indexOf(rspN(w.dataset.rk))), inp=w.querySelector('input'); if(inp && +inp.value!==i) inp.value=i; w.querySelectorAll('.rsp-tk b').forEach((b,j)=>b.classList.toggle('on', j===i)); });
   $$('.rsp[data-rk]').forEach(w=>{ const n=rspN(w.dataset.rk); w.querySelectorAll('[data-rsp]').forEach(b=>b.classList.toggle('on', +b.dataset.rsp===n)); }); }
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-rsp]'); if(!b) return; const w=b.closest('[data-rk]'); if(!w) return;
   RSP[w.dataset.rk]=+b.dataset.rsp; try{ localStorage.setItem(RSP_KEY, JSON.stringify(RSP)); }catch(e2){}
@@ -12730,7 +12750,7 @@ function setEcoSpan(n){
 let ECO_DRAG=null, ECO_RAF=0;
 document.addEventListener('pointerdown', e=>{
   if(e.pointerType==='mouse' && e.button!==0) return;
-  const svg=e.target.closest && e.target.closest('#economy svg'); if(!svg) return;
+  const svg=e.target.closest && e.target.closest('#economy svg'); if(!svg || svg.closest('.rsp-dial')) return;   /* 기간 다이얼은 그래프 끌기 아님 (v27) */
   const w=svg.getBoundingClientRect().width; if(!w) return;
   ECO_DRAG={x:e.clientX, y:e.clientY, pan:ECO_PAN, pw:w*(CPI_W-CPI_L-CPI_R)/CPI_W, span:CPI_T1-CPI_T0, moved:false};
 }, true);
@@ -18993,8 +19013,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v26';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서: 기간 슬라이더(30년 추가) · 그래프 토글 · 장기 흐름 그래프 삭제(읽기는 신호등에 합침)';
+const KG_APP_VER = '12.20.-v27';
+const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서: 기준선 사건별 색 · 기간 다이얼';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
