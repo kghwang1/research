@@ -12753,6 +12753,9 @@ function narbHover(card, R, K){
     if(kind==='bars'){ const v=R[i].non.net, ex=K.ex[d];
       rows.push([`${narbSgn(v)}${narbFmt(v)}억${ex?' · '+ex:''}`, ex?'#aeb4c4':narbCol(v)]);
       dots[0].setAttribute('cx',x); dots[0].setAttribute('cy',M.Y(i)); dots[0].setAttribute('fill',ex?'#6b7280':narbCol(v)); dots[0].style.display=''; }
+    else if(kind==='cum'){ const v=K.pc[i];
+      rows.push([`기간 누적 ${narbSgn(v)}${narbFmt(v)}억`, NARB_CUM_COL]);
+      dots[0].setAttribute('cx',x); dots[0].setAttribute('cy',M.Y(i)); dots[0].setAttribute('fill',NARB_CUM_COL); dots[0].style.display=''; }
     else { [[K.c5[i],'5일','#f2c800'],[K.c20[i],'20일','#aab4ff']].forEach(([v,nm,c],k)=>{
         if(v==null){ dots[k].style.display='none'; rows.push([nm+' 누적 -', '#8b92a6']); return; }
         dots[k].style.display=''; dots[k].setAttribute('cx',x); dots[k].setAttribute('cy',M.Y(v)); dots[k].setAttribute('fill',c);
@@ -12796,6 +12799,27 @@ function narbSvgBars(R, K){
   NARB_META.bars={W, L, R:W-Rr, T, H, B, X, Y:i=>Y(R[i].non.net), n};
   return s+narbXHair(W,H,L,Rr,T,B,1)+'</svg>';
 }
+/* 기간 누적 (2026-12-20) — 고른 기간 첫날부터 일별 비차익 순매수를 더한 값. 만기일 제외를 켜면 만기일은 더하지 않는다 */
+function narbSvgCum(R, K){
+  const W=640,H=230,L=58,Rr=44,T=12,B=28,n=R.length, A=K.pc;
+  const ax=narbAxis(Math.min(0,...A), Math.max(0,...A));
+  const X=i=>L+(W-L-Rr)*(i+.5)/n, Y=v=>T+(H-T-B)*(ax.hi-v)/(ax.hi-ax.lo);
+  let s=`<svg class="pmi-svg" data-nb="cum" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let g=ax.lo; g<=ax.hi+1e-9; g+=ax.step){
+    const y=Y(g), z=Math.abs(g)<1e-9;
+    s+=`<line x1="${L}" x2="${W-Rr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${z?'#8b92a6':'#262b3a'}" stroke-width="${z?1.3:1}"${z?' stroke-dasharray="5 4"':''}/>`;
+    s+=`<text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#d0d5e2">${narbFmt(g)}</text>`;
+  }
+  let pm='', lx=-99;
+  R.forEach((r,i)=>{ const m=r.d.slice(5,7); if(m!==pm){ pm=m; const x=X(i); s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="#1d2130"/>`; if(x-lx>=34){ lx=x; s+=`<text x="${(x+3).toFixed(1)}" y="${H-10}" font-size="11.5" fill="#aeb4c4">${+m}월</text>`; } } });
+  const pts=A.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1));
+  s+=`<polygon fill="${NARB_CUM_COL}" fill-opacity=".12" points="${X(0).toFixed(1)},${Y(0).toFixed(1)} ${pts.join(' ')} ${X(n-1).toFixed(1)},${Y(0).toFixed(1)}"/>`;
+  s+=`<polyline fill="none" stroke="${NARB_CUM_COL}" stroke-width="2.4" stroke-linejoin="round" points="${pts.join(' ')}"/>`;
+  const e=n-1; s+=`<circle cx="${X(e).toFixed(1)}" cy="${Y(A[e]).toFixed(1)}" r="3.4" fill="${NARB_CUM_COL}"/><text x="${(X(e)+6).toFixed(1)}" y="${(Y(A[e])+4).toFixed(1)}" font-size="11.5" font-weight="700" fill="${NARB_CUM_COL}">${narbFmt(A[e])}</text>`;
+  NARB_META.cum={W, L, R:W-Rr, T, H, B, X, Y:i=>Y(A[i]), n};
+  return s+narbXHair(W,H,L,Rr,T,B,1)+'</svg>';
+}
+const NARB_CUM_COL='#ff9f43';
 function narbSvgLines(R, K){
   const W=640,H=250,L=58,Rr=44,T=12,B=28,n=R.length;
   const all=[...K.c5.filter(v=>v!=null),...K.c20.filter(v=>v!=null)];
@@ -12835,6 +12859,7 @@ function narbRender(){
   const f0=trdFrom(rowsAll[rowsAll.length-1].d, trdPer()); let from=rowsAll.findIndex(r=>r.d>f0); if(from<0 || from>rowsAll.length-2) from=Math.max(0, rowsAll.length-2);
   const R=rowsAll.slice(from);
   const sub={ex:K.ex, c5:K.c5.slice(from), c20:K.c20.slice(from)};
+  { let run=0; sub.pc=R.map(r=>{ if(!(NARB_ST.ex && K.ex[r.d])) run+=(r.non.net||0); return Math.round(run*10)/10; }); }   /* 기간 누적 (2026-12-20) */
   const n=R.length, last=n-1, lr=R[last];
   const li=a=>{ for(let i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return -1; };
   const i5=li(sub.c5), i20=li(sub.c20), v5=i5>=0?sub.c5[i5]:null, v20=i20>=0?sub.c20[i20]:null;
@@ -12853,14 +12878,17 @@ function narbRender(){
   const exN=R.filter(r=>K.ex[r.d]).length, mk=NARB_ST.mkt==='kospi'?'코스피':'코스닥';
   const cell=(k,v)=>`<span class="chg" style="color:${narbCol(v)}"><span class="k">${k}</span>${v==null?'-':narbSgn(v)+narbFmt(v)}<small>억</small></span>`;
   card.innerHTML=`<div class="ixa-h"><b>${mk} 비차익 순매수</b><span class="pmi-sub">${R[0].d} ~ ${lr.d} (${n}거래일)</span></div>`
-   +`<div class="hy-now">${cell('최근일',lr.non.net)}${cell('5일 누적',v5)}${cell('20일 누적',v20)}${tag?`<span class="zn" style="color:${tcol}">${tag}</span>`:''}</div>`
+   +`<div class="hy-now">${cell('최근일',lr.non.net)}${cell('5일 누적',v5)}${cell('20일 누적',v20)}${cell('기간 누적',sub.pc[last])}${tag?`<span class="zn" style="color:${tcol}">${tag}</span>`:''}</div>`
    +(cross?`<div class="nb-msg" style="padding:2px 12px 0;color:#c5cad8">${cross}</div>`:'')
    +`<div class="nb-h2">일별 비차익 순매수 (억원)</div>`
    +`<div class="nb-leg"><span><i style="background:#ef5350"></i>순매수</span><span><i style="background:#2e9e4f"></i>순매도</span>${NARB_ST.ex?`<span><i style="background:#6b7280"></i>만기일(누적에서 제외${exN?', '+exN+'일':''})</span>`:''}</div>`
    +narbSvgBars(R, sub)
    +`<div class="nb-h2">5일·20일 누적 (억원)${NARB_ST.ex?' — 만기일 제외':''}</div>`
    +`<div class="nb-leg"><span><i style="background:#f2c800"></i>5일 누적</span><span><i style="background:#7c8cff"></i>20일 누적</span></div>`
-   +narbSvgLines(R, sub);
+   +narbSvgLines(R, sub)
+   +`<div class="nb-h2">기간 누적 (억원) — ${R[0].d.slice(2).replace(/-/g,'/')}부터 ${n}거래일${NARB_ST.ex?', 만기일 제외':''}</div>`
+   +`<div class="nb-leg"><span><i style="background:${NARB_CUM_COL}"></i>고른 기간 첫날부터 쌓은 비차익 순매수 — 기간을 바꾸면 처음부터 다시 셉니다</span></div>`
+   +narbSvgCum(R, sub);
   narbHover(card, R, sub);
   if(src){
     const w=(D.warnings&&D.warnings.length)?' · 알림: '+D.warnings.join(' / '):'';
@@ -23175,7 +23203,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v2';
+const KG_APP_VER = '12.20.-v3';
 const KG_APP_BUILD = KG_APP_VER + ' 유동성: 하루 한 번 받아 저장 (워커 v25 이상)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
