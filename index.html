@@ -15078,7 +15078,7 @@ const DEP_SERIES = [
   { k:'mixed',   n:'혼합형',     c:'#58a6ff', dash:true },
   { k:'bond',    n:'채권형',     c:'#bc8cff', dash:true },
 ];
-let DEP_ROWS = [];      // 1년치 원자료
+let DEP_ROWS = [];      // 원자료 (약 3년, 2026-12-20)
 let DEP_VIEW = [];      // 최근 3개월
 let DEP_MAX  = {};      // 계열별 52주 최고값
 let DEP_MIN  = {};      // 계열별 52주 최저값
@@ -15088,7 +15088,7 @@ async function loadDeposit(){
   const note=document.querySelector('.dep-sub');   // 실패 알림은 부제목 자리에 표시
   if(!SRV_URL){ if(note) note.textContent='서버 설정이 필요합니다'; return; }
   try{
-    const r=await fetch(SRV_URL+'/?deposit=1&pages=13');
+    const r=await fetch(SRV_URL+'/?deposit=1&pages=38');   /* 2026-12-20: 13쪽(1년) → 38쪽(약 3년) — 기간 2년·3년도 그리게 */
     const d=await r.json();
     if(!d||!d.ok||!Array.isArray(d.rows)||!d.rows.length){
       if(note) note.textContent='자료를 불러오지 못했습니다'; return;
@@ -15101,9 +15101,12 @@ async function loadDeposit(){
       DEP_ROWS=R.slice(k); }
     // 52주(1년) 최고·최저 — 그래프의 기준값
     DEP_MAX={}; DEP_MIN={};
+    /* 자료가 1년보다 길어져도(2026-12-20) 기준값은 그대로 최근 52주에서 잡는다 */
+    const y1=new Date(DEP_ROWS[DEP_ROWS.length-1].date); y1.setFullYear(y1.getFullYear()-1);
+    const y1s=y1.toISOString().slice(0,10), Y1=DEP_ROWS.filter(x=>x.date>y1s);
     DEP_SERIES.forEach(se=>{
       let hi=-Infinity, lo=Infinity;
-      DEP_ROWS.forEach(x=>{ const v=x[se.k]; if(v!=null){ if(v>hi)hi=v; if(v<lo)lo=v; } });
+      Y1.forEach(x=>{ const v=x[se.k]; if(v!=null){ if(v>hi)hi=v; if(v<lo)lo=v; } });
       DEP_MAX[se.k]=isFinite(hi)?hi:1;
       DEP_MIN[se.k]=isFinite(lo)?lo:0;
     });
@@ -23172,7 +23175,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v1';
+const KG_APP_VER = '12.20.-v2';
 const KG_APP_BUILD = KG_APP_VER + ' 유동성: 하루 한 번 받아 저장 (워커 v25 이상)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽

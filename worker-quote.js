@@ -2284,7 +2284,7 @@ async function naverDeposit(pages, raw) {
      그래서 ① 쪽 번호로 받고 ② 받은 쪽이 앞 쪽과 이어지는지(날짜가 며칠 안에 닿는지) 확인해
        이어지지 않으면 그 쪽은 버리고 다른 방식(bizdate → 줄 번호)으로 바꿔 이어 받는다.
        한 쪽이 실패하면 두세 번 다시 부른다. 응답에 mode · tried 를 남겨 원인을 볼 수 있다. */
-  const P = Math.max(1, Math.min(20, pages || 9));
+  const P = Math.max(1, Math.min(40, pages || 9));   /* 2026-12-20: 20 → 40쪽(약 3년) — 앱 기간 2년·3년용. 무료 워커 하위 요청 한도 50 안 */
   const SIZE = 20;                         // 크게 부르면 400 을 낸다 — 화면이 쓰는 값 그대로
   const BASE = "https://stock.naver.com/api/domestic/market/trendDeposit";
   const H = { "User-Agent": UA, "Accept": "application/json, text/plain, */*",
