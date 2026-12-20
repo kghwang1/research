@@ -12257,7 +12257,7 @@ function ecoCr4Render(){
            {k:'c4ba',  nm:'BBB−AA', col:'#5aa9ff', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, +(r.bbb-r.aa).toFixed(2), r.d])},
            {k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', dec:2, u:'%p', side:'L', pts:GAP},
            /* CCC−BB 격차 (2026-12-18) — 오른쪽 눈금(CCC·BB 막대와 같은 축). 벌어지면 '선별 중', 좁혀지며 둘 다 오르면 '번지는 중' */
-           {k:'c4cb', nm:'CCC−BB 격차', col:'#ff6b81', dash:1, sw:2.2, top:1, raw:1, dec:2, u:'%p',
+           {k:'c4cb', nm:'CCC−BB 격차', col:'#ff6b81', sw:2.1, top:1,   /* 실선 (v30, 예전 점선) */ raw:1, dec:2, u:'%p',
             pts:R.map(r=>[r.t, mp(r.ccc-r.bb), r.d, +(r.ccc-r.bb).toFixed(2)])}];
   /* 나스닥 → 고점 대비 하락률 (2026-12-18) — 0% = 맨 위, 기간 안 가장 깊은 하락 = 아래쪽 */
   if(CPI_ST.idx && CPI_ST.idx.nq){ let pk=0; const a=CPI_ST.idx.nq.filter(p=>p[3]>0).map(p=>{ if(p[3]>pk) pk=p[3]; return [p[0], (p[3]/pk-1)*100, p[2]]; }).filter(p=>p[0]>=CPI_T0);
@@ -12268,6 +12268,7 @@ function ecoCr4Render(){
   let AX2HI=hi2, HL=(lo<=0.67 && hi>=0.67)?[{v:0.67, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.67 — 엔캐리 청산 때 (2024.8)', left:1}]:[];
   if(C4_FOCUS){   /* 선 하나 보기 — 눈금·막대는 위에서 정한 그대로 */
     const F=C4_FOC[C4_FOCUS]; S=S.filter(se=>F.bars.includes(se.k) || se.k===F.k);
+    S=S.map(se=>se.k===F.k?Object.assign({}, se, {sw:+((se.sw||2.1)*1.5).toFixed(2)}):se);   /* 고른 선은 50% 두껍게 (v30) */
     if(C4_FOCUS!=='cb'){   /* BBB·AA(주간) 또는 Baa·Aaa(월간) 막대 — 값이 작아 오른쪽 눈금만 그 막대에 맞춤(v24: 눈금은 기본 그래프 그대로) */
       const B2=C4_FOCUS==='ba'
         ? [['c4bbb','BBB','#ffa657',R.map(r=>[r.t, r.bbb, r.d]),1], ['c4aaa','AA','#b48cff',R.map(r=>[r.t, r.aa, r.d]),1]]
@@ -19023,8 +19024,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v29';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 기간: 자물쇠형 한 줄 바퀴';
+const KG_APP_VER = '12.20.-v30';
+const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서: CCC−BB 실선 · 고른 선 50% 두껍게';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
