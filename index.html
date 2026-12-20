@@ -12253,7 +12253,7 @@ function c4Refs(k, A){
     /* CCC−BB 는 평균(7.33)이 사건 선(7.84·8.09)과 겹쳐 글자가 포개지므로 최저로 */
     C=[[+avg(A).toFixed(2), '평균 ('+A[0][0].slice(0,7)+'~)'],   /* CCC−BB 도 최저 대신 평균 (v31) */ pk('2024.08','2024.08.31','엔캐리 청산 때'), pk('2025.04','2025.04.31','관세 충격 때'),
        [t[1], '앱 자료 최고 ('+t[0]+' 주)']];
-    if(k==='bb') C.push([3.0, '신호등 「번지는 중」 기준 (앱 규칙)']);   /* BB 3.0 = 신용 신호등 s2 의 BB≥300bp (v34) */
+    /* BB 3.0(신호등 기준) 선은 v37 에 뺌 — 2.93(관세 충격·앱 최고)만 */
   }
   /* 같은 값은 한 줄로 이름을 합침 (BB 관세 충격 2.93 = 앱 자료 최고) */
   const M=[]; C.filter(Boolean).forEach(c=>{ const o=M.find(m=>m[0]===c[0]); if(o) o[1]+=' · '+c[1].replace(/ \(.*\)$/,''); else M.push([c[0], c[1]]); });
@@ -19064,8 +19064,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v36';
-const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드: 평균 기준선 이름은 쌓지 않고 선 옆(막대 위)';
+const KG_APP_VER = '12.20.-v37';
+const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드 BB: 3.00 기준선 삭제';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
