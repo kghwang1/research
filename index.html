@@ -12245,13 +12245,11 @@ function ecoCr4Render(){
   let AX2HI=hi2, HL=(lo<=0.67 && hi>=0.67)?[{v:0.67, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.67 — 엔캐리 청산 때 (2024.8)', left:1}]:[];
   if(C4_FOCUS){   /* 선 하나 보기 — 눈금·막대는 위에서 정한 그대로 */
     const F=C4_FOC[C4_FOCUS]; S=S.filter(se=>F.bars.includes(se.k) || se.k===F.k);
-    if(C4_FOCUS!=='cb'){   /* BBB·AA(주간) 또는 Baa·Aaa(월간) 막대 — 값이 작아 오른쪽 눈금만 그 막대에 맞춤(칸 수·왼쪽 눈금은 그대로) */
+    if(C4_FOCUS!=='cb'){   /* BBB·AA(주간) 또는 Baa·Aaa(월간) 막대 — 값이 작아 오른쪽 눈금만 그 막대에 맞춤(v24: 눈금은 기본 그래프 그대로) */
       const B2=C4_FOCUS==='ba'
         ? [['c4bbb','BBB','#ffa657',R.map(r=>[r.t, r.bbb, r.d]),1], ['c4aaa','AA','#b48cff',R.map(r=>[r.t, r.aa, r.d]),1]]
         : [['c4baa','Baa','#ffa657',ECO_BAA.filter(r=>AA[r[0]]!=null).map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')]),0], ['c4aaa2','Aaa','#b48cff',ECO_AAA.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')]),0]];
-      const bmx=Math.max(0.1, ...B2[0][3].filter(p=>inW(p[0])).map(p=>p[1])), raw2=bmx*1.05/n;
-      const st2f=[0.05,0.1,0.2,0.25,0.5,1,2,5].find(x=>x>=raw2)||Math.ceil(raw2); AX2HI=+(st2f*n).toFixed(2);
-      const mpf=v=>lo+v/AX2HI*(hi-lo);
+      const mpf=mp;   /* 오른쪽 눈금도 기본 그래프와 같게 (v24) — 막대가 작아도 그대로 */
       S=B2.map((b,i)=>({k:b[0], nm:b[1], col:b[2], bar:lo, wk:b[4]||undefined, raw:1, dec:2, u:'%', barOp:i?.95:.85, pts:b[3].map(p=>[p[0], mpf(p[1]), p[2], p[1]])})).concat(S);
     }
     const A=C4_FOCUS==='gap'?GAP.map(p=>[p[2], p[1]]):R.map(r=>[r.d, +(C4_FOCUS==='cb'?r.ccc-r.bb:r.bbb-r.aa).toFixed(2)]);
@@ -18974,8 +18972,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v23';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 단추 막대: CCC·BB / BBB·AA / Baa·Aaa';
+const KG_APP_VER = '12.20.-v24';
+const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 단추: 오른쪽 눈금도 기본 그래프와 같게';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
