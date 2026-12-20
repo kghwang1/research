@@ -12983,6 +12983,7 @@ function futSvgBars(R, EX){
   FUT_META.bars={L, R:W-Rr, T, n, X, Y};
   return s+narbXHair(W,H,L,Rr,T,B,1).replace('class="nbhit"','class="fuhit"').replace('class="nbx"','class="fux"')+'</svg>';
 }
+const FUT_QLINE='#f2c800';   /* 분기 만기 점선 색 */
 function futSvgCum(R, C, E){
   const W=640,H=240,L=58,Rr=50,T=12,B=28,n=R.length;
   const all=[0]; FUT_SER.forEach(d=>C[d.k].forEach(v=>all.push(v)));
@@ -12994,6 +12995,12 @@ function futSvgCum(R, C, E){
   if(EV.length){ const bw=Math.max(1,(W-L-Rr)/n*.78), y0=Y(0);
     EV.forEach((v,i)=>{ if(v==null) return; const y=Y(v); s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y,y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.6,Math.abs(y0-y)).toFixed(1)}" fill="${v>=0?FUT_BAL_UP:FUT_BAL_DN}" fill-opacity=".55"/>`; });
     const vl=EV[n-1]; if(vl!=null) s+=`<text x="${(X(n-1)+6).toFixed(1)}" y="${(Y(vl)+4).toFixed(1)}" font-size="10.5" font-weight="700" fill="${vl>=0?FUT_BAL_UP:FUT_BAL_DN}">${futFmt(vl)}</text>`; }
+  /* 분기 만기 경계 — 노란 점선 (2026-12-20). 만기일부터 새 월물 구간(막대가 0 에서 다시 시작) */
+  { const hs=(W-L-Rr)/n/2;
+    for(let i=1;i<n;i++){ if(futQStart(R[i].d)===futQStart(R[i-1].d)) continue;
+      const x=(X(i)-hs).toFixed(1), dd=R[i].d;
+      s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="${FUT_QLINE}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".85"/>`;
+      s+=`<text x="${(+x+3).toFixed(1)}" y="${T+10}" font-size="10" fill="${FUT_QLINE}">${+dd.slice(5,7)}/${+dd.slice(8,10)} 만기</text>`; } }
   FUT_SER.slice().reverse().forEach(d=>{ const pts=C[d.k].map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
     s+=`<polyline fill="none" stroke="${d.col}" stroke-width="${d.w}" stroke-linejoin="round" points="${pts}"/>`; });
   FUT_SER.forEach(d=>{ const v=C[d.k][n-1]; s+=`<circle cx="${X(n-1).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${d.col}"/><text x="${(X(n-1)+6).toFixed(1)}" y="${(Y(v)+4).toFixed(1)}" font-size="11" font-weight="700" fill="${d.col}">${futFmt(v)}</text>`; });
@@ -13126,7 +13133,7 @@ function futRender(){
    +`<div class="nb-leg"><span><i style="background:#ef5350"></i>순매수</span><span><i style="background:#2e9e4f"></i>순매도</span><span><i style="background:none;border:1.2px solid #aeb4c4"></i>만기일</span></div>`
    +futSvgBars(R, EX)
    +`<div class="nb-h2">선물 누적순매수 및 외국인 만기 후 누적</div>`
-   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm}</span>`).join('')}<span><i style="background:${FUT_BAL_UP};opacity:.6;margin-right:2px"></i><i style="background:${FUT_BAL_DN};opacity:.6"></i>외국인 만기 후 누적</span></div>`
+   +`<div class="nb-leg">${FUT_SER.map(d=>`<span><i style="background:${d.col}"></i>${d.nm}</span>`).join('')}<span><i style="background:${FUT_BAL_UP};opacity:.6;margin-right:2px"></i><i style="background:${FUT_BAL_DN};opacity:.6"></i>외국인 만기 후 누적</span><span><i style="background:none;border-top:2px dashed ${FUT_QLINE};height:0;margin-top:5px"></i>분기 만기</span></div>`
    +futSvgCum(R, C, FUT_EST)   /* 잔고 막대 다시 그림 (2026-12-19) — 0 위 황토색 · 아래 파랑 */
    +`<div class="fu-read">`
    +`<p><b>외국인 포지션</b> <span style="color:#aeb4c4">(매매 기준)</span> — ${V.lines[0]}</p>${V.lines.slice(1).map(t=>`<p>${t}</p>`).join('')}`
@@ -23210,7 +23217,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v4';
+const KG_APP_VER = '12.20.-v5';
 const KG_APP_BUILD = KG_APP_VER + ' 유동성: 하루 한 번 받아 저장 (워커 v25 이상)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
