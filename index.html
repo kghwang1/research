@@ -12204,6 +12204,7 @@ function ecoCr4Watch(){
            {k:'c4wbb', nm:'BB', col:'#3fb950', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, r.bb, r.d])},
            {k:'c4wba', nm:'BBB−AA', col:'#5aa9ff', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, +(r.bbb-r.aa).toFixed(2), r.d])}];
   const hl=[{v:2.5, col:'#3fb950', txt:'BB 2.5 — 우량 하이일드로 번짐', left:1}, {v:0.8, col:'#5aa9ff', txt:'BBB−AA 0.8 — 투자적격까지 번짐', left:1}, {v:mp(11.8), col:'#ef5350', txt:'CCC−BB 11.8 (11월 고점)'}];
+  { const ord=['c4wbb','c4wcb','c4wba']; S.sort((x,y)=>ord.indexOf(x.k)-ord.indexOf(y.k)); }   /* 범례 BB · CCC−BB · BBB−AA (기본 그래프 순서와 같게, 2026-12-20) */
   cpiSvg('ecoChC4', S, {hl, lo, hi, step, u:'', leg:true, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
 function ecoCr4Render(){
@@ -18943,8 +18944,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v13';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 범례 순서: CCC·BB·CCC−BB·BBB−AA·Baa−Aaa·나스닥';
+const KG_APP_VER = '12.20.-v14';
+const KG_APP_BUILD = KG_APP_VER + ' 지켜보기 범례 순서 BB·CCC−BB·BBB−AA';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
