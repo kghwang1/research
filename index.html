@@ -12194,7 +12194,7 @@ function ecoCr2Render(){
 /* 신용 위험이 번지는 순서 › 선 하나 보기 (2026-12-20 v20) — CCC−BB · BBB−AA · Baa−Aaa 단추
    기본 그래프의 왼쪽·오른쪽 눈금과 CCC·BB 막대는 그대로 두고, 선은 고른 것 하나만 + 그 선의 기준선 4개(지금보다 높은 선 하나 이상).
    기준선은 모두 앱 자료에서 계산(평균·사건 때 최고·기간 최고) — 공식 기준 아님. 눈금 밖 기준선은 그리지 않음 */
-const C4_FOC={cb:{k:'c4cb', nm:'CCC−BB', col:'#ff6b81'}, ba:{k:'c4ba', nm:'BBB−AA', col:'#5aa9ff'}, gap:{k:'c4gap', nm:'Baa−Aaa', col:'#f2c800'}};
+const C4_FOC={cb:{k:'c4cb', nm:'CCC−BB', col:'#ff6b81', bars:['c4ccc','c4bb']}, ba:{k:'c4ba', nm:'BBB−AA', col:'#5aa9ff', bars:['c4bb','c4aa']}, gap:{k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', bars:['c4bb','c4aa']}};   /* 막대는 그 선과 가까운 등급 2개 (v22) */
 let C4_FOCUS=''; try{ C4_FOCUS=localStorage.getItem('kg_c4focus')||''; if(!C4_FOC[C4_FOCUS]) C4_FOCUS=''; }catch(e){}
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-c4f]'); if(!b) return;
   const k=b.dataset.c4f; C4_FOCUS=(C4_FOCUS===k)?'':k; try{ localStorage.setItem('kg_c4focus', C4_FOCUS); }catch(e2){}
@@ -12229,6 +12229,8 @@ function ecoCr4Render(){
   const cmax=Math.max(1, ...Rw.map(r=>r.ccc)), st2=Math.max(1, Math.ceil(cmax*1.05/n)), hi2=n*st2, mp=v=>lo+v/hi2*(hi-lo);
   let S=[{k:'c4ccc', nm:'CCC', col:'#ef5350', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.85, pts:R.map(r=>[r.t, mp(r.ccc), r.d, r.ccc])},
            {k:'c4bb',  nm:'BB',  col:'#3fb950', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.9,  pts:R.map(r=>[r.t, mp(r.bb), r.d, r.bb])},
+           /* AA 막대 (2026-12-20 v22) — 같은 오른쪽 눈금, BB 위에 겹쳐 맨 아래 */
+           {k:'c4aa',  nm:'AA',  col:'#b48cff', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.95, pts:R.map(r=>[r.t, mp(r.aa), r.d, r.aa])},
            {k:'c4ba',  nm:'BBB−AA', col:'#5aa9ff', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, +(r.bbb-r.aa).toFixed(2), r.d])},
            {k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', dec:2, u:'%p', side:'L', pts:GAP},
            /* CCC−BB 격차 (2026-12-18) — 오른쪽 눈금(CCC·BB 막대와 같은 축). 벌어지면 '선별 중', 좁혀지며 둘 다 오르면 '번지는 중' */
@@ -12238,11 +12240,11 @@ function ecoCr4Render(){
   if(CPI_ST.idx && CPI_ST.idx.nq){ let pk=0; const a=CPI_ST.idx.nq.filter(p=>p[3]>0).map(p=>{ if(p[3]>pk) pk=p[3]; return [p[0], (p[3]/pk-1)*100, p[2]]; }).filter(p=>p[0]>=CPI_T0);
     if(a.length>2){ const mn=Math.min(-5, ...a.map(p=>p[1]));
       S.push({k:'c4nq', nm:'나스닥 고점 대비', col:'#9aa0a6', lc:NQ_LC, sw:NQ_SW, top:1, raw:1, dec:1, u:'%', pts:a.map(p=>[p[0], lo+(hi-lo)*(0.08+0.84*(p[1]-mn)/(-mn)), p[2], p[1]])}); } }
-  { const ord=['c4ccc','c4bb','c4cb','c4ba','c4gap']; S.sort((x,y)=>((ord.indexOf(x.k)+1)||99)-((ord.indexOf(y.k)+1)||99)); }   /* 범례 순서 CCC · BB · CCC−BB · BBB−AA · Baa−Aaa · 나스닥(마지막, cpiSvg 가 붙임) (2026-12-20) */
+  { const ord=['c4ccc','c4bb','c4aa','c4cb','c4ba','c4gap']; S.sort((x,y)=>((ord.indexOf(x.k)+1)||99)-((ord.indexOf(y.k)+1)||99)); }   /* 범례 순서 CCC · BB · CCC−BB · BBB−AA · Baa−Aaa · 나스닥(마지막, cpiSvg 가 붙임) (2026-12-20) */
   /* 기본 그래프 기준선 = BBB−AA 0.67(2024.8 엔캐리 청산 때) 하나만 (2026-12-20) — 나머지 기준선은 단추 화면에서 */
   let HL=(lo<=0.67 && hi>=0.67)?[{v:0.67, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.67 — 엔캐리 청산 때 (2024.8)', left:1}]:[];
   if(C4_FOCUS){   /* 선 하나 보기 — 눈금·막대는 위에서 정한 그대로 */
-    const F=C4_FOC[C4_FOCUS]; S=S.filter(se=>se.k==='c4ccc' || se.k==='c4bb' || se.k===F.k);
+    const F=C4_FOC[C4_FOCUS]; S=S.filter(se=>F.bars.includes(se.k) || se.k===F.k);
     const A=C4_FOCUS==='gap'?GAP.map(p=>[p[2], p[1]]):R.map(r=>[r.d, +(C4_FOCUS==='cb'?r.ccc-r.bb:r.bbb-r.aa).toFixed(2)]);
     const cur=A[A.length-1][1], toY=v=>C4_FOCUS==='cb'?mp(v):v, ok=v=>{ const y=toY(v); return y>=lo && y<=hi; };
     let C=c4Refs(C4_FOCUS, A).filter(c=>ok(c[0]));
@@ -18963,8 +18965,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v21';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 단추 기준선: 흰 글자·밝은 회색 선';
+const KG_APP_VER = '12.20.-v22';
+const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서: AA 막대 추가 · 단추 화면 막대는 가까운 등급 2개';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
