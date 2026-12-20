@@ -3344,7 +3344,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="pmi-sub" style="padding:0 2px 8px;font-size:14.3px;font-weight:700;color:#f2c800">신용 위험이 번지는 순서 — <i style="font-style:normal;color:#ef5350">CCC</i> · <i style="font-style:normal;color:#3fb950">BB</i> · <i style="font-style:normal;color:#5aa9ff">BBB−AA</i> · <i style="font-style:normal;color:#f2c800">Baa−Aaa</i></div><!-- 제목 아래로 옮김 (2026-12-18) -->
    <div class="eco-cbgap" id="ecoCbGap"></div><!-- CCC−BB 격차 한 줄 (2026-12-18) -->
    <div class="eco-gc" id="ecoGgCr" style="--n:4"></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="eco-hrow rsp-row"><span class="eco-sp" style="margin-right:auto"><button data-c4f="cb" title="CCC−BB 선과 사건 기준선만">CCC−BB</button><button data-c4f="ba" title="BBB−AA 선과 사건 기준선만">BBB−AA</button><button data-c4f="gap" title="Baa−Aaa 선과 사건 기준선만">Baa−Aaa</button></span><span class="eco-sp rsp" data-rk="c4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChC4"></div><div class="pmi-sub" style="padding:2px 10px 8px;color:#c5cad8">기본 그래프 기준선 = <b style="color:#5aa9ff">BBB−AA 0.67</b>(엔캐리 청산 때) 하나 · 단추를 누르면 그 선과 사건 기준선(최근 사건 때 최고치) · CCC−BB 는 지금보다 높은 <b style="color:#ffb3c0">앱 자료 최고치</b>도 · <b style="color:#ff6b81">CCC−BB 7.84</b>(2024년 8월 엔캐리 청산, 8/9 주)·<b style="color:#ff6b81">8.09</b>(2025년 4월 관세 충격, 4/11 주) · <b style="color:#5aa9ff">BBB−AA 0.67</b>(엔캐리, 8/9 주)·<b style="color:#5aa9ff">0.77</b>(관세, 4/11·4/18 주) · <b style="color:#f2c800">Baa−Aaa 0.73</b>(2024년 8월·2025년 4월 월값) · 공식 기준이 아니라 앱 자료(2023.12~)에서 정함</div><!-- 2026-12-20 --></div>
+   <div class="ixa-card" style="margin-top:10px"><div class="eco-hrow rsp-row"><span class="eco-sp" style="margin-right:auto"><button data-c4f="cb" title="CCC−BB 선과 사건 기준선만">CCC−BB</button><button data-c4f="ba" title="BBB−AA 선과 사건 기준선만">BBB−AA</button><button data-c4f="gap" title="Baa−Aaa 선과 사건 기준선만">Baa−Aaa</button></span><span class="eco-sp rsp" data-rk="c4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChC4"></div><div class="pmi-sub" style="padding:2px 10px 8px;color:#c5cad8">기본 그래프 기준선 = <b style="color:#5aa9ff">BBB−AA 0.67</b>(엔캐리 청산 때) 하나 · 단추를 누르면 눈금·CCC·BB 막대는 그대로, 선은 그 하나와 기준선 4개(평균·사건 때·최고, 지금보다 높은 선 포함, 눈금 밖은 생략) · <b style="color:#ff6b81">CCC−BB 7.84</b>(2024년 8월 엔캐리 청산, 8/9 주)·<b style="color:#ff6b81">8.09</b>(2025년 4월 관세 충격, 4/11 주) · <b style="color:#5aa9ff">BBB−AA 0.67</b>(엔캐리, 8/9 주)·<b style="color:#5aa9ff">0.77</b>(관세, 4/11·4/18 주) · <b style="color:#f2c800">Baa−Aaa 0.73</b>(2024년 8월·2025년 4월 월값) · 공식 기준이 아니라 앱 자료(2023.12~)에서 정함</div><!-- 2026-12-20 --></div>
    <!-- 신용 스프레드 순서 (2026-12-17): 카드 4개 → 신용 위험이 번지는 순서 → 신호등 → 장기 흐름(+읽기) · 등급간 위험 수당 그래프는 번지는 순서와 겹쳐 삭제(CCC·BBB−AA 같고, CCC−BB 는 막대 위 붉은 부분) -->
    <div class="eco-sum" id="ecoCrSig" style="margin-top:10px"></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><div class="eco-hrow"><b>금리 스프레드 장기 흐름</b><span class="eco-sp"><button data-elsp="30">30년</button></span></div></div><div id="ecoLegBaa" class="cpi-leg"></div><div id="ecoChBaa"></div><div class="i2-zl" id="ecoZlBaa"></div></div>
@@ -12191,39 +12191,33 @@ function ecoCr2Render(){
 /* 신용 위험이 번지는 순서 한 그래프 (2026-12-12) — CCC·BB 겹친 막대(오른쪽) + BBB−AA·Baa−Aaa 선(왼쪽) + 나스닥 흰 점선(높낮이만) */
 /* 신용 위험이 번지는 순서 › 지켜보기 (2026-12-18) — BB(왼쪽) · BBB−AA(왼쪽) · CCC−BB(오른쪽) 세 선과 지켜볼 선만:
    BB 2.5(하이일드 우량까지 번짐) · BBB−AA 0.77(2025.4 관세 충격 때 최고, 2026-12-20 0.8→0.77) · CCC−BB 7.84(2024.8 엔캐리 청산)·8.09(2025.4 관세 충격) — 예전 11.8(11월 고점)에서 바꿈 (2026-12-20) */
-/* 신용 위험이 번지는 순서 › 하나만 보기 (2026-12-20, 예전 '지켜보기' 대신) — CCC−BB · BBB−AA · Baa−Aaa 단추
-   누르면 그 선과 사건 기준선만(나머지 감춤), 다시 누르면 전체. 기준선 = 앱 자료에서 사건 때 최고치(월별 Baa−Aaa 는 그달 값):
-   CCC−BB 7.84(2024.8 엔캐리 청산, 8/9 주)·8.09(2025.4 관세 충격, 4/11 주) · BBB−AA 0.67(엔캐리, 8/9 주)·0.77(관세, 4/11·4/18 주) · Baa−Aaa 0.73(2024년 8월·2025년 4월 같은 값) */
-const C4_FOC={
-  cb: {nm:'CCC−BB', col:'#ff6b81', ev:[[7.84,'엔캐리 청산 때 (2024.8)'],[8.09,'관세 충격 때 (2025.4)']]},
-  ba: {nm:'BBB−AA', col:'#5aa9ff', ev:[[0.67,'엔캐리 청산 때 (2024.8)'],[0.77,'관세 충격 때 (2025.4)']]},
-  gap:{nm:'Baa−Aaa', col:'#f2c800', ev:[[0.73,'엔캐리 청산·관세 충격 때 (2024.8·2025.4 월값)']]}
-};
+/* 신용 위험이 번지는 순서 › 선 하나 보기 (2026-12-20 v20) — CCC−BB · BBB−AA · Baa−Aaa 단추
+   기본 그래프의 왼쪽·오른쪽 눈금과 CCC·BB 막대는 그대로 두고, 선은 고른 것 하나만 + 그 선의 기준선 4개(지금보다 높은 선 하나 이상).
+   기준선은 모두 앱 자료에서 계산(평균·사건 때 최고·기간 최고) — 공식 기준 아님. 눈금 밖 기준선은 그리지 않음 */
+const C4_FOC={cb:{k:'c4cb', nm:'CCC−BB', col:'#ff6b81'}, ba:{k:'c4ba', nm:'BBB−AA', col:'#5aa9ff'}, gap:{k:'c4gap', nm:'Baa−Aaa', col:'#f2c800'}};
 let C4_FOCUS=''; try{ C4_FOCUS=localStorage.getItem('kg_c4focus')||''; if(!C4_FOC[C4_FOCUS]) C4_FOCUS=''; }catch(e){}
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-c4f]'); if(!b) return;
   const k=b.dataset.c4f; C4_FOCUS=(C4_FOCUS===k)?'':k; try{ localStorage.setItem('kg_c4focus', C4_FOCUS); }catch(e2){}
   try{ rspWith('c4', ecoCr4Render); }catch(e3){ console.error(e3); } });
-function ecoCr4Focus(k){
-  const F=C4_FOC[k], inW=t=>t>=CPI_T0-14*86400000 && t<=CPI_T1+14*86400000;
-  let P;
-  if(k==='gap'){ const AA=Object.fromEntries(ECO_AAA.map(r=>[r[0],r[1]])); P=ECO_BAA.filter(r=>AA[r[0]]!=null).map(r=>[cpiMid(r[0]), +(r[1]-AA[r[0]]).toFixed(2), r[0].replace('-','.')]); }
-  else P=ECO_CR.map(r=>[Date.parse(r[0]), +(k==='cb'?r[4]-r[3]:r[2]-r[1]).toFixed(2), r[0].replace(/-/g,'.')]);
-  const V=P.filter(p=>inW(p[0])).map(p=>p[1]).concat(F.ev.map(e=>e[0])).concat(k==='cb'&&P.length?[Math.max(...P.map(p=>p[1]))]:[]); if(!V.length) return;
-  let lo=Math.min(...V), hi=Math.max(...V); const pad=(hi-lo)*0.12||0.1; lo-=pad; hi+=pad;
-  const raw=(hi-lo)/6, mag=Math.pow(10,Math.floor(Math.log10(raw))), step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);
-  lo=Math.max(0, Math.floor(lo/step)*step); hi=Math.ceil(hi/step)*step;
-  const S=[{k:'c4f'+k, nm:F.nm, col:F.col, dec:2, u:'%p', pts:P}];
-  const hl=F.ev.map((e,i)=>({v:e[0], col:F.col, tcol:F.col, txt:F.nm+' '+e[0]+' — '+e[1], left:i===0?1:0}));
-  /* CCC−BB — 지금 값보다 높은 기준선 (2026-12-20): 사건 기준선이 모두 지금보다 낮으면 앱 자료(2023.12~) 안 최고치를 위쪽 기준선으로.
-     그보다 앞(2020 코로나 등)은 FRED 가 ICE 자료를 3년만 주어 앱에 없음 — 지어내지 않는다 */
-  if(k==='cb' && P.length){ const cur=P[P.length-1][1]; let pk=P[0]; P.forEach(q=>{ if(q[1]>pk[1]) pk=q; });
-    if(pk[1]>cur && !F.ev.some(e=>e[0]>=pk[1])) hl.push({v:pk[1], col:'#ffb3c0', tcol:'#ffb3c0', txt:'CCC−BB '+pk[1].toFixed(2)+' — 앱 자료 최고 ('+pk[2]+' 주) · 지금 '+cur.toFixed(2), left:1}); }
-  cpiSvg('ecoChC4', S, {hl, lo, hi, step, u:'', leg:true, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
+/* 기준선 후보 [값, 설명] — 작은 값부터. A = [[날짜글자, 값]] 전체 자료 */
+function c4Refs(k, A){
+  const avg=a=>a.reduce((x,r)=>x+r[1],0)/a.length, top=a=>a.reduce((m,r)=>r[1]>m[1]?r:m, a[0]);
+  const inR=(a0,a1)=>A.filter(r=>r[0]>=a0 && r[0]<a1), pk=(a0,a1,txt)=>{ const w=inR(a0,a1); if(!w.length) return null; const t=top(w); return [t[1], txt+' ('+t[0]+')']; };
+  let C=[];
+  if(k==='gap'){
+    C=[pk('2024.08','2024.09','엔캐리 청산·관세 충격 때'), [+avg(A).toFixed(2), '장기 평균 ('+A[0][0].slice(0,4)+'~)'],
+       pk('2022','2023','금리 급등기 최고'), pk('2020','2021','코로나 충격 최고'), pk('2008','2010','금융위기 최고')];
+  } else {
+    const t=top(A), bt=A.reduce((m,r)=>r[1]<m[1]?r:m, A[0]);
+    /* CCC−BB 는 평균(7.33)이 사건 선(7.84·8.09)과 겹쳐 글자가 포개지므로 최저로 */
+    C=[k==='cb'?[bt[1], '앱 자료 최저 ('+bt[0]+' 주)']:[+avg(A).toFixed(2), '평균 ('+A[0][0].slice(0,7)+'~)'], pk('2024.08','2024.08.31','엔캐리 청산 때'), pk('2025.04','2025.04.31','관세 충격 때'),
+       [t[1], '앱 자료 최고 ('+t[0]+' 주)']];
+  }
+  return C.filter(Boolean).sort((x,y)=>x[0]-y[0]);
 }
 function ecoCr4Render(){
   if(!$('#ecoChC4')) return;
   $$('[data-c4f]').forEach(b=>b.classList.toggle('on', b.dataset.c4f===C4_FOCUS));
-  if(C4_FOCUS) return ecoCr4Focus(C4_FOCUS);
   const inW=t=>t>=CPI_T0-14*86400000 && t<=CPI_T1+14*86400000;
   const R=ECO_CR.map(r=>({t:Date.parse(r[0]), d:r[0].replace(/-/g,'.'), aa:r[1], bbb:r[2], bb:r[3], ccc:r[4]}));
   const AA=Object.fromEntries(ECO_AAA.map(r=>[r[0],r[1]])), GAP=ECO_BAA.filter(r=>AA[r[0]]!=null).map(r=>[cpiMid(r[0]), +(r[1]-AA[r[0]]).toFixed(2), r[0].replace('-','.')]);
@@ -12233,7 +12227,7 @@ function ecoCr4Render(){
   const LV=[...Rw.map(r=>r.bbb-r.aa), ...Gw.map(p=>p[1])], lmin0=LV.length?Math.min(...LV):0, wide=ECO_SPAN>=3, lmax0=Math.max(wide?1.0:0, LV.length?Math.max(...LV):0.8), rg=Math.max(0.1, lmax0-lmin0);
   const lst=rg<=0.5?0.05:(rg<=1.2?0.1:0.2), lo=Math.max(0, Math.floor((lmin0-rg*0.08)/lst)*lst), hi=Math.ceil((lmax0+rg*0.08)/lst)*lst, n=Math.round((hi-lo)/lst);
   const cmax=Math.max(1, ...Rw.map(r=>r.ccc)), st2=Math.max(1, Math.ceil(cmax*1.05/n)), hi2=n*st2, mp=v=>lo+v/hi2*(hi-lo);
-  const S=[{k:'c4ccc', nm:'CCC', col:'#ef5350', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.85, pts:R.map(r=>[r.t, mp(r.ccc), r.d, r.ccc])},
+  let S=[{k:'c4ccc', nm:'CCC', col:'#ef5350', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.85, pts:R.map(r=>[r.t, mp(r.ccc), r.d, r.ccc])},
            {k:'c4bb',  nm:'BB',  col:'#3fb950', bar:lo, wk:1, raw:1, dec:2, u:'%p', barOp:.9,  pts:R.map(r=>[r.t, mp(r.bb), r.d, r.bb])},
            {k:'c4ba',  nm:'BBB−AA', col:'#5aa9ff', dec:2, u:'%p', side:'L', pts:R.map(r=>[r.t, +(r.bbb-r.aa).toFixed(2), r.d])},
            {k:'c4gap', nm:'Baa−Aaa', col:'#f2c800', dec:2, u:'%p', side:'L', pts:GAP},
@@ -12246,7 +12240,18 @@ function ecoCr4Render(){
       S.push({k:'c4nq', nm:'나스닥 고점 대비', col:'#9aa0a6', lc:NQ_LC, sw:NQ_SW, top:1, raw:1, dec:1, u:'%', pts:a.map(p=>[p[0], lo+(hi-lo)*(0.08+0.84*(p[1]-mn)/(-mn)), p[2], p[1]])}); } }
   { const ord=['c4ccc','c4bb','c4cb','c4ba','c4gap']; S.sort((x,y)=>((ord.indexOf(x.k)+1)||99)-((ord.indexOf(y.k)+1)||99)); }   /* 범례 순서 CCC · BB · CCC−BB · BBB−AA · Baa−Aaa · 나스닥(마지막, cpiSvg 가 붙임) (2026-12-20) */
   /* 기본 그래프 기준선 = BBB−AA 0.67(2024.8 엔캐리 청산 때) 하나만 (2026-12-20) — 나머지 기준선은 단추 화면에서 */
-  cpiSvg('ecoChC4', S, {hl:(lo<=0.67 && hi>=0.67)?[{v:0.67, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.67 — 엔캐리 청산 때 (2024.8)', left:1}]:[], lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
+  let HL=(lo<=0.67 && hi>=0.67)?[{v:0.67, col:'#5aa9ff', tcol:'#5aa9ff', txt:'BBB−AA 0.67 — 엔캐리 청산 때 (2024.8)', left:1}]:[];
+  if(C4_FOCUS){   /* 선 하나 보기 — 눈금·막대는 위에서 정한 그대로 */
+    const F=C4_FOC[C4_FOCUS]; S=S.filter(se=>se.k==='c4ccc' || se.k==='c4bb' || se.k===F.k);
+    const A=C4_FOCUS==='gap'?GAP.map(p=>[p[2], p[1]]):R.map(r=>[r.d, +(C4_FOCUS==='cb'?r.ccc-r.bb:r.bbb-r.aa).toFixed(2)]);
+    const cur=A[A.length-1][1], toY=v=>C4_FOCUS==='cb'?mp(v):v, ok=v=>{ const y=toY(v); return y>=lo && y<=hi; };
+    let C=c4Refs(C4_FOCUS, A).filter(c=>ok(c[0]));
+    const up=C.filter(c=>c[0]>cur), dn=C.filter(c=>c[0]<=cur);
+    C=dn.slice(Math.max(0, dn.length-(4-Math.min(up.length,1)))).concat(up).slice(0,4);   /* 지금보다 높은 선 하나 이상 */
+    const u1=C.find(c=>c[0]>cur);   /* 지금 값이 아직 못 닿은 선 중 가장 가까운 것에 표시 */
+    HL=C.map((c,i)=>({v:toY(c[0]), col:F.col, tcol:F.col, txt:F.nm+' '+c[0].toFixed(2)+' — '+c[1]+(c===u1?' · 지금('+cur.toFixed(2)+')보다 위':''), left:i%2===0?1:0}));
+  }
+  cpiSvg('ecoChC4', S, {hl:HL, lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
 function ecoCrRender(){
   try{ ecoCr2Render(); }catch(e){ console.error('[eco cr2]', e); }
@@ -18958,8 +18963,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v19';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서: 기본 기준선 BBB−AA 0.67 하나 · CCC−BB 단추에 지금보다 높은 최고치 선 · 나스닥 긴 자료 대체';
+const KG_APP_VER = '12.20.-v20';
+const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 단추: 기본 눈금·막대 유지, 선 하나 + 기준선 4개';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
