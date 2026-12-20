@@ -512,7 +512,7 @@
   .ft-btn.active{background:#1f6feb;border-color:#1f6feb;color:#fff}
   .ft-idx{background:#161b22;border:1px solid #30363d;color:#8b949e;padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer}
   .ft-idx.active{background:#8957e5;border-color:#8957e5;color:#fff}
-  #ftrendCanvas,#ftrendCanvas0,#ftrendCanvas1,#ftrendCanvas2{width:100%;height:160px;display:block}
+  #ftrendCanvas,#ftrendCanvasC,#ftrendCanvas0,#ftrendCanvas1,#ftrendCanvas2{width:100%;height:160px;display:block}
   .ftrend-note{font-size:10px;color:#6e7681;margin-top:6px;text-align:center}
   .ftrend-label{font-size:11px;font-weight:700;color:#8b949e;margin:8px 0 2px 2px}
   .ftop-box{background:#12151c;border:1px solid #1e2430;border-radius:12px;padding:12px;margin:10px 12px}
@@ -3168,13 +3168,16 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <div class="ftrend-head">
       <div class="ftrend-toggle">
         <button class="ft-b ft-mkt" id="ftMkt" type="button" data-idx="kospi" title="누르면 코스피 ↔ 코스닥">코스피 ⇄</button>
-        <button class="ft-b active" data-mode="net">순매수</button>
-        <button class="ft-b" data-mode="cumul">누적</button>
         <select id="ftrendPeriod" class="per-sel" title="기간"><option value="1" selected>1개월</option><option value="3">3개월</option><option value="6">6개월</option><option value="12">12개월</option><option value="24">2년</option><option value="36">3년</option></select>
       </div>
     </div>
+    <!-- 2026-12-20: 순매수·누적을 단추로 바꾸지 않고 두 그래프로 나눠 함께 보여 준다 -->
+    <div class="nb-h2">순매수 (억원)</div>
     <canvas id="ftrendCanvas"></canvas>
     <div class="ftrend-legend" id="ftrendLegend"></div>
+    <div class="nb-h2">누적 순매수 (억원) — 고른 기간 첫날부터</div>
+    <canvas id="ftrendCanvasC"></canvas>
+    <div class="ftrend-legend" id="ftrendLegendC"></div>
     <div class="ftrend-note" id="ftrendNote">불러오는 중…</div>
   </div>
 
@@ -14059,7 +14062,7 @@ function updateFtrendNote(){
     return;
   }
   const idxL = ftrendIdx === 'kospi' ? '코스피' : '코스닥';
-  const modeL = ftrendMode === 'cumul' ? '누적 순매수' : '순매수';
+  const modeL = '순매수 · 누적 순매수';
   note.textContent = idxL + ' ' + modeL + ' (억원) · 좌축 금액 / 우축 지수';
   /* 증시자금동향 종합 판정은 외국인 자료를 쓰므로, 자료가 들어오면 다시 쓴다 */
   try{ if(typeof DEP_VIEW!=='undefined' && DEP_VIEW.length) depReadOut(); }catch(e){}
@@ -14152,14 +14155,15 @@ function trdDateLabels(ctx, W, H, ax){
 function trdSetHover(date){
   trdHoverDate = date || null;
   try{ depRenderTip(depRowFor(trdHoverDate)); }catch(e){}
-  try{ drawFtrend('ftrendCanvas'); }catch(e){}
+  try{ drawFtrend('ftrendCanvas','net'); drawFtrend('ftrendCanvasC','cumul'); }catch(e){}
   try{ drawDeposit(); }catch(e){}
   try{ drawDepositAbs(); }catch(e){}
 }
 
 let ftHover = -1;
-function ftrendBind(){
-  const cv=document.getElementById('ftrendCanvas'); if(!cv||cv._bound) return; cv._bound=true;
+function ftrendBind(){ ['ftrendCanvas','ftrendCanvasC'].forEach(ftrendBind1); }
+function ftrendBind1(id){
+  const cv=document.getElementById(id); if(!cv||cv._bound) return; cv._bound=true;
   /* 짚은 자리를 날짜로 바꿔 두 그래프에 함께 알린다 */
   const on=ev=>{
     if(!FTREND_DATA) return;
@@ -14177,7 +14181,7 @@ function ftrendBind(){
     loadFtrend();
   });
   /* 화면 폭이 바뀌면(가로세로 돌리기 등) 다시 그린다 */
-  window.addEventListener('resize', ()=>{ clearTimeout(cv._rsz); cv._rsz=setTimeout(()=>drawFtrend('ftrendCanvas'), 200); });
+  window.addEventListener('resize', ()=>{ clearTimeout(cv._rsz); cv._rsz=setTimeout(()=>drawFtrend(id, id==='ftrendCanvasC'?'cumul':'net'), 200); });
   cv.addEventListener('mousemove', on);
   cv.addEventListener('mouseleave', ()=>{ trdSetHover(null); });
   cv.addEventListener('touchstart', on, {passive:true});
@@ -14187,11 +14191,13 @@ function drawFtrendAll(){
   ftrendBind();
   updateFtrendNote();
   renderFtrendLegend();
-  drawFtrend('ftrendCanvas');
+  drawFtrend('ftrendCanvas','net');
+  drawFtrend('ftrendCanvasC','cumul');
   try{ if(typeof DEP_ROWS !== 'undefined' && DEP_ROWS.length) drawDeposit(); }catch(e){}   // 기간·폭을 맞춰 함께 갱신
 }
-function renderFtrendLegend(){
-  const el=document.getElementById('ftrendLegend'); if(!el) return;
+function renderFtrendLegend(){ renderFtrendLegend1('ftrendLegend','net'); renderFtrendLegend1('ftrendLegendC','cumul'); }
+function renderFtrendLegend1(elId, mode){
+  const el=document.getElementById(elId); if(!el) return;
   const idxName = ftrendIdx==='kospi' ? '코스피' : '코스닥';
   const idxCol  = FT_IDX_COLOR;
   const item=(nm,col,w,dash)=>`<span><i style="border-top-width:${w}px;border-top-color:${col};${dash?'border-top-style:dashed':''}"></i>${nm}</span>`;
@@ -14203,20 +14209,21 @@ function renderFtrendLegend(){
       + `<b style="color:#6e7681;font-weight:400">/</b>`
       + `<b style="color:${FT_BAR_DN};font-weight:700">순매도</b></span>`;
   el.innerHTML = FT_LINES.map(l=>
-        (ftrendMode==='net' && l.k==='foreign') ? barItem(l.n)
+        (mode==='net' && l.k==='foreign') ? barItem(l.n)
                                                 : item(l.n,l.c,Math.min(3,l.w),!!l.dash)
       ).join('')
                + item(idxName+' 지수', idxCol, 1.6, true);
 }
 
-function drawFtrend(canvasId){
+function drawFtrend(canvasId, mode){
+  const MODE = mode || ftrendMode;   /* 'net' 순매수 · 'cumul' 누적 (2026-12-20 두 그래프로 나눔) */
   const canvas = document.getElementById(canvasId || 'ftrendCanvas');
   if(!canvas) return;
   /* 탭이 숨겨져 있거나 화면 배치 전이면 clientWidth 가 0 이라 그려도 아무것도 안 보인다.
      폭이 잡힐 때까지 다음 화면 갱신 때 다시 시도한다 (최대 40번 ≈ 0.7초). */
   if(canvas.clientWidth < 50){
     canvas._wTry = (canvas._wTry || 0) + 1;
-    if(canvas._wTry < 40) requestAnimationFrame(()=>drawFtrend(canvasId));
+    if(canvas._wTry < 40) requestAnimationFrame(()=>drawFtrend(canvasId, MODE));
     return;
   }
   canvas._wTry = 0;
@@ -14265,7 +14272,7 @@ function drawFtrend(canvasId){
   const series = {};
   FT_LINES.forEach(l=>{
     let run=0;
-    series[l.k] = rows.map(r=>{ const v=valOf(r,l.k); if(ftrendMode==='cumul'){ run+=v; return run; } return v; });
+    series[l.k] = rows.map(r=>{ const v=valOf(r,l.k); if(MODE==='cumul'){ run+=v; return run; } return v; });
   });
 
   // 좌축 범위 (0 중심 대칭)
@@ -14321,7 +14328,7 @@ function drawFtrend(canvasId){
      선으로 그리면 0선을 위아래로 지나도 방향이 눈에 안 들어와서 바꿨다.
      축이 급등일 하나에 끌려가 값이 작은 날은 1~2px 밖에 안 되므로
      최소 높이를 두어 색만이라도 보이게 한다. 기관·지수는 그대로 선이다. */
-  const ftBars = (ftrendMode==='net');
+  const ftBars = (MODE==='net');
   /* 겹칠 때 무엇이 위로 오는가.
      순매수 모드는 지수(이미 그림) → 기관 선 → 외국인 막대 순으로 쌓아 막대가 가장 위에 온다.
      누적 모드는 종전 순서(외국인 → 기관)를 그대로 둔다. */
@@ -23203,7 +23210,7 @@ const FCST_SEED = {
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v3';
+const KG_APP_VER = '12.20.-v4';
 const KG_APP_BUILD = KG_APP_VER + ' 유동성: 하루 한 번 받아 저장 (워커 v25 이상)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
