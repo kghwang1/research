@@ -435,6 +435,9 @@
   .rsp-tk b{font-weight:700;width:0;display:flex;justify-content:center;white-space:nowrap;cursor:pointer}
   .rsp-tk b:first-child{justify-content:flex-start;width:auto}.rsp-tk b:last-child{justify-content:flex-end;width:auto}
   .rsp-tk b.on{color:#f2c800}
+  .eco-sp .gsl{width:210px;vertical-align:middle;margin-right:6px}
+  .rsp-sl .rsp-tk b{font-size:10.5px !important;color:#8a90a0}.rsp-sl .rsp-tk b.on{color:#f2c800}
+  .nq-tg.nq-hd{display:inline-flex;padding:0;margin:0 10px 0 0;align-self:center}
   .eco-sp.i2hy{margin-left:auto;margin-right:6px}
   .eco-sp.i2hy button.on{background:#4fc3a1;border-color:#4fc3a1;color:#06241c}   /* 하이일드만 보기 (2026-12-18) */
   #trdIdx2.hyonly .i2-mv{display:none}
@@ -12565,9 +12568,25 @@ function rspMark(){ $$('.rsp-drum[data-rk]').forEach(w=>{ const i=Math.max(0, RS
   $$('.rsp[data-rk]').forEach(w=>{ const n=rspN(w.dataset.rk); w.querySelectorAll('[data-rsp]').forEach(b=>b.classList.toggle('on', +b.dataset.rsp===n)); }); }
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-rsp]'); if(!b) return; const w=b.closest('[data-rk]'); if(!w) return;
   RSP[w.dataset.rk]=+b.dataset.rsp; try{ localStorage.setItem(RSP_KEY, JSON.stringify(RSP)); }catch(e2){}
-  rspMark(); const k=w.dataset.rk;
+  rspMark(); try{ spSlSync(); }catch(e4){} const k=w.dataset.rk;
   if(k==='i2a'||k==='i2b'){ try{ i2Render(); }catch(e3){ console.error(e3); } } else if(/^lq/.test(k)){ try{ lqRender(); }catch(e3){ console.error(e3); } } else { try{ ecoCrRender(); }catch(e3){ console.error(e3); } } });
-function ecoSpanMark(){ try{ rspMark(); }catch(e){} $$('[data-efc]').forEach(b=>b.classList.toggle('on', ecoFcOn())); $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
+/* 경제 메뉴 기간 단추 → 슬라이더 (2026-12-20 v33) — 단추는 숨겨 두고 슬라이더가 그 단추를 눌러 준다(기존 동작 그대로) */
+function spSlBuild(){
+  $$('#economy .eco-sp').forEach(sp=>{ if(sp.dataset.slb) return;
+    const bs=[...sp.children].filter(b=>b.tagName==='BUTTON' && (b.hasAttribute('data-rsp') || b.hasAttribute('data-esp'))); if(bs.length<2) return;
+    sp.dataset.slb='1'; const w=document.createElement('span'); w.className='rsp-sl gsl';
+    w.innerHTML='<input type="range" min="0" max="'+(bs.length-1)+'" step="1" aria-label="기간"><span class="rsp-tk">'+bs.map(b=>'<b>'+b.textContent+'</b>').join('')+'</span>';
+    sp.insertBefore(w, bs[0]); bs.forEach(b=>b.style.display='none'); w._bs=bs;
+    const inp=w.querySelector('input'); inp.addEventListener('input', ()=>{ const b=bs[+inp.value]; if(b && !b.classList.contains('on')) b.click(); spSlSync(); });
+    w.querySelectorAll('.rsp-tk b').forEach((t,i)=>t.addEventListener('click', ()=>{ bs[i].click(); spSlSync(); })); });
+  spSlSync();
+}
+function spSlSync(){ $$('.gsl').forEach(w=>{ if(!w._bs) return; const i=w._bs.findIndex(b=>b.classList.contains('on')); if(i<0) return; const inp=w.querySelector('input'); if(+inp.value!==i) inp.value=i; w.querySelectorAll('.rsp-tk b').forEach((t,j)=>t.classList.toggle('on', j===i)); }); }
+/* 나스닥 단추를 그 카드의 기간 슬라이더 앞으로 (v33) — 그래프를 다시 그릴 때마다 옮김 */
+function nqPlace(){ $$('#economy .nq-tg:not(.nq-hd)').forEach(el=>{ const card=el.closest('.ixa-card'); const sl=card && card.querySelector('.eco-hrow .rsp-sl'); if(!sl) return;
+  card.querySelectorAll('.nq-hd').forEach(x=>x.remove()); el.classList.add('nq-hd'); const at=sl.closest('.eco-sp')&&sl.closest('.eco-sp')!==sl?sl:sl; at.parentNode.insertBefore(el, at); }); }
+try{ const ec=document.getElementById('economy'); if(ec) new MutationObserver(()=>{ try{ nqPlace(); }catch(e){} }).observe(ec, {childList:true, subtree:true}); }catch(e){}
+function ecoSpanMark(){ try{ rspMark(); }catch(e){} try{ spSlBuild(); }catch(e){} $$('[data-efc]').forEach(b=>b.classList.toggle('on', ecoFcOn())); $$('[data-esp]').forEach(b=>b.classList.toggle('on', +b.dataset.esp===ECO_SPAN)); $$('.eco-spl').forEach(e=>e.textContent=ecoSpanLbl()); }
 /* 경제 그래프 날짜 줄 (2026-12-14) — 그래프 바로 아래에 지표마다 '최근 기록 날짜 → 다음 날짜(발표일)'.
    발표일은 공식 일정표에서 확인한 날(ECO_REL) 우선, 없으면 관례로 짐작한 날(~ 표시).
    발표일이 지났는데 앱 자료가 그대로면 붉은 글씨 '갱신 필요'. */
@@ -19031,8 +19050,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v32';
-const KG_APP_BUILD = KG_APP_VER + ' 금리 스프레드: 카드 3개(CCC−BB·BBB−AA·Baa−Aaa)로 선 고르기 · 기간 슬라이더 · 나스닥 단추 글자';
+const KG_APP_VER = '12.20.-v33';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 메뉴 기간 단추 → 슬라이더 · 나스닥 단추 슬라이더 앞';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
