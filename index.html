@@ -522,7 +522,7 @@
     .eco-gc .gt{font-size:11.5px}
     .eco-gc .gn{display:none}
     .eco-gc .gb{margin-left:2px;width:15px;height:120px}
-    .eco-gc .gk span{right:auto;left:calc(100% + 8px);top:21px;transform:none;text-align:left}   /* 좁은 화면: 지켜볼 값 글자는 기둥 오른쪽, 값 상자 아래 (v38) */
+    .eco-gc .gk span{right:auto;left:calc(100% + 8px);top:auto;bottom:21px;transform:none;text-align:left;white-space:nowrap}   /* 좁은 화면: 지켜볼 값 글자는 기둥 오른쪽, 값 상자 위 (v39) */
     .eco-gc .gm b{font-size:16.5px;padding:0 3px}
     .eco-gc.nar .gm b{font-size:12px}
     .eco-gc .gd{font-size:10px;letter-spacing:-.3px;min-height:4.05em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -19071,8 +19071,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v38';
-const KG_APP_BUILD = KG_APP_VER + ' BB 기둥에 엔캐리 2.23 표시';
+const KG_APP_VER = '12.20.-v39';
+const KG_APP_BUILD = KG_APP_VER + ' 휴대폰: BB 기둥 엔캐리 글자를 값 위로';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
