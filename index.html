@@ -11848,7 +11848,7 @@ function ecoRender(){
           const d=w==null?0:+(v-w).toFixed(2);
           return ecoCard({nm:cpiMon(P[n][0])+' PPI', col:'#f2c800', sym:'dash', badge:ecoDir(d,0.05), val:v.toFixed(1), unit:'%', sub:'전월대비 '+(w==null?'—':ecoChg(d,1,'%p'))}); }catch(e){ return ''; } })()
       +(()=>{ try{ const a=ECO_BE[ECO_BE.length-1], b=ECO_BE[ECO_BE.length-2], d=+(a[1]-b[1]).toFixed(2);   /* 10년 기대 물가(FRED T10YIE 월평균) */
-          return ecoCard({nm:cpiMon(a[0])+' 기대 물가', col:'#f2c800', sym:'line', badge:ecoDir(d,0.05), val:a[1].toFixed(2), unit:'%', sub:'전월대비 '+ecoChg(d,2,'%p')}); }catch(e){ return ''; } })();
+          return ecoCard({nm:cpiMon(a[0])+' 기대 물가', col:'#c98b2b', sym:'line', badge:ecoDir(d,0.05), val:a[1].toFixed(2), unit:'%', sub:'전월대비 '+ecoChg(d,2,'%p')}); }catch(e){ return ''; } })();
   }
   /* 고용 카드 4칸 (2026-12-05) */
   if($('#ecoNowJ')){
@@ -11939,7 +11939,7 @@ function ecoRender(){
   }
   /* 기대 물가 vs 실제 물가 (2026-12-17) — 시장 기대(10년 브레이크이븐)가 실제 물가(근원 PCE)와 어떻게 움직이는지, 연준 목표 2% */
   if($('#ecoChBE')){
-    const SB=[{k:'be10', nm:'10년 기대 물가', col:'#f2c800',   /* 노랑 (2026-12-21) */ mon:1, dec:2, u:'%', pts:ECO_BE.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
+    const SB=[{k:'be10', nm:'10년 기대 물가', col:'#c98b2b',   /* 황토색 (2026-12-21 v3, 앱의 황토 #c98b2b) */ mon:1, dec:2, u:'%', pts:ECO_BE.map(r=>[cpiMid(r[0]), r[1], r[0].replace('-','.')])},
               {k:'bepce', nm:'근원 PCE', col:'#4fc3a1', mon:1, dec:2, u:'%', pts:CPI_M.filter(r=>r[6]!=null).map(r=>[cpiMid(r[0]), r[6], r[0].replace('-','.')])}];
     const r=ecoRange(SB,0.5,0.1); cpiSvg('ecoChBE', SB, {lo:Math.min(1,r.lo), hi:Math.max(3.5,r.hi), step:0.5, u:'%', leg:true, hl:[{v:2, col:'#c5cad8', txt:'연준 목표 2%', left:1}]});
     const lg=se=>{ const p=ecoLastPt(se); if(!p) return ''; const j=se.pts.indexOf(p), q=se.pts[Math.max(0,j-3)];
@@ -19063,7 +19063,7 @@ const FCST_SEED_VER = '20261220a';
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
 const KG_APP_VER = '12.21.-v3';
-const KG_APP_BUILD = KG_APP_VER + ' 기대 물가 선 노랑';
+const KG_APP_BUILD = KG_APP_VER + ' 기대 물가 선 황토색';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
