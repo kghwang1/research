@@ -12249,7 +12249,7 @@ function ecoCr4Render(){
     const up=C.filter(c=>c[0]>cur), dn=C.filter(c=>c[0]<=cur);
     C=dn.slice(Math.max(0, dn.length-(4-Math.min(up.length,1)))).concat(up).slice(0,4);   /* 지금보다 높은 선 하나 이상 */
     const u1=C.find(c=>c[0]>cur);   /* 지금 값이 아직 못 닿은 선 중 가장 가까운 것에 표시 */
-    HL=C.map((c,i)=>({v:toY(c[0]), col:F.col, tcol:F.col, txt:F.nm+' '+c[0].toFixed(2)+' — '+c[1]+(c===u1?' · 지금('+cur.toFixed(2)+')보다 위':''), left:i%2===0?1:0}));
+    HL=C.map((c,i)=>({v:toY(c[0]), col:'#d8dde3', tcol:'#ffffff',   /* 단추 화면 기준선 — 막대 위에서도 잘 보이게 흰 글자·밝은 회색 선 (2026-12-20 v21) */ txt:F.nm+' '+c[0].toFixed(2)+' — '+c[1]+(c===u1?' · 지금('+cur.toFixed(2)+')보다 위':''), left:i%2===0?1:0}));
   }
   cpiSvg('ecoChC4', S, {hl:HL, lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:hi2, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
@@ -18963,8 +18963,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v20';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 단추: 기본 눈금·막대 유지, 선 하나 + 기준선 4개';
+const KG_APP_VER = '12.20.-v21';
+const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 단추 기준선: 흰 글자·밝은 회색 선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
