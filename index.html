@@ -11190,9 +11190,11 @@ function cpiSvg(id, S, o){
     s+=`<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(3,xb-xa).toFixed(1)}" height="${H-T-B}" fill="${o.evCol||'#c5cad8'}" fill-opacity="${o.evCol?.14:.13}"/>`
      +`<line x1="${xa.toFixed(1)}" x2="${xa.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="${o.evCol||'#9aa0a6'}" stroke-width="1" stroke-dasharray="3 3"${o.evCol?' opacity=".7"':''}/>`   /* evCol: 띠 색 (2026-12-12) */
      ; });
+  let hlS='';   /* o.hlFront: 기준선·글을 막대·선 앞에, 글자에 반투명 그림자 (2026-12-20 v25) */
   if(o.hl) o.hl.forEach(h=>{ const y=Y(h.v).toFixed(1);   /* 가로 점선 + 이름 (2026-12-10) */
-    s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${h.col}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".9"/>`
-     +`<text x="${h.left?L+6:W-R-6}" y="${(+y-5).toFixed(1)}" text-anchor="${h.left?'start':'end'}" font-size="11.5" font-weight="700" fill="${h.tcol||h.col}" paint-order="stroke" stroke="#0d1017" stroke-width="3">${h.txt}</text>`; });   /* h.tcol: 글자색 따로 (2026-12-17) */   /* h.left: 이름을 왼쪽에 */
+    hlS+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${h.col}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".9"/>`
+     +`<text x="${h.left?L+6:W-R-6}" y="${(+y-5).toFixed(1)}" text-anchor="${h.left?'start':'end'}" font-size="11.5" font-weight="700" fill="${h.tcol||h.col}" paint-order="stroke" ${o.hlFront?'stroke="rgba(0,0,0,.5)" stroke-width="4" stroke-linejoin="round" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.75))"':'stroke="#0d1017" stroke-width="3"'}>${h.txt}</text>`; });
+  if(!o.hlFront) s+=hlS;   /* h.tcol: 글자색 따로 (2026-12-17) */   /* h.left: 이름을 왼쪽에 */
   if(o.yZone) s+=yZoneBar(o.yZone, L-6, Y, lo, hi);   /* y축 자리 구간 색막대 (2026-12-09, 위험지표와 같은 방식) */
   /* 값 구간 칠하기 (2026-12-09) — o.band:{lo, hi(없으면 맨 위), col, op} */
   if(o.band){ const b=o.band, ya=Y(b.hi!=null?b.hi:hi), yb=Y(b.lo);
@@ -11262,6 +11264,7 @@ function cpiSvg(id, S, o){
     items.forEach(i=>{ s+=(i.se.bar!=null ? `<rect x="${x+6}" y="${y-7}" width="10" height="12" fill="${i.se.barCol?i.se.barCol[0]:i.se.col}" fill-opacity=".8"/>`+(i.se.barCol?`<rect x="${x+16}" y="${y-7}" width="6" height="12" fill="${i.se.barCol[1]}" fill-opacity=".8"/>`:'')
         : `<line x1="${x}" x2="${x+22}" y1="${y-1}" y2="${y-1}" stroke="${i.se.col}" stroke-width="3" stroke-linecap="round"${i.se.dash?' stroke-dasharray="5 4"':''}/>`)   /* 막대·점선 기호 (2026-12-05) */
       +`<text x="${x+28}" y="${y+3}" font-size="12.5" font-weight="700" fill="${i.se.col}">${i.se.nm}</text>`; x+=34+i.w+14; }); }
+  if(o.hlFront) s+=hlS;
   s+=topS;   /* 범례보다 앞에 보일 선 (2026-12-12) */
   if(o.ev) s+=`<text class="evl" x="0" y="${H+13}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f2c800" style="display:none;pointer-events:none"></text>`;
   if(o.empty) s+=`<text x="${(L+W-R)/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="#c5cad8">${o.empty}</text>`;
@@ -12260,7 +12263,7 @@ function ecoCr4Render(){
     const u1=C.find(c=>c[0]>cur);   /* 지금 값이 아직 못 닿은 선 중 가장 가까운 것에 표시 */
     HL=C.map((c,i)=>({v:toY(c[0]), col:'#d8dde3', tcol:'#ffffff',   /* 단추 화면 기준선 — 막대 위에서도 잘 보이게 흰 글자·밝은 회색 선 (2026-12-20 v21) */ txt:F.nm+' '+c[0].toFixed(2)+' — '+c[1]+(c===u1?' · 지금('+cur.toFixed(2)+')보다 위':''), left:i%2===0?1:0}));
   }
-  cpiSvg('ecoChC4', S, {hl:HL, lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:AX2HI, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
+  cpiSvg('ecoChC4', S, {hl:HL, hlFront:1, lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:AX2HI, col:'#ef5350'}, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
 function ecoCrRender(){
   try{ ecoCr2Render(); }catch(e){ console.error('[eco cr2]', e); }
@@ -18972,8 +18975,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.20.-v24';
-const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서 단추: 오른쪽 눈금도 기본 그래프와 같게';
+const KG_APP_VER = '12.20.-v25';
+const KG_APP_BUILD = KG_APP_VER + ' 번지는 순서: 기준선·글을 막대 앞에, 글자 반투명 그림자';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
