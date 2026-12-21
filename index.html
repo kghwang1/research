@@ -11140,6 +11140,15 @@ function cpiSer(){
   };
   o.A=o.A.map(cpiClip); return o;   /* 기간 안 점만 (v19) */
 }
+/* X축에 마지막(가장 최근) 자료 날짜 (2026-12-21 v7) — 가까운 눈금 글자는 지우고 노란 글자로. 모든 경제 그래프(cpiSvg·i2Svg) */
+function xLastFmt(lab, t){ const m=String(lab||'').match(/(\d{4})\D(\d{1,2})(?:\D(\d{1,2}))?/);
+  if(m) return m[1].slice(2)+'.'+(+m[2])+(m[3]?'.'+(+m[3]):'');
+  const d=new Date(t); return isFinite(d)?String(d.getUTCFullYear()).slice(2)+'.'+(d.getUTCMonth()+1)+'.'+d.getUTCDate():''; }
+function xLastTag(s, lx, lab, ty, xmin, xmax){ if(!lab || !isFinite(lx)) return s;
+  s=s.replace(new RegExp('<text x="([\\d.]+)" y="'+ty+'"[^>]*>[^<]*</text>','g'), (m,x)=>Math.abs(+x-lx)<42?'':m);
+  const anc=lx>xmax-30?'end':(lx<xmin+30?'start':'middle');
+  return s+`<line x1="${lx.toFixed(1)}" x2="${lx.toFixed(1)}" y1="${ty-17}" y2="${ty-12}" stroke="#f2c800" stroke-width="1.5"/>`
+    +`<text x="${(anc==='end'?Math.min(lx+4,xmax+26):lx).toFixed(1)}" y="${ty}" text-anchor="${anc}" font-size="11.5" font-weight="800" fill="#f2c800" paint-order="stroke" stroke="#13161f" stroke-width="3">${lab}</text>`; }
 function cpiSvg(id, S, o){
   let topS='';
   /* 경제 화면의 모든 그래프에 주가 충격 회색 띠 (2026-12-16) — 주가지수 그래프와 같은 사건(ECO_EV). 이미 다른 띠(금리·시장 충격)를 받은 그래프는 그대로 */
@@ -11265,6 +11274,9 @@ function cpiSvg(id, S, o){
      +`<path d="M${(x-5).toFixed(1)},${(y-11).toFixed(1)} L${(x+5).toFixed(1)},${(y-11).toFixed(1)} L${x.toFixed(1)},${(y-3).toFixed(1)}Z" fill="${c}"/>`
      +`<circle cx="${x.toFixed(1)}" cy="${(ty-4).toFixed(1)}" r="8" fill="${c}"/><text x="${x.toFixed(1)}" y="${(ty).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0d1017">${mk.n}</text>`; });
   /* 끝 값 — 오른쪽 바깥에 선 색 바탕 글자 (겹치면 위아래로 민다) */
+  { let lt=-Infinity, lb='';   /* 마지막 날짜 (v7) — 기간 안 자료 중 가장 늦은 점 */
+    S.forEach(se=>{ const e=[...(se.pts||[])].reverse().find(p=>p && p[1]!=null && p[0]>=T0 && p[0]<=T1); if(e && e[0]>lt){ lt=e[0]; lb=e[2]; } });
+    if(isFinite(lt) && !o.noLastX) s=xLastTag(s, cpiX(lt), xLastFmt(lb, lt), H-9, L, W-R); }
   ends.sort((a,b)=>a.y-b.y); let prev=-1e9, prevL=-1e9;
   ends.forEach(o2=>{ if(o2.se.side==='L'){ o2.ty=Math.max(o2.y, prevL+19); prevL=o2.ty; } else { o2.ty=Math.max(o2.y, prev+19); prev=o2.ty; } });
   /* side:'L' — 왼쪽 눈금에 속한 선은 끝 값을 왼쪽 눈금 자리에 표시 (2026-12-07) */
@@ -13398,6 +13410,8 @@ function i2Svg(S, keys, marks, ov, tight){   /* tight: y축 위를 고정값이 
   while(m.getTime()<=t1){ const ds=m.toISOString().slice(0,10), x=X(ds);   // 매달 1일 세로선 (2026-11-18)
     s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="#3a4152" stroke-width="1" stroke-dasharray="3 3"/><text x="${x.toFixed(1)}" y="${H-9}" text-anchor="middle" font-size="12" fill="#d0d5e2">${ds.slice(2,4)+'.'+(+ds.slice(5,7))}</text>`;   /* 'YY.M' — 1년이면 글자가 겹쳐 짧게 (2026-12-05) */
     m=new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth()+stM, 1)); }
+  { let ld='';   /* 마지막 날짜 (v7) */ keys.forEach(k=>{ const e=S[k]&&S[k][S[k].length-1]; if(e && String(e[0])>ld) ld=String(e[0]); });
+    if(ld) s=xLastTag(s, X(ld), xLastFmt(ld), H-9, L, W-R); }
   const ends=[], tags=[];   // tags: 이미 쓴 최고·최저 글자 자리 (겹치면 옆으로 민다)
   keys.forEach(k=>{ const D=I2_DEF[k], y=Ys[k];
     if(D.bar){   /* 막대 (하이일드, v30) — 바닥(눈금 맨 아래)에서 값까지, 폭은 앞뒤 날짜 간격에 맞춤 */
@@ -13405,7 +13419,7 @@ function i2Svg(S, keys, marks, ov, tight){   /* tight: y축 위를 고정값이 
       P.forEach((p,i)=>{ const gl=i?xs[i]-xs[i-1]:(xs[1]-xs[0]||2), gr=i<P.length-1?xs[i+1]-xs[i]:gl, bw=Math.max(0.8,Math.min(gl,gr)*0.8), yy=y.f(p[1]);
         s+=`<rect x="${(xs[i]-bw/2).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,yb-yy).toFixed(1)}" fill="${D.col}" fill-opacity=".7"/>`; }); }
     else s+=`<polyline fill="none" stroke="${D.col}" stroke-width="2.1" stroke-linejoin="round" points="${S[k].map(p=>X(p[0]).toFixed(1)+','+y.f(p[1]).toFixed(1)).join(' ')}"/>`;
-    const e=S[k][S[k].length-1]; s+=`<circle cx="${X(e[0]).toFixed(1)}" cy="${y.f(e[1]).toFixed(1)}" r="3.4" fill="${D.col}"/>`;
+    const e=S[k][S[k].length-1]; if(!D.bar) s+=`<circle cx="${X(e[0]).toFixed(1)}" cy="${y.f(e[1]).toFixed(1)}" r="3.4" fill="${D.col}"/>`;   /* 막대 끝 둥근 원은 뺌 (v7) */
     ends.push({k, x:X(e[0]), y:y.f(e[1]), v:e[1]});
     /* 최고·최저 값 */
     const st=i2Stat(S[k], true);   // 그래프 위 최고·최저는 그래프 전체(1년)
@@ -19052,8 +19066,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v6';
-const KG_APP_BUILD = KG_APP_VER + ' VKOSPI: y축 구간 색·범례, 해설 항목 삭제';
+const KG_APP_VER = '12.21.-v7';
+const KG_APP_BUILD = KG_APP_VER + ' 그래프 X축 마지막 날짜 · 막대 끝 원 제거';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
