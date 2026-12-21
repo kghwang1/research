@@ -8193,7 +8193,10 @@ async function top20Auto(force){
   if(!good){ try{ localStorage.setItem(TOP20_KEY+'_fail',Date.now()); }catch(e){} top20Say('이번 집계는 자료를 다 받지 못해 앞 목록을 그대로 둡니다 (1시간 뒤 다시)'); return; }
   top20Say('');
   if(typeof valMarket!=='undefined' && valMarket==='invpf' && selSub==='top20'){
-    _WATCH_ROWS_invpf=null; WATCH_ROWS=null; selSyncRows(); renderWatchTable(); selTop20Load();
+    _WATCH_ROWS_invpf=null; WATCH_ROWS=null; selSyncRows(); renderWatchTable();
+    /* 옛 목록의 시세를 받는 중이면 끝나길 기다렸다가 새 목록으로 다시 받는다 (안 그러면 새 종목 칸이 '…' 로 남는다) */
+    for(let i=0;i<180 && _top20Busy;i++) await new Promise(r=>setTimeout(r,1000));
+    if(valMarket==='invpf' && selSub==='top20') selTop20Load();
   }
 }
 /* 앱을 연 뒤 화면 자료가 먼저 오도록 20초 기다렸다가, 새 주가 끝났을 때만 돈다. 켜 둔 채 주가 바뀌어도 30분마다 확인 */
@@ -19174,8 +19177,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v10';
-const KG_APP_BUILD = KG_APP_VER + ' 주간Top20 매주 자동 집계';
+const KG_APP_VER = '12.21.-v11';
+const KG_APP_BUILD = KG_APP_VER + ' 주간Top20 매주 자동 집계 · 새 종목 시세 채움';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
