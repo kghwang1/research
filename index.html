@@ -3610,7 +3610,14 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>신용융자 ÷ 시가총액</b> - 빚내서 산 주식의 비중입니다. 높을수록 주가가 빠질 때 담보 부족으로 강제로 파는 물량(반대매매)이 늘어 하락이 커지기 쉽습니다.</li>
      <li><b>각국 PER</b> - 미국·일본·중국·영국 선은 대만 금융감독위원회가 모은 각 시장 PER 입니다. 거래소마다 계산 대상과 이익 기준이 달라 수준을 1:1 로 비교하기보다, 코스피가 다른 시장보다 싸고 비싼 정도가 어떻게 변하는지를 봅니다.</li>
      <li><b>PER · PBR</b> - 이익과 순자산에 비해 지수가 얼마나 비싼지입니다. 이익이 함께 늘면 주가가 올라도 PER 은 그대로일 수 있어, 유동성 지표가 놓치는 '벌이'를 보완합니다.</li>
-     <li><b>VKOSPI</b> - 한국판 VIX 입니다. 낮으면 안심, 급등하면 공포입니다. 과열 지표들이 높은데 VKOSPI 까지 낮으면 시장이 위험을 덜 보고 있다는 뜻입니다.</li>
+     <li><b>VKOSPI</b> - 코스피200 옵션 가격으로 계산한 '앞으로 30일 동안 코스피200이 얼마나 출렁일 것으로 시장이 보는가'   <!-- 사용자 문안 (2026-12-21 v5) -->
+      <table class="hy-tbl" style="margin-top:6px;width:auto;min-width:280px">
+       <tr><th>VKOSPI</th><th>분위기</th></tr>
+       <tr><td>15 아래</td><td>매우 차분함</td></tr>
+       <tr><td>15~20</td><td>평상시</td></tr>
+       <tr><td>20~30</td><td>불안이 커짐</td></tr>
+       <tr><td>30 이상</td><td>공포, 급락장</td></tr>
+      </table></li>
      <li><b>요약 카드의 판단</b> - 받은 기간 안에서 지금 값이 몇 % 위치인지(상위 10% 이내 = 매우 높음)로만 정합니다. 정해진 공식 기준은 없습니다.</li>
     </ul>
    </div>
@@ -19048,8 +19055,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v4';
-const KG_APP_BUILD = KG_APP_VER + ' 물가 해설 문안 교체';
+const KG_APP_VER = '12.21.-v5';
+const KG_APP_BUILD = KG_APP_VER + ' 유동성 해설 VKOSPI 문안·표';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
