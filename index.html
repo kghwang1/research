@@ -6984,7 +6984,7 @@ function renderWatchTable(){
       + `<button type="button" data-selsub="long"${isLongTab()?' class="on"':''}>장기보유 <b>${lc.kr+lc.us}</b></button>`
       + `<button type="button" data-selsub="csl"${selSub==='csl'?' class="on"':''} title="국내·해외 종목 중 CANSLIM 총점 70점 이상">CANSLIM <b>${selCslMainCount()}</b></button>`
       + `<button type="button" data-selsub="div"${selSub==='div'?' class="on"':''} title="챠트 › 🎯 다이버전스 에서 찾은 국내 종목 (최근 10거래일)">다이버전스 <b>${new Set(selDivList().map(x=>x.code)).size}</b></button>`
-      + `<button type="button" data-selsub="top20"${selSub==='top20'?' class="on"':''} title="한국 주간수익률 Top20 중 다빈도 등장 종목 (${SEL_TOP20_ASOF})">주간Top20 <b>${SEL_TOP20.length}</b></button>`
+      + `<button type="button" data-selsub="top20"${selSub==='top20'?' class="on"':''} title="주간수익률 Top20 에 자주 든 종목 (${SEL_TOP20_ASOF} 기준)">주간Top20 <b>${SEL_TOP20.length}</b></button>`
       + `<button type="button" data-selsub="ubs"${selSub==='ubs'?' class="on"':''} title="UBS 증권 US Stocks for 2027 추천 종목">UBS <b>${UBS_DATA.length}</b></button>`
 
       + '<button type="button" id="watchDataBtn" class="rfr selrfr">↻ 새로</button>'
@@ -7194,7 +7194,7 @@ function renderWatchTable(){
     if(isTop20){
       const tr=top20Of(rawCode), n=tr?tr[2]:'';
       const bc = n>=6?'#ef5350': n>=5?'#f0883e': n>=4?'#d29922': n>=3?'#3fb950':'#8b949e';
-      h+=`<td class="cls-cell" style="text-align:center"><span title="${tr&&tr[3]?'사진에서 * 표시된 종목':''}" style="display:inline-block;min-width:34px;padding:2px 5px;border-radius:5px;border:1px solid ${bc};color:${bc};font-weight:700;font-size:11.5px">${n}회${tr&&tr[3]?'*':''}</span></td>`;
+      h+=`<td class="cls-cell" style="text-align:center"><span title="${tr&&tr[3]?(TOP20_INFO?'가장 최근 주 Top20 에 든 종목':'사진에서 * 표시된 종목'):''}" style="display:inline-block;min-width:34px;padding:2px 5px;border-radius:5px;border:1px solid ${bc};color:${bc};font-weight:700;font-size:11.5px">${n}회${tr&&tr[3]?'*':''}</span></td>`;
     }
     else if(isSel && !isLongSub) h+=`<td class="cls-cell">${swaitCellHtml(rawCode)}</td>`;
     // 직접 담은 종목은 종목명 칸을 옅은 노랑으로 표시한다
@@ -7264,7 +7264,11 @@ function renderWatchTable(){
   }
   else if(isTop20){
     h+=`<tr class="add-row"><td colspan="12" style="padding:8px 6px;font-size:10.5px;color:#6e7681;text-align:left">
-      한국 주간수익률 Top20 중 다빈도 등장 종목 ${SEL_TOP20.length}개 (${SEL_TOP20_ASOF} 자료) · 현재가를 누르면 종목분석으로 갑니다 · * 는 원자료에서 따로 표시된 종목</td></tr>`;
+      ${TOP20_INFO
+        ? `최근 ${TOP20_INFO.weeks}주(${SEL_TOP20_ASOF} 까지) 주간수익률 Top20 에 2회 이상 든 종목 ${SEL_TOP20.length}개 · 매주 금요일 장이 끝난 뒤 앱을 처음 열 때 자동 집계 · * 는 가장 최근 주 Top20 에 든 종목<br>
+      대상: 코스피 시가총액 상위 200 · 코스닥 상위 100 · 2026-09-30 목록 종목 (일봉 받은 ${TOP20_INFO.n} / ${TOP20_INFO.total}종목)`
+        : `한국 주간수익률 Top20 중 다빈도 등장 종목 ${SEL_TOP20.length}개 (${SEL_TOP20_ASOF} 자료) · * 는 원자료에서 따로 표시된 종목`}
+      · 현재가를 누르면 종목분석으로 갑니다 <b id="top20Prog" style="color:#d29922">${escHtml(_top20Prog)}</b></td></tr>`;
   }
   else if(isSel && !isLongSub){
     h+=`<tr class="add-row"><td colspan="12" style="padding:8px 6px">
@@ -8065,10 +8069,11 @@ function inAnyPort(code){
 
 /* 대기 — 관심보유와 같은 형식의 별도 목록.
    아직 담을지 정하지 않은 종목을 따로 모아 둔다. */
-/* 선정주 › 주간Top20 — '한국 주간수익률 Top20 중 다빈도 등장 종목 현황' 표(2026-09-30 사진)를 옮긴 고정 목록.
+/* 관심 › 주간Top20 — 2026-12-21 부터 앱이 매주 직접 집계한다 (아래 top20Auto).
+   여기 적힌 목록은 '한국 주간수익률 Top20 중 다빈도 등장 종목 현황' 표(2026-09-30 사진) — 첫 집계 전과 집계 실패 때만 쓴다.
    [코드, 종목명, 등장 횟수, 표시(사진에서 빨간 테두리·* 가 붙은 종목이면 1)]
    관심·보유 저장소와 섞지 않는다 — 이 화면은 읽기 전용이고, ✕·종목추가를 쓰지 않는다. */
-const SEL_TOP20 = [
+let SEL_TOP20 = [
   ['222800','심텍',6], ['011070','LG이노텍',5], ['095610','테스',5], ['240810','원익IPS',5],
   ['034730','SK',5], ['204270','제이앤티씨',5], ['226950','올릭스',5], ['036930','주성엔지니어링',4],
   ['036540','SFA반도체',4,1], ['080220','제주반도체',4], ['000660','SK하이닉스',4], ['060370','LS마린솔루션',4],
@@ -8096,7 +8101,103 @@ const SEL_TOP20 = [
   ['064760','티씨케이',2], ['025980','아난티',2], ['052690','한전기술',2], ['000720','현대건설',2],
   ['034020','두산에너빌리티',2], ['000990','DB하이텍',2,1], ['043260','성호전자',2,1]
 ];
-const SEL_TOP20_ASOF = '2026-09-30';
+let SEL_TOP20_ASOF = '2026-09-30';
+/* ── 주간Top20 매주 자동 집계 (2026-12-21) ──
+   대상: 코스피 시가총액 상위 200(우선주 제외) + 코스닥 상위 100 + 위 9/30 목록 종목
+   방법: 1년 일봉으로 주마다 (그 주 마지막 종가 ÷ 앞 주 마지막 종가 − 1) 을 구해 주별 상위 20종목을 뽑고,
+         최근 26주 동안 2회 이상 든 종목을 횟수 순으로 최대 100개 보인다. 과거 주까지 매번 다시 계산하므로 빠진 주가 생기지 않는다.
+   때  : 금요일 18시(한국시간)가 지나 한 주가 끝난 뒤 앱을 처음 열 때 한 번 (기기마다 계산 · localStorage 에 기억)
+   일봉을 85% 넘게 못 받으면 옛 목록을 그대로 두고 1시간 뒤 다시 한다. */
+const TOP20_SEED = SEL_TOP20, TOP20_KEY='kg_top20_auto', TOP20_WEEKS=26, TOP20_MAX=100;
+let TOP20_INFO=null, _top20AutoBusy=false, _top20Prog='';
+function top20WeekOf(ymd){ return Math.floor((Date.parse(ymd+'T00:00:00Z')/86400000+3)/7); }          // 월~일 한 주 번호
+function top20Fri(w){ return new Date((w*7-3+4)*86400000).toISOString().slice(0,10); }                     // 그 주 금요일
+function top20DoneWeek(){                                                                               // 마지막으로 끝난 주 (금 18시 지나면 그 주)
+  const k=new Date(Date.now()+9*3600000), w=top20WeekOf(k.toISOString().slice(0,10)), d=(k.getUTCDay()+6)%7;
+  return (d>4 || (d===4 && k.getUTCHours()>=18)) ? w : w-1;
+}
+function top20Apply(o){
+  if(!o || !Array.isArray(o.rows) || !o.rows.length) return false;
+  SEL_TOP20=o.rows; SEL_TOP20_ASOF=o.asof; TOP20_INFO=o; return true;
+}
+try{ top20Apply(JSON.parse(localStorage.getItem(TOP20_KEY)||'null')); }catch(e){}
+/* 일봉 묶음 [{code,name,data:[{date,close}]}] → 집계 결과. doneW 뒤(아직 안 끝난 주)는 버린다 */
+function top20Calc(list, doneW){
+  const W={}, have={};
+  list.forEach(it=>{
+    const last={}; (it.data||[]).forEach(b=>{ const w=top20WeekOf(b.date), c=+b.close; if(w<=doneW && c>0) last[w]={c, d:b.date}; });
+    const ws=Object.keys(last).map(Number).sort((a,b)=>a-b);
+    ws.forEach((w,i)=>{
+      const h=have[w]||(have[w]={n:0,d:''}); h.n++; if(last[w].d>h.d) h.d=last[w].d;
+      if(!i) return;
+      const r=(last[w].c/last[ws[i-1]].c-1)*100;
+      if(isFinite(r) && r<300) (W[w]=W[w]||[]).push({code:it.code, name:it.name, r, pw:ws[i-1]});
+    });
+  });
+  /* 거래가 있던 주만 (연휴로 한 주를 통째로 쉰 주는 건너뜀) · 앞 거래주가 비어 있던(거래정지) 종목의 그 주 값은 뺀다 */
+  const tr=Object.keys(have).map(Number).filter(w=>have[w].n>=list.length*0.5).sort((a,b)=>a-b);
+  const use=tr.slice(1).slice(-TOP20_WEEKS), cnt={};
+  let lastTop=[];
+  use.forEach(w=>{
+    const pw=tr[tr.indexOf(w)-1];
+    const top=(W[w]||[]).filter(x=>x.pw===pw && x.r>0).sort((a,b)=>b.r-a.r).slice(0,20);
+    top.forEach(x=>{ const o=cnt[x.code]||(cnt[x.code]={code:x.code,name:x.name,n:0,last:0,sum:0}); o.n++; o.last=w; o.sum+=x.r; });
+    lastTop=top;
+  });
+  const lw=use[use.length-1], now=new Set(lastTop.map(x=>x.code));
+  const rows=Object.values(cnt).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n || b.last-a.last || b.sum-a.sum).slice(0,TOP20_MAX)
+    .map(o=>[o.code,o.name,o.n,now.has(o.code)?1:0]);
+  return { week:doneW, weeks:use.length, from:use.length?top20Fri(use[0]):'', asof:lw!=null?have[lw].d:'', rows,
+           lastTop:lastTop.map(x=>[x.code,x.name,+x.r.toFixed(1)]), n:list.length, at:Date.now() };
+}
+async function top20Universe(){
+  const out=[], seen=new Set();
+  const add=(c,n,sf)=>{ c=String(c||'').trim(); if(!/^\d[0-9A-Z]{4}0$/.test(c)||seen.has(c)) return; seen.add(c); out.push({code:c,name:String(n||c),sf}); };
+  let kp=null; for(const b of HMAP_URLS){ const j=await kgFetchJ(b+'/?hmap=kr&n=200',20000); if(j&&j.ok&&(j.items||[]).length>=100){ kp=j.items; break; } }
+  const kq=await kgFetchJ(SRV_URL+'/?kosdaq=100',20000);
+  if(!kp || !kq || (kq.items||[]).length<50) return null;          // 목록이 반쪽이면 집계하지 않는다
+  kp.forEach(x=>add(x.c,x.n,'.KS')); kq.items.forEach(x=>add(x.code,x.name,'.KQ'));
+  TOP20_SEED.forEach(r=>add(r[0],r[1],''));
+  return out;
+}
+async function top20Bars(it){
+  /* 야후는 ohlcv, 네이버는 data 로 온다 */
+  const ok=j=>{ const a=j&&j.ok!==false&&(j.ohlcv||j.data); return Array.isArray(a)&&a.length>=10 ? a.map(b=>({date:String(b.date).slice(0,10),close:b.close})) : null; };
+  if(it.sf){ const d=ok(await kgFetchJ(SRV_URL+'/?yahooChart='+it.code+it.sf+'&range=1y&interval=1d',15000)); if(d) return d; }
+  return /^\d{6}$/.test(it.code) ? ok(await kgFetchJ(SRV_URL+'/?naverChart='+it.code+'&timeframe=day&days=400',15000)) : null;
+}
+function top20Say(t){ _top20Prog=t; const el=document.getElementById('top20Prog'); if(el) el.textContent=t; }
+async function top20Auto(force){
+  if(_top20AutoBusy || !SRV_URL) return; const doneW=top20DoneWeek();
+  if(!force){
+    if(TOP20_INFO && TOP20_INFO.week>=doneW) return;
+    let f=0; try{ f=+localStorage.getItem(TOP20_KEY+'_fail')||0; }catch(e){}
+    if(Date.now()-f<3600000) return;
+  }
+  _top20AutoBusy=true; let good=false;
+  try{
+    top20Say('새 주 집계 준비 중…');
+    const uni=await top20Universe();
+    if(uni){
+      const got=[];
+      await pmap(uni,5,async it=>{ const d=await top20Bars(it); if(d) got.push({code:it.code,name:it.name,data:d}); },
+        (d,t)=>{ if(d%5===0||d===t) top20Say('새 주 집계 중 '+d+' / '+t); });
+      const o=got.length>=uni.length*0.85 ? top20Calc(got,doneW) : null;
+      if(o && o.rows.length>=20 && o.weeks>=20){
+        good=true; o.total=uni.length; top20Apply(o); _cslUni=null;
+        try{ localStorage.setItem(TOP20_KEY,JSON.stringify(o)); localStorage.removeItem(TOP20_KEY+'_fail'); }catch(e){}
+      }
+    }
+  }catch(e){ console.warn('[Top20] 집계 오류:',e); }
+  finally{ _top20AutoBusy=false; }
+  if(!good){ try{ localStorage.setItem(TOP20_KEY+'_fail',Date.now()); }catch(e){} top20Say('이번 집계는 자료를 다 받지 못해 앞 목록을 그대로 둡니다 (1시간 뒤 다시)'); return; }
+  top20Say('');
+  if(typeof valMarket!=='undefined' && valMarket==='invpf' && selSub==='top20'){
+    _WATCH_ROWS_invpf=null; WATCH_ROWS=null; selSyncRows(); renderWatchTable(); selTop20Load();
+  }
+}
+/* 앱을 연 뒤 화면 자료가 먼저 오도록 20초 기다렸다가, 새 주가 끝났을 때만 돈다. 켜 둔 채 주가 바뀌어도 30분마다 확인 */
+setTimeout(()=>top20Auto(),20000); setInterval(()=>top20Auto(),1800000);
 /* 선정주 › 다이버전스 (2026-10-15) — 챠트 › 🎯 다이버전스 에서 찾은 결과(kg_div_scan) 중
    국내 종목만 표로 보인다 (원자재는 ROE·외국인 칸이 없어 챠트 목록에서만 본다).
    주간Top20 처럼 읽기 전용 목록이고, ✕·종목추가를 쓰지 않는다. */
@@ -8691,6 +8792,7 @@ function setSelSub(v){
   selSyncRows(); renderWatchTable();
   if(selSub==='csl') selCslLoad();
   else if(selIsFixed()) selTop20Load(); else fetchWatchLive();
+  if(selSub==='top20') top20Auto();      // 새 주가 끝났으면 바로 집계
 }
 /* ===== 관심 › CANSLIM (2026-12-16) =====
    한국(체)·코스피200·코스닥100·관심보유·대기·장기보유·주간Top20 의 국내 종목을 채점해(kg-nonarb ?cslscore=)
@@ -19072,8 +19174,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v9';
-const KG_APP_BUILD = KG_APP_VER + ' 선 끝 원 → 뾰족한 끝';
+const KG_APP_VER = '12.21.-v10';
+const KG_APP_BUILD = KG_APP_VER + ' 주간Top20 매주 자동 집계';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
