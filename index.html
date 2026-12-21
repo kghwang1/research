@@ -7003,11 +7003,18 @@ function renderWatchTable(){
       + `<button type="button" data-divview="scan"${selDivView==='scan'?' class="on"':''}>종목찾기</button>`
       + '</span>'
     : '';
-  let h='<caption class="kr-cap">'+capTitle+subNav+divNav+pfMenuHtml(capBtns, {checks: (isSel&&isLongTab()) ? longFilterHtml() : capFilter})+(snapStamp(SNAP_SEL)?'<span style="display:block;font-size:10px;color:#6e7681;margin-top:2px">자료 '+snapStamp(SNAP_SEL)+'</span>':'')+'</caption><colgroup>'+W.map(w=>'<col style="width:'+w+'px">').join('')+'</colgroup>';
+  /* 주간Top20 — [선별][전체] */
+  const topNav = isTop20
+    ? '<span class="selnav divnav">'
+      + `<button type="button" data-top20flt="1"${top20Flt?' class="on"':''} title="ROE 양수 · 목표가 상승여력 ${TOP20_UP}% 이상">선별 <b>${_top20Ready?SEL_TOP20.filter(r=>top20Pass(r[0])).length:'…'}</b></button>`
+      + `<button type="button" data-top20flt="0"${top20Flt?'':' class="on"'}>전체 <b>${SEL_TOP20.length}</b></button>`
+      + '</span>'
+    : '';
+  let h='<caption class="kr-cap">'+capTitle+subNav+divNav+topNav+pfMenuHtml(capBtns, {checks: (isSel&&isLongTab()) ? longFilterHtml() : capFilter})+(snapStamp(SNAP_SEL)?'<span style="display:block;font-size:10px;color:#6e7681;margin-top:2px">자료 '+snapStamp(SNAP_SEL)+'</span>':'')+'</caption><colgroup>'+W.map(w=>'<col style="width:'+w+'px">').join('')+'</colgroup>';
   h+='<thead><tr>'+H.map(thGen).join('')+'</tr></thead><tbody>';
   curPort='watch';
   const watchDisp = (()=>{
-    let arr=[...displayRows]; const gc=r=>krDigits(String(r[0]||'')); const ps=PSORT[watchPort]||PSORT.watch;
+    let arr=[...displayRows]; if(isTop20 && top20Flt) arr=arr.filter(r=>top20Pass(String(r[0]||'').trim())); const gc=r=>krDigits(String(r[0]||'')); const ps=PSORT[watchPort]||PSORT.watch;
     /* 대기 열 — 1차·2차를 체크한 종목을 위로 올린다.
        숫자만 남기면 해외 티커가 빈 값이 되므로 원래 코드를 그대로 쓴다 */
     if(ps.swait){
@@ -7264,7 +7271,7 @@ function renderWatchTable(){
   }
   else if(isTop20){
     h+=`<tr class="add-row"><td colspan="12" style="padding:8px 6px;font-size:10.5px;color:#6e7681;text-align:left">
-      ${TOP20_INFO
+      ${top20Flt ? top20FltText()+'<br>' : ''}${TOP20_INFO
         ? `최근 ${TOP20_INFO.weeks}주(${SEL_TOP20_ASOF} 까지) 주간수익률 Top20 에 2회 이상 든 종목 ${SEL_TOP20.length}개 · 매주 금요일 장이 끝난 뒤 앱을 처음 열 때 자동 집계 · * 는 가장 최근 주 Top20 에 든 종목<br>
       대상: 코스피 시가총액 상위 200 · 코스닥 상위 100 · 2026-09-30 목록 종목 (일봉 받은 ${TOP20_INFO.n} / ${TOP20_INFO.total}종목)`
         : `한국 주간수익률 Top20 중 다빈도 등장 종목 ${SEL_TOP20.length}개 (${SEL_TOP20_ASOF} 자료) · * 는 원자료에서 따로 표시된 종목`}
@@ -7393,6 +7400,9 @@ function renderWatchTable(){
   bindSelAddInput(t);
   t.querySelectorAll('.selnav button[data-selsub]').forEach(b=>{
     b.onclick=(ev)=>{ ev.preventDefault(); ev.stopPropagation(); setSelSub(b.dataset.selsub); };
+  });
+  t.querySelectorAll('.divnav button[data-top20flt]').forEach(b=>{
+    b.onclick=(ev)=>{ ev.preventDefault(); ev.stopPropagation(); top20Flt=b.dataset.top20flt==='1'; renderWatchTable(); };
   });
   t.querySelectorAll('.divnav button[data-divview]').forEach(b=>{
     b.onclick=(ev)=>{ ev.preventDefault(); ev.stopPropagation(); setSelDivView(b.dataset.divview); };
@@ -8166,6 +8176,21 @@ async function top20Bars(it){
   if(it.sf){ const d=ok(await kgFetchJ(SRV_URL+'/?yahooChart='+it.code+it.sf+'&range=1y&interval=1d',15000)); if(d) return d; }
   return /^\d{6}$/.test(it.code) ? ok(await kgFetchJ(SRV_URL+'/?naverChart='+it.code+'&timeframe=day&days=400',15000)) : null;
 }
+/* 선별 (2026-12-21) — ROE 가 양수이고 목표가 상승여력이 15% 이상인 종목만 보인다. 목표가나 ROE 자료가 없는 종목은 통과하지 못한다 */
+const TOP20_UP=15;
+let top20Flt=true, _top20Ready=false;      // 선별 보기(기본) · 시세·ROE·목표가를 다 받았는지
+function top20Chk(code){
+  const z=watchRoe[code], u=parseFloat(krUpside(watchTarget[code], watchLive[code]));
+  return { roe:z&&z.roe!=null&&isFinite(+z.roe)?+z.roe:null, up:isFinite(u)?u:null, noT:watchTarget[code]==null };
+}
+function top20Pass(code){ const k=top20Chk(code); return k.roe!=null && k.roe>0 && k.up!=null && k.up>=TOP20_UP; }
+function top20FltText(){
+  const c={ok:0,noR:0,neg:0,noT:0,low:0};
+  SEL_TOP20.forEach(r=>{ const k=top20Chk(r[0]);
+    if(k.roe==null) c.noR++; else if(k.roe<=0) c.neg++; else if(k.up==null) c.noT++; else if(k.up<TOP20_UP) c.low++; else c.ok++; });
+  if(!_top20Ready) return `<b style="color:#d29922">시세·ROE·목표가를 받는 중입니다 — 다 받으면 통과 종목이 모두 나옵니다</b> (지금까지 ${c.ok}개)`;
+  return `<b>선별 ${c.ok}개</b> / ${SEL_TOP20.length}개 — ROE 양수 · 목표가 상승여력 ${TOP20_UP}% 이상 · 빠진 종목: ROE 마이너스 ${c.neg}${c.noR?` · ROE 자료 없음 ${c.noR}`:''} · 목표가 없음 ${c.noT} · 상승여력 부족 ${c.low}`;
+}
 function top20Say(t){ _top20Prog=t; const el=document.getElementById('top20Prog'); if(el) el.textContent=t; }
 async function top20Auto(force){
   if(_top20AutoBusy || !SRV_URL) return; const doneW=top20DoneWeek();
@@ -8184,7 +8209,7 @@ async function top20Auto(force){
         (d,t)=>{ if(d%5===0||d===t) top20Say('새 주 집계 중 '+d+' / '+t); });
       const o=got.length>=uni.length*0.85 ? top20Calc(got,doneW) : null;
       if(o && o.rows.length>=20 && o.weeks>=20){
-        good=true; o.total=uni.length; top20Apply(o); _cslUni=null;
+        good=true; o.total=uni.length; top20Apply(o); _top20Ready=false; _cslUni=null;
         try{ localStorage.setItem(TOP20_KEY,JSON.stringify(o)); localStorage.removeItem(TOP20_KEY+'_fail'); }catch(e){}
       }
     }
@@ -8882,7 +8907,9 @@ async function selTop20Load(fresh){
   if(_top20Busy) return; _top20Busy=true;
   try{
     if(!Array.isArray(WATCH_ROWS) || !WATCH_ROWS.length) selSyncRows();
+    const top=selSub==='top20', list=SEL_TOP20;
     await fetchWatchLive(!!fresh);
+    if(top && selSub==='top20' && list===SEL_TOP20){ _top20Ready=true; if(valMarket==='invpf') renderWatchTable(); }
     const codes=selFixedCodes();          // 주간Top20 · 다이버전스 공용
     try{ await ensureReports(codes); }catch(e){}
     try{ await ensureForeign(codes); }catch(e){}
@@ -19177,8 +19204,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v11';
-const KG_APP_BUILD = KG_APP_VER + ' 주간Top20 매주 자동 집계 · 새 종목 시세 채움';
+const KG_APP_VER = '12.21.-v12';
+const KG_APP_BUILD = KG_APP_VER + ' 주간Top20 선별(ROE 양수·목표가 +15%)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
