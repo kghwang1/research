@@ -18438,6 +18438,24 @@ const cslLvl=(v,steps)=>{ for(const [t,s] of steps) if(v>=t) return s; return 0;
 const cslF=(v,d=1,u='%')=>(v==null||!isFinite(v))?'-':((v>0?'+':'')+(d===0?Math.round(v).toLocaleString('en-US'):v.toFixed(d))+u);
 function cslMA(arr, n, end){ if(end+1<n) return null; let s=0; for(let i=end-n+1;i<=end;i++) s+=arr[i]; return s/n; }
 const cslMkName = D => D.market==='US' ? 'S&P500' : (D.market==='KOSDAQ' ? '코스닥' : '코스피');
+/* 전망 연도 이름 — 결산 연도를 오늘(한국시간)과 비교 (2026-12-21) */
+function cslFcName(key){
+  const d=(+String(key).slice(0,4))-new Date(Date.now()+9*3600e3).getUTCFullYear();
+  return d===0?'올해 전망':d===1?'내년 전망':d===-1?'지난해 전망':'다음 결산 전망';
+}
+/* 연간 전망 − 이미 발표된 분기 EPS = 남은 분기에 필요한 EPS. 발표 분기가 1분기부터 이어지지 않으면 빈 글 (2026-12-21) */
+function cslNeedLine(Q, key, fc){
+  const P=(Q&&Q.periods)||[], E=cslRow(Q,['EPS','주당순이익']); if(!E || !/^\d{6}$/.test(String(key))) return '';
+  const back=m=>{ const t=(+String(key).slice(0,4))*12+(+String(key).slice(4))-1-m; return String(Math.floor(t/12))+String(t%12+1).padStart(2,'0'); };
+  const val=k=>{ const i=P.findIndex(p=>p.key===k && !p.cons); return i>=0?E[i]:null; };
+  const got=[]; for(const m of [9,6,3,0]){ const v=val(back(m)); if(v==null) break; got.push(v); }
+  const k=got.length; if(!k || k===4) return '';
+  const sum=got.reduce((x,y)=>x+y,0), need=fc-sum, r=4-k, f=v=>Math.round(v).toLocaleString('en-US');
+  const head=`${k===1?'1분기':'1~'+k+'분기'} 실제 EPS ${k===1?'':'합계 '}${f(sum)}`;
+  if(r>1) return `${head} → 전망대로면 남은 ${r}개 분기에 <b>${f(need)}</b> 필요 (분기 평균 ${f(need/r)}, 직전 분기 ${f(got[k-1])})`;
+  const ly=val(back(12)), vs=(nm,b)=>b==null?'':`${nm} ${f(b)}${b>0&&need>0?' 대비 '+cslF(cslPct(need,b),0):''}`;
+  return `${head} → 전망대로면 4분기에 <b>${f(need)}</b> 필요 (${[vs('3분기',got[2]),vs('전년 4분기',ly)].filter(Boolean).join(' · ')})`;
+}
 function cslScore(D){
   const out={};
   /* C — 최근 실적 분기 EPS 전년 같은 분기 대비 */
@@ -18478,7 +18496,10 @@ function cslScore(D){
       if(ri!=null){ const r=roe[ri]; rScore=r>=17?100:r>=10?50:0; it.lines.push(`ROE ${r.toFixed(1)}% (${P[ri].label.replace(/\.$/,'')}) — 기준 17% ${r>=17?'충족':'미달'}`); }
       it.score=Math.round(rScore==null?gScore:gScore*.7+rScore*.3);
       const nx=P.findIndex((p,i)=>p.cons && eps[i]!=null && i>use[use.length-1]);
-      if(nx>=0) it.lines.push(`다음 해 전망 ${P[nx].label.replace(/\.$/,'')} ${eps[nx].toLocaleString()} (${cslF(cslPct(eps[nx],a))})`);
+      if(nx>=0){
+        it.lines.push(`${cslFcName(P[nx].key)}(증권사 추정, 점수 미반영) ${P[nx].label.replace(/\.$/,'')} ${eps[nx].toLocaleString()}${a>0?` (${cslF(cslPct(eps[nx],a))})`:''}`);
+        const need=cslRow(A,['EPS','주당순이익'])?cslNeedLine(D.qtr, P[nx].key, eps[nx]):''; if(need) it.lines.push(need);
+      }
     } else it.lines.push('연간 실적이 2년치 이상 없어 채점하지 못했습니다.');
     out.A=it;
   }
@@ -19204,7 +19225,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v12';
+const KG_APP_VER = '12.21.-v13';
 const KG_APP_BUILD = KG_APP_VER + ' 주간Top20 선별(ROE 양수·목표가 +15%)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
