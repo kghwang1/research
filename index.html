@@ -3599,7 +3599,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">코스피 = 한국은행 ECOS · 미국(뉴욕)·일본·중국(상하이)·영국(런던) = 대만 금융감독위원회 · 흰 점선 = 코스피 평균</span><span class="eco-sp rsp" data-rk="lq4"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh4"></div></div>
    <div class="eco-sum eco-cm" id="lqSum4" style="margin-top:10px"></div>
    <div class="eco-sec">VKOSPI<small>코스피200 옵션으로 본 앞으로 한 달 변동성(공포) · 일별 · 2020년부터 · 다음 영업일 13시 뒤 갱신</small></div>
-   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq5"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh5"></div></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="pmi-sub" style="padding:0">흰 점선 = 받은 기간 전체 평균</span><span class="eco-sp rsp" data-rk="lq5"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="lqCh5"></div><div class="i2-zl" id="lqZl5"></div></div>
    <div class="eco-sum eco-cm" id="lqSum5" style="margin-top:10px"></div>
    <div class="pmi-src" id="lqSrc"></div>
    <div class="pmi-box cpi-read">
@@ -3610,14 +3610,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>신용융자 ÷ 시가총액</b> - 빚내서 산 주식의 비중입니다. 높을수록 주가가 빠질 때 담보 부족으로 강제로 파는 물량(반대매매)이 늘어 하락이 커지기 쉽습니다.</li>
      <li><b>각국 PER</b> - 미국·일본·중국·영국 선은 대만 금융감독위원회가 모은 각 시장 PER 입니다. 거래소마다 계산 대상과 이익 기준이 달라 수준을 1:1 로 비교하기보다, 코스피가 다른 시장보다 싸고 비싼 정도가 어떻게 변하는지를 봅니다.</li>
      <li><b>PER · PBR</b> - 이익과 순자산에 비해 지수가 얼마나 비싼지입니다. 이익이 함께 늘면 주가가 올라도 PER 은 그대로일 수 있어, 유동성 지표가 놓치는 '벌이'를 보완합니다.</li>
-     <li><b>VKOSPI</b> - 코스피200 옵션 가격으로 계산한 '앞으로 30일 동안 코스피200이 얼마나 출렁일 것으로 시장이 보는가'   <!-- 사용자 문안 (2026-12-21 v5) -->
-      <table class="hy-tbl" style="margin-top:6px;width:auto;min-width:280px">
-       <tr><th>VKOSPI</th><th>분위기</th></tr>
-       <tr><td>15 아래</td><td>매우 차분함</td></tr>
-       <tr><td>15~20</td><td>평상시</td></tr>
-       <tr><td>20~30</td><td>불안이 커짐</td></tr>
-       <tr><td>30 이상</td><td>공포, 급락장</td></tr>
-      </table></li>
      <li><b>요약 카드의 판단</b> - 받은 기간 안에서 지금 값이 몇 % 위치인지(상위 10% 이내 = 매우 높음)로만 정합니다. 정해진 공식 기준은 없습니다.</li>
     </ul>
    </div>
@@ -10765,12 +10757,15 @@ const Y_ZONES={
 };
 /* 제조업 PMI 구간 (2026-12-09) — 50 기준, 45·55 로 나눔 */
 Y_ZONES.pmi=[[0,45,ZC.crit],[45,50,ZC.warn],[50,55,ZC.norm],[55,1e9,ZC.calm]];
+/* VKOSPI 구간 (2026-12-21 v6) — 사용자 문안, VIX 와 같은 15·20·30 */
+Y_ZONES.vk=[[0,15,ZC.calm],[15,20,ZC.norm],[20,30,ZC.warn],[30,1e9,ZC.crit]];
 /* 구간 이름 (Y_ZONES 와 같은 순서) — 위험지표 그래프 밑 구간 설명에 쓴다 */
 const Y_ZLAB={
   hy:  {nm:'하이일드', items:['3% 미만: 낙관','3~5%: 평상시','5~7%: 경계','7% 이상: 위기']},
   move:{nm:'MOVE', items:['80 미만: 안정','80~100: 평상시','100~130: 경계','130 이상: 위기']},
   vix: {nm:'VIX', items:['15 미만: 안정','15~20: 평상시','20~30: 경계','30 이상: 공포']},
   pmi: {nm:'제조업 PMI', items:['45 미만: 뚜렷한 위축','45~50: 완만한 위축','50~55: 완만한 확장','55 이상: 강한 확장']},
+  vk:  {nm:'VKOSPI', items:['15 아래: 매우 차분함','15~20: 평상시','20~30: 불안이 커짐','30 이상: 공포, 급락장']},
   fg:  {nm:'Fear &amp; Greed', items:['25 미만: 극단적 공포','25~45: 공포','45~55: 중립','55~75: 탐욕','75 이상: 극단적 탐욕']}
 };
 function yZoneLegend(keys, ov){   /* ov: 이름·색 바꾸기 {nm, col} (2026-12-20, 금리 스프레드 장기 흐름은 그래프 선 색) */
@@ -11203,6 +11198,7 @@ function cpiSvg(id, S, o){
     s+=`<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(3,xb-xa).toFixed(1)}" height="${H-T-B}" fill="${o.evCol||'#c5cad8'}" fill-opacity="${o.evCol?.14:.13}"/>`
      +`<line x1="${xa.toFixed(1)}" x2="${xa.toFixed(1)}" y1="${T}" y2="${H-B}" stroke="${o.evCol||'#9aa0a6'}" stroke-width="1" stroke-dasharray="3 3"${o.evCol?' opacity=".7"':''}/>`   /* evCol: 띠 색 (2026-12-12) */
      ; });
+  if(o.yz && typeof yZoneBar==='function') s+=yZoneBar(o.yz, L-6, Y, lo, hi, 5);   /* y축 자리에 구간 색 (v6, VKOSPI) */
   let hlS='';   /* o.hlFront: 기준선·글을 막대·선 앞에, 글자에 반투명 그림자 (2026-12-20 v25) */
   /* o.hlStack (v35): 기준선이 몰려 글자가 겹치면 이름을 맨 위 선 위쪽 빈 곳에 쌓고, 화살표로 각 선을 가리킨다 */
   let STK=null;
@@ -11721,7 +11717,8 @@ function lqRender(){
   /* 각국 PER (2026-12-18) — 미국(뉴욕)·일본·중국(상하이)·영국(런던): 대만 금융감독위원회 공개자료(워커 v24 series.peWorld). 코스피는 ECOS */
   const PW=(S.peWorld&&S.peWorld.s)||{}, pwS=[['us','미국','#ef5350'],['jp','일본','#b48cff'],['cn','중국','#ef8a50'],['uk','영국','#3fb950']].filter(([k])=>PW[k]&&PW[k].length).map(([k,nm,col])=>({nm, col, dec:1, u:'', P:PW[k]}));
   lqChart('lqCh4','lq4',[{nm:'코스피', col:'#f2c800', dec:1, u:'', P:per}].concat(pwS, pbr.length?[{nm:'코스피 PBR', col:'#5aa9ff', dash:1, dec:2, u:'', P:pbr}]:[]), {hl:avg(per), min0:1});
-  lqChart('lqCh5','lq5',[{nm:'VKOSPI', col:'#ef8a50', dec:1, u:'', P:vk}], {hl:avg(vk)});
+  lqChart('lqCh5','lq5',[{nm:'VKOSPI', col:'#ef8a50', dec:1, u:'', P:vk}], {hl:avg(vk), yz:'vk'});
+  { const z=$('#lqZl5'); if(z) z.innerHTML=yZoneLegend(['vk'], {nm:'VKOSPI', col:'#ef8a50'}); }   /* 그래프 아래 구간 범례 한 줄 (v6) */
   /* 요약 카드 — 현재 상황 + 판단 (받은 기간 안에서의 위치) */
   const sm=(id, title, P, dec, u, txt)=>{ const el=$('#'+id); if(!el) return;
     if(!P.length){ el.innerHTML=`<div class="tl">${title}</div><div>자료가 아직 없습니다.</div>`; return; }
@@ -19055,8 +19052,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v5';
-const KG_APP_BUILD = KG_APP_VER + ' 유동성 해설 VKOSPI 문안·표';
+const KG_APP_VER = '12.21.-v6';
+const KG_APP_BUILD = KG_APP_VER + ' VKOSPI: y축 구간 색·범례, 해설 항목 삭제';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
