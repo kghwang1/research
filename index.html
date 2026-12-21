@@ -14316,7 +14316,7 @@ async function loadFtrend(){
   const today = new Date().toISOString().slice(0,10);
   try{
     const cached = JSON.parse(localStorage.getItem('ftrend_cache_v6') || 'null');
-    if(cached && cached.date === today && cached.rows && cached.rows.length){
+    if(cached && cached.date === today && cached.rows && cached.rows.length>40){   /* 40일 이하로 짧게 받은 것은 다시 받는다 (2026-12-21) */
       FTREND_DATA = cached.rows;
       drawFtrendAll();
       updateFtrendNote();
@@ -14337,7 +14337,7 @@ async function loadFtrend(){
     if(j && j.rows) j.rows = ftrendClean(j.rows);
     if(j.ok && j.rows && j.rows.length){
       FTREND_DATA = j.rows;
-      try{ localStorage.setItem('ftrend_cache_v6', JSON.stringify({ date: today, rows: j.rows })); }catch(e){}
+      if(j.rows.length>40) try{ localStorage.setItem('ftrend_cache_v6', JSON.stringify({ date: today, rows: j.rows })); }catch(e){}
       drawFtrendAll();
       updateFtrendNote();
       updateValuationTabColor();
@@ -14391,6 +14391,7 @@ const FT_LINES = [
   { k:'foreign',     n:'외국인', c:'#4dc4ff', w:3.2 },
   { k:'institution', n:'기관',   c:'#ffd54f', w:1.8 },   // 증시자금동향 고객예탁금 선과 동일 (색 #ffd54f · 두께 1.8 실선)
 ];
+const FT_DATE_PX = 12.4;          // 날짜 글자 (9.5 → 30% 크게, 2026-12-21)
 const FT_IDX_COLOR = '#58a6ff';   // 지수: 푸른색 점선
 /* 순매수 막대 — 0 위(순매수) 붉은색 · 0 아래(순매도) 푸른색.
    테두리는 진하게, 속은 같은 색을 옅게 깔아 채운다.
@@ -14456,12 +14457,12 @@ function trdSnap(rows, ax, cx, W){
   return String(rows[bi].date).slice(0,10);
 }
 /* 아래 날짜 눈금 — 처음 · 가운데 · 끝 (두 그래프가 똑같이) */
-function trdDateLabels(ctx, W, H, ax){
+function trdDateLabels(ctx, W, H, ax, px){   /* px 글자 크기 — 매매추이는 12.4 (2026-12-21, 30% 크게) */
   const cw = W - TRD_PAD.l - TRD_PAD.r;
   const long = (ax.b - ax.a) > 300*86400000;                 // 1년 가까이 넘으면 연도까지 (YY/MM)
   const lab = d => long ? String(d).slice(2,7).replace('-','/') : String(d).slice(5).replace('-','/');
   const mid = new Date((ax.a + ax.b) / 2).toISOString().slice(0,10);
-  ctx.fillStyle = '#6e7681'; ctx.font = '9.5px monospace';
+  ctx.fillStyle = '#6e7681'; ctx.font = (px||9.5)+'px monospace';
   ctx.textAlign = 'left';   ctx.fillText(lab(ax.t0), TRD_PAD.l, H-5);
   ctx.textAlign = 'center'; ctx.fillText(lab(mid), TRD_PAD.l + cw/2, H-5);
   ctx.textAlign = 'right';  ctx.fillText(lab(ax.t1), W - TRD_PAD.r, H-5);
@@ -14694,13 +14695,13 @@ function drawFtrend(canvasId, mode){
     ctx.fillText(Math.round(iMin).toLocaleString(), W-PAD.r+3, yIdx(iMin)+3);
   }
   // 날짜 (처음 · 가운데 · 끝 — 증시자금동향과 같게)
-  if(AX) trdDateLabels(ctx, W, H, AX);
+  if(AX) trdDateLabels(ctx, W, H, AX, FT_DATE_PX);
   if(AX && trdShort(FTREND_DATA, ftrendPeriod)){            /* 고른 기간보다 받은 자료가 짧을 때 (2026-12-07) */
     ctx.fillStyle='#8b949e'; ctx.font='9.5px monospace'; ctx.textAlign='left';
-    ctx.fillText('※ 자료는 '+String(rows[0].date).slice(2,10).replace(/-/g,'/')+' 부터 있습니다', PAD.l+2, PAD.t+10);
+    ctx.fillText('※ 자료는 '+String(rows[0].date).slice(2,10).replace(/-/g,'/')+' 부터 있습니다', PAD.l+4, PAD.t+24);   /* 첫 줄은 마지막 값 자리 */
   }
-  else {
-    ctx.fillStyle='#6e7681'; ctx.font='9.5px monospace';
+  if(!AX){                                                  /* 축이 없을 때만 — 예전엔 날짜를 두 번 겹쳐 썼다 (2026-12-21) */
+    ctx.fillStyle='#6e7681'; ctx.font=FT_DATE_PX+'px monospace';
     const lab=i=>String(rows[i].date||'').slice(5).replace('-','/');
     ctx.textAlign='left';   ctx.fillText(lab(0), PAD.l, H-5);
     ctx.textAlign='right';  ctx.fillText(lab(n-1), W-PAD.r, H-5);
@@ -14719,13 +14720,13 @@ function drawFtrend(canvasId, mode){
         ctx.beginPath(); ctx.arc(dx,yAmt(hv),2.8,0,Math.PI*2); ctx.fill(); });
     }
     const dtxt=String(trdHoverDate).slice(2);   // 26-08-06
-    ctx.font='bold 9.5px monospace';
+    ctx.font='bold '+FT_DATE_PX+'px monospace';
     const tw=ctx.measureText(dtxt).width+8;
     let bx=Math.min(Math.max(hx-tw/2, PAD.l), W-PAD.r-tw);
-    ctx.fillStyle='#0d1117ee'; ctx.fillRect(bx, H-16, tw, 13);
-    ctx.strokeStyle='#30363d'; ctx.lineWidth=1; ctx.strokeRect(bx, H-16, tw, 13);
+    ctx.fillStyle='#0d1117ee'; ctx.fillRect(bx, H-18, tw, 17);
+    ctx.strokeStyle='#30363d'; ctx.lineWidth=1; ctx.strokeRect(bx, H-18, tw, 17);
     ctx.fillStyle='#e6edf3'; ctx.textAlign='center';
-    ctx.fillText(dtxt, bx+tw/2, H-6);
+    ctx.fillText(dtxt, bx+tw/2, H-5);
   }
   // 마지막 값
   ctx.textAlign='left'; ctx.font='bold 10px monospace';
@@ -14763,7 +14764,7 @@ document.addEventListener('DOMContentLoaded', () => {
   try{
     const today = new Date().toISOString().slice(0,10);
     const cached = JSON.parse(localStorage.getItem('ftrend_cache_v6') || 'null');
-    if(cached && cached.date === today && cached.rows && cached.rows.length){
+    if(cached && cached.date === today && cached.rows && cached.rows.length>40){
       FTREND_DATA = cached.rows;
       updateValuationTabColor();
     }
@@ -19225,7 +19226,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v13';
+const KG_APP_VER = '12.21.-v14';
 const KG_APP_BUILD = KG_APP_VER + ' 주간Top20 선별(ROE 양수·목표가 +15%)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽

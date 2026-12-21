@@ -2895,7 +2895,7 @@ async function handleData(request, env, key) {
    Npay 증권(새 네이버 금융) 화면을 받아 그 안에 박힌 API 주소를 찾아낸다. (?ftprobe=2)
    ?u= 로 다른 화면을 지정할 수 있다. 결과의 apis 목록에서 쓸 주소를 골라 파서를 붙인다.
    ══════════════════════════════════════ */
-const WORKER_BUILD = "2026-12-17a yahooChart 에 adj(배당 수정 종가) 추가";
+const WORKER_BUILD = "2026-12-21a 매매추이 쪽 넘김 수정(최대 약 2.7년)";
 
 /* 새 Npay API 확인 및 형제 주소 타진 (?ftprobe=7[&u=주소]) */
 async function npayApiTry(u) {
