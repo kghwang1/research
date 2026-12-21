@@ -13615,7 +13615,7 @@ function i2Render(){
   let i2MetaA=null;
   const nqOv=(NQ_MODE!==2 && CPI_ST.idx && CPI_ST.idx.nq)?(()=>{ let mx=0; return {nm:NQ_MODE===0?'나스닥 고점 대비':'나스닥 주가', col:'#9aa0a6', dd:NQ_MODE===0?1:0, pts:CPI_ST.idx.nq.filter(p=>p[3]>0).map(p=>{ if(p[3]>mx) mx=p[3]; return [p[0], NQ_MODE===0?(p[3]/mx-1)*100:p[3]]; })}; })():null;   /* 나스닥 단추 (2026-12-20) */   /* 나스닥 → 고점 대비 하락률 (2026-12-18) — 0% = 맨 위 */   /* 선행 지표에 나스닥 흰 점선 (2026-12-12) */
   box.innerHTML = I2_HYONLY
-    ? rspWith('i2a', ()=>i2Svg(S,['hy'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'}].concat(i2HyRefs()), null, 1))
+    ? rspWith('i2a', ()=>i2Svg(S,['hy'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'}].concat(i2HyRefs()), null, 0))   /* 눈금 고정 — 하이일드만 볼 때도 함께 볼 때와 같은 축 (2026-12-21 v8) */
     : rspWith('i2a', ()=>i2Svg(S,['hy','move'],[{k:'hy',band:[I2_DEF.hy.low,I2_DEF.hy.warn],txt:'하이일드 평상시 3~5%p'},{k:'move',line:100,txt:'MOVE 100 · 평상시/경계'}], nqOv));
   box.innerHTML=nqBtn()+box.innerHTML;
   i2Hover(box, I2_META_LAST); i2MetaA=I2_META_LAST;
@@ -19066,8 +19066,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v7';
-const KG_APP_BUILD = KG_APP_VER + ' 그래프 X축 마지막 날짜 · 막대 끝 원 제거';
+const KG_APP_VER = '12.21.-v8';
+const KG_APP_BUILD = KG_APP_VER + ' 선행 지표 High Yield 단독 보기 축 고정';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
