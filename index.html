@@ -488,7 +488,7 @@
   #ecoFx .i2-now{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}   /* 환율 카드 3칸 (2026-12-07) */
   #ecoRate .i2-now .it{border-width:2px;min-width:0}
   .eco-gc{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;padding:0 0 10px}
-  .eco-gc .gc{border:2px solid #6b7385;border-radius:8px;padding:6px 8px 7px;background:var(--panel2);min-width:0}
+  .eco-gc .gc{border:2px solid #6b7385;border-radius:8px;padding:6px 8px 7px;background:var(--panel2);min-width:0;container-type:inline-size}
   .eco-gc .gt{font-size:13.5px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .eco-gc .gw{display:flex;justify-content:flex-start;margin:16px 0 22px}
   .eco-gc .gb{position:relative;height:130px;width:18px;border-radius:3px;margin-left:38px;flex:none}
@@ -508,6 +508,7 @@
   .eco-gc .gl b{white-space:nowrap}
   .eco-gc .gm b .sh{display:none}
   @media(max-width:480px){ .eco-gc.nar .gm b .lf{display:none} .eco-gc.nar .gm b .sh{display:inline} .eco-gc.nar .gm b{left:calc(100% + 4px);font-size:11px;padding:0 2px;letter-spacing:-.4px} .eco-gc.nar .gc{padding-left:2px;padding-right:3px} .eco-gc.nar .gm::before{border-right-width:4px} }
+  @container (max-width:92px){ .eco-gc .gn{display:none} .eco-gc .gb{margin-left:2px} }   /* 카드 안쪽 폭 92px 미만일 때만 경계 숫자 숨김 (v5) */
   .eco-cm .tl{margin-bottom:2px} .eco-cm div+div{margin-top:2px}   /* 항목별 짧은 코멘트 (2026-12-07) */
   .eco-gc .ge{font-size:11.5px;color:#8b92a6;line-height:1.4}
   @media(max-width:700px){
@@ -520,8 +521,8 @@
     .eco-gc{gap:4px}
     .eco-gc .gc{padding:5px 4px 6px}
     .eco-gc .gt{font-size:11.5px}
-    .eco-gc .gn{display:none}
-    .eco-gc .gb{margin-left:2px;width:15px;height:120px}
+    .eco-gc .gn{font-size:10.5px;right:18px;letter-spacing:-.3px}   /* 좁은 화면에서도 경계 숫자 보이기 (v5) — 카드가 정말 좁을 때만 숨김(아래 @container) */
+    .eco-gc .gb{margin-left:27px;width:15px;height:120px}
     .eco-gc .gk span{right:auto;left:calc(100% + 8px);top:auto;bottom:21px;transform:none;text-align:left;white-space:nowrap}   /* 좁은 화면: 지켜볼 값 글자는 기둥 오른쪽, 값 상자 위 (v39) */
     .eco-gc .gm b{font-size:16.5px;padding:0 3px}
     .eco-gc.nar .gm b{font-size:12px}
@@ -3446,6 +3447,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
     </ul>
    </div>
    <div class="pmi-src" id="ecoSrcCr" style="margin-bottom:10px"></div>
+   <div class="eco-gc" id="i2GgPsy" style="--n:3;margin-top:10px"></div><!-- 심리 지표 카드 VIX · F&amp;G · VKOSPI (2026-12-23 v5) -->
    <div class="ixa-card" style="margin-top:10px">
     <div class="ixa-h i2-h"><div class="eco-hrow"><b>심리 지표</b><span class="eco-sp rsp" data-rk="i2b"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div class="i2-kind"><span style="color:#ef8a50">VIX</span> · <span style="color:#3fb950">Fear &amp; Greed Index</span><span class="pmi-sub" id="i2RangeB"></span></div></div>
     <div id="i2ChartB"></div>
@@ -11870,7 +11872,7 @@ function lqRender(){
   /* 각국 PER (2026-12-18) — 미국(뉴욕)·일본·중국(상하이)·영국(런던): 대만 금융감독위원회 공개자료(워커 v24 series.peWorld). 코스피는 ECOS */
   const PW=(S.peWorld&&S.peWorld.s)||{}, pwS=[['us','미국','#ef5350'],['jp','일본','#b48cff'],['cn','중국','#ef8a50'],['uk','영국','#3fb950']].filter(([k])=>PW[k]&&PW[k].length).map(([k,nm,col])=>({nm, col, dec:1, u:'', P:PW[k]}));
   lqChart('lqCh4','lq4',[{nm:'코스피', col:'#f2c800', dec:1, u:'', P:per}].concat(pwS, pbr.length?[{nm:'코스피 PBR', col:'#5aa9ff', dash:1, dec:2, u:'', P:pbr}]:[]), {hl:avg(per), min0:1});
-  lqChart('lqCh5','lq5',[{nm:'VKOSPI', col:'#ef8a50', dec:1, u:'', P:vk}], {hl:avg(vk), yz:'vk'});
+  lqChart('lqCh5','lq5',[{nm:'VKOSPI', col:'#ef8a50', dec:1, u:'', P:vk}], {hl:avg(vk), yz:'vk'}); try{ i2GgRender(); }catch(e){}   /* VKOSPI 카드 (v5) */
   { const z=$('#lqZl5'); if(z) z.innerHTML=yZoneLegend(['vk'], {nm:'VKOSPI', col:'#ef8a50'}); }   /* 그래프 아래 구간 범례 한 줄 (v6) */
   /* 요약 카드 — 현재 상황 + 판단 (받은 기간 안에서의 위치) */
   const sm=(id, title, P, dec, u, txt)=>{ const el=$('#'+id); if(!el) return;
@@ -12173,7 +12175,7 @@ const ECO_CRS=[   /* g: 'bd' 레버리지론 ETF(사각지대), 'pc' 사모신�
   /* APO·BX·KKR 삭제 (2026-12-17) — 보험·부동산·사모펀드 비중이 커 사모신용 신호가 흐려짐. 사모신용이 본업에 가까운 OWL·ARES 만 남김 */
   ];
 const ECO_GZ=[['평온','#3fb950'],['경계','#f2c800'],['위기','#ef8a50'],['극한위기','#e53935']];
-function ecoZone(v,B){ let i=0; while(i<3 && v>=B[i+1]) i++; return i; }
+function ecoZone(v,B){ let i=0; while(i<B.length-2 && v>=B[i+1]) i++; return i; }   /* 구간 수 = B.length−1 (v5, 예전 4 고정) */
 /* 위험 기둥 하나 — 4구간을 같은 높이로, 구간 안에서는 값에 비례해 흰 선 위치 */
 function ecoGauge(o){
   const B=o.B, z=o.v==null?-1:ecoZone(o.v,B);
@@ -12189,16 +12191,16 @@ function ecoGauge(o){
 /* 금리 화면 카드 (2026-12-07) — 제목 → 기둥(오른쪽 정렬, 화살표에 지금 값) → 변화율. 테두리 = 지금 구간 색, 구간 글자는 없음
    o: {nm, col, v, B, fmt, lbl(화살표 값), sh(좁은 화면용 짧은 값), rows:[[이름, html]], empty} */
 function ecoGc(o){
-  const B=o.B, z=o.v==null?-1:ecoZone(o.v,B), fmt=o.fmt||(x=>x.toLocaleString('en-US'));
-  let pos=null; if(z>=0){ const f=Math.min(Math.max((o.v-B[z])/((B[z+1]-B[z])||1),0),1); pos=(z+f)/4*100; }
-  let h=`<div class="gc"${z>=0?` style="border-color:${ECO_GZ[z][1]}"`:''}><div class="gt" style="color:${o.col||'#f0f2f6'}">${o.nm}</div>${o.ds?`<div class="gd">${o.ds}</div>`:''}<div class="gw"><div class="gb">`;
-  ECO_GZ.forEach((g,i)=>{ h+=`<div class="gz${i===z?' on':''}" style="bottom:${i*25}%;height:25%;background:${g[1]}${i===z?'':'55'}"></div>`; });
+  const B=o.B, z=o.v==null?-1:ecoZone(o.v,B), fmt=o.fmt||(x=>x.toLocaleString('en-US')), GZ=o.gz||ECO_GZ, nz=B.length-1;   /* o.gz: 구간 이름·색 바꾸기, 구간 수는 B 로 (2026-12-23 v5) */
+  let pos=null; if(z>=0){ const f=Math.min(Math.max((o.v-B[z])/((B[z+1]-B[z])||1),0),1); pos=(z+f)/nz*100; }
+  let h=`<div class="gc"${z>=0?` style="border-color:${GZ[z][1]}"`:''}><div class="gt" style="color:${o.col||'#f0f2f6'}">${o.nm}</div>${o.ds?`<div class="gd">${o.ds}</div>`:''}<div class="gw"><div class="gb">`;
+  GZ.forEach((g,i)=>{ h+=`<div class="gz${i===z?' on':''}" style="bottom:${(i*100/nz).toFixed(2)}%;height:${(100/nz).toFixed(2)}%;background:${g[1]}${i===z?'':'55'}"></div>`; });
   /* 맨 아래(B[0])·맨 위(B[4]) 숫자도 표시 (2026-12-18) — 구간 안 위치는 아래 경계에서 위 경계까지 비례라, 아래 끝이 안 보이면 '값이 경계선에 붙어 있다'고 잘못 보였다 (예: SLOOS 평온 −40~+10% 에서 +1.7% 가 +10% 선 바로 밑) */
   /* o.mk: 기둥에 지켜볼 값 표시 [{v, txt, col}] (2026-12-20 v38) — 가까운 경계 숫자는 가림 */
-  const mkP=(o.mk||[]).map(m=>{ const zz=ecoZone(m.v,B); if(zz<0) return null; const f=Math.min(Math.max((m.v-B[zz])/((B[zz+1]-B[zz])||1),0),1); return Object.assign({p:(zz+f)/4*100}, m); }).filter(Boolean);
-  for(let i=0;i<5;i++){ if(mkP.some(m=>Math.abs(m.p-i*25)<9)) continue; h+=`<span class="gn${i===0?' g0':(i===4?' g4':'')}" style="bottom:${i*25}%">${fmt(B[i])}</span>`; }
+  const mkP=(o.mk||[]).map(m=>{ const zz=ecoZone(m.v,B); if(zz<0) return null; const f=Math.min(Math.max((m.v-B[zz])/((B[zz+1]-B[zz])||1),0),1); return Object.assign({p:(zz+f)/nz*100}, m); }).filter(Boolean);
+  for(let i=0;i<=nz;i++){ if(mkP.some(m=>Math.abs(m.p-i*100/nz)<9)) continue; h+=`<span class="gn${i===0?' g0':(i===nz?' g4':'')}" style="bottom:${(i*100/nz).toFixed(2)}%">${fmt(B[i])}</span>`; }
   mkP.forEach(m=>{ h+=`<div class="gk" style="bottom:${m.p.toFixed(1)}%;--c:${m.col||'#b8f15a'}"><span>${m.txt}</span></div>`; });
-  if(pos!=null) h+=`<div class="gm" style="bottom:${pos.toFixed(1)}%"><b><span class="lf">${o.lbl}</span><span class="sh">${o.sh||o.lbl}</span><span class="zt" style="color:${ECO_GZ[z][1]}">${ECO_GZ[z][0]}</span></b></div>`;
+  if(pos!=null) h+=`<div class="gm" style="bottom:${pos.toFixed(1)}%"><b><span class="lf">${o.lbl}</span><span class="sh">${o.sh||o.lbl}</span><span class="zt" style="color:${GZ[z][1]}">${GZ[z][0]}</span></b></div>`;
   h+=`</div></div>`;
   h+= z<0 ? `<div class="ge">${o.empty||'자료 없음'}</div>` : (o.rows||[]).map(r=>`<div class="gl"><span>${r[0]}</span>${r[1]}</div>`).join('');
   return h+`</div>`;
@@ -13741,6 +13743,22 @@ function i2HyToggle(){
   try{ i2Render(); }catch(e){ console.error(e); }
 }
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('#i2HyBtn'); if(b){ e.preventDefault(); i2HyToggle(); } });
+/* 심리 지표 카드 3개 — VIX · Fear & Greed · VKOSPI (2026-12-23 v5), 사모신용 카드와 같은 기둥 모양.
+   구간·색은 그래프 y축 색막대(Y_ZONES)와 같게. 아랫줄 = 1주 전·3개월 전보다 */
+function i2GgRender(){ const el=$('#i2GgPsy'); if(!el) return;
+  const zz=k=>Y_ZONES[k].map((z,i)=>[Y_ZLAB[k].items[i].split(': ')[1], z[2]]);
+  const chg=(P,dy)=>{ const e=P[P.length-1], t=Date.parse(e[0])-dy*86400000; let a=null; for(const p of P){ if(Date.parse(p[0])<=t) a=p; else break; } return a?e[1]-a[1]:null; };
+  const card=(nm,col,P,B,k,dec)=>{ if(!P || P.length<2) return ecoGc({nm, col, v:null, B, gz:zz(k), empty:'자료를 받는 중…'});
+    const e=P[P.length-1], v=e[1], w=chg(P,7), m=chg(P,91);
+    return ecoGc({nm, col, v:Math.min(Math.max(v,B[0]),B[B.length-1]), B, gz:zz(k), fmt:x=>String(x), lbl:v.toFixed(dec),
+      rows:[['1주', w==null?'—':ecoChg(w,dec,'')],['3개월', m==null?'—':ecoChg(m,dec,'')]]}); };
+  let S={}; try{ S=i2Series(true); }catch(e){}
+  let vk=null; try{ const se=LQ && LQ.series && LQ.series.vkospi; const d=se?((se.d&&se.d.length)?se.d:[]):[];
+    vk=d.map(r=>[String(r[0]).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'), +r[1]]).filter(r=>isFinite(r[1])); }catch(e){}
+  el.innerHTML=card('VIX','#ef8a50',S.vix,[10,15,20,30,45],'vix',2)
+    +card('Fear &amp; Greed','#3fb950',S.fg,[0,25,45,55,75,100],'fg',1)
+    +card('VKOSPI','#ef8a50',vk,[10,15,20,30,50],'vk',1);
+}
 function i2Render(){
   const box=$('#i2ChartA'); if(!box) return;
   const S=rspWith('i2a', ()=>i2Series()), S2=rspWith('i2b', ()=>i2Series()), K=['hy','move','vix','fg'], T={}, SF=i2Series(1);   /* 선행·심리 기간 따로 (2026-12-18) */ K.forEach(k=>T[k]=i2Stat(SF[k]));   /* 카드는 늘 최신 값 (2026-12-08) */
@@ -13768,6 +13786,7 @@ function i2Render(){
   { const ds=[...((i2MetaA&&i2MetaA.dates)||[]), ...(I2_META_LAST.dates||[])].map(d=>Date.parse(d)).filter(isFinite);   /* 두 그래프를 합친 구간 */
     if(ds.length){ I2_RANGE={t0:Math.min(...ds), t1:Math.max(...ds)}; cpiStkDraw('i2Stk', I2_RANGE.t0, I2_RANGE.t1); } }
   /* 각 지표 현재 상황·종합 해석 상자 삭제 → 선행·심리 요약 카드 (2026-12-18) */
+  try{ i2GgRender(); }catch(e){ console.error(e); }   /* 심리 카드 (v5) */
   { const el=$('#i2SumA'); if(el) el.innerHTML=i2CardLead(T); } { const el=$('#i2SumB'); if(el) el.innerHTML=i2CardPsy(T); }
   ecoAllRender();   /* 경제종합의 위험지표 그래프도 (v20) */
   { const el=$('#i2Src'); if(el) el.innerHTML=''; }
@@ -19240,8 +19259,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v4';
-const KG_APP_BUILD = KG_APP_VER + ' VKOSPI 를 위험지표 VIX 아래로';
+const KG_APP_VER = '12.23.-v5';
+const KG_APP_BUILD = KG_APP_VER + ' 심리 카드 VIX·F&G·VKOSPI · 좁은 화면 기둥 숫자 보이기';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
