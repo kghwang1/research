@@ -12315,6 +12315,30 @@ function ecoRS3(k){
   const yrs=Math.max(1, Math.round((pts[pts.length-1][0]-pts[0][0])/(365.25*86400000)));   /* 자료 기간(년) — OWL 처럼 상장이 늦으면 짧다 */
   return {pts, now, worse, yrs, tr:R.tr};
 }
+/* 선행 시차 (2026-12-23 v11) — 신용 사건마다 BIZD(S&P 대비 3개월)와 금리 스프레드 중 무엇이 먼저 나빠졌나. 모두 앱 자료로 계산.
+   경고 시작 = BIZD −5% 아래 첫 주 · CCC−BB 앱 기준(9.0 이상 또는 3개월 +1.5) 첫 주 · BB 앱 기준(3.0 이상 또는 3개월 +0.75) 첫 주
+   가장 나빴던 주 = 구간 안 BIZD 최저 · CCC−BB 최고 · BB 최고. 주(週) 차이 = 스프레드 날짜 − BIZD 날짜 (+ 면 BIZD 가 먼저) */
+function ecoLeadLag(){
+  const R3=ecoRS3('BIZD'); if(!R3 || !R3.pts.length) return '';
+  const C=ECO_CR.map((r,i)=>({t:Date.parse(r[0]), cb:r[4]-r[3], bb:r[3], i}));
+  const d3=(i,f)=>i>=13?f(C[i])-f(C[i-13]):null;
+  const EV=[['엔캐리 청산','2024-06-01','2024-10-31'],['관세 충격','2025-02-01','2025-06-30'],['CCC 급등','2026-08-01','2099-01-01']];
+  const md=t=>{ const d=new Date(t); return (d.getUTCFullYear()%100)+'.'+(d.getUTCMonth()+1)+'.'+d.getUTCDate(); };
+  const wk=(a,b)=>(a==null||b==null)?'':(()=>{ const n=Math.round((b-a)/(7*86400000)); return n>0?`<b style="color:#f2c800">BIZD ${n}주 먼저</b>`:(n<0?`스프레드 ${-n}주 먼저`:'같은 주'); })();
+  const rows=EV.map(([nm,a,b])=>{ const t0=Date.parse(a), t1=Date.parse(b);
+    const P=R3.pts.filter(q=>q[0]>=t0 && q[0]<=t1), W=C.filter(c=>c.t>=t0 && c.t<=t1); if(!P.length || !W.length) return '';
+    const bzA=(P.find(q=>q[1]<=-5)||[])[0], bzL=P.reduce((m,q)=>q[1]<m[1]?q:m, P[0]);
+    const cbA=(W.find(c=>c.cb>=9 || (d3(c.i,x=>x.cb)||0)>=1.5)||{}).t, cbH=W.reduce((m,c)=>c.cb>m.cb?c:m, W[0]);
+    const bbA=(W.find(c=>c.bb>=3 || (d3(c.i,x=>x.bb)||0)>=0.75)||{}).t, bbH=W.reduce((m,c)=>c.bb>m.bb?c:m, W[0]);
+    const f=(t,txt)=>t?md(t)+(txt?' '+txt:''):'<span style="color:#8b92a6">기준 안 넘음</span>';
+    return `<tr><td><b>${nm}</b></td><td>${f(bzA)}<br><small>최저 ${md(bzL[0])} ${bzL[1].toFixed(1)}%</small></td>`
+      +`<td>${f(cbA)}<br><small>최고 ${md(cbH.t)} ${cbH.cb.toFixed(2)}</small></td><td>${f(bbA)}<br><small>최고 ${md(bbH.t)} ${bbH.bb.toFixed(2)}</small></td>`
+      +`<td>경고 ${wk(bzA, cbA||bbA)||'—'}<br><small>최악 ${wk(bzL[0], cbH.t)}</small></td></tr>`; }).join('');
+  if(!rows) return '';
+  return `<div style="margin-top:8px"><b>선행 시차</b> — BIZD(S&amp;P 대비 3개월)가 금리 스프레드보다 먼저 나빠졌나 (앱 자료로 계산)</div>`
+    +`<div style="overflow-x:auto"><table class="hy-tbl" style="font-size:12px;margin-top:4px;white-space:nowrap"><tr><th>사건</th><th>BIZD −5% 첫 주</th><th>CCC−BB 경고 첫 주</th><th>BB 경고 첫 주</th><th>BIZD 와 비교</th></tr>${rows}</table></div>`
+    +`<div style="color:#8b92a6;font-size:11.5px">경고 기준 = 앱 신호등(CCC−BB 9.0 이상 또는 3개월 +1.5 · BB 3.0 이상 또는 3개월 +0.75) · '최악' = 그 구간에서 BIZD 가장 약한 주와 CCC−BB 가장 높은 주 비교 · 스프레드 자료가 2023년 12월부터라 그 전 사건은 없음</div>`;
+}
 const ECO_RS3B=[-10,3,5,10,25];   /* 기둥 경계 (S&P 대비 3개월, 부호 뒤집어 −값이 클수록 나쁨): 평온 −3%보다 좋음 · 경계 −3~−5 · 위기 −5~−10 · 극한위기 −10 넘게 */
 function ecoRS3Txt(v){ return v<=-10?'<b style="color:var(--up)">매우 약함</b>':(v<=-5?'<b style="color:var(--up)">뚜렷이 약함</b>':(v<=-3?'<b style="color:#ef8a50">조금 약함</b>':(v<3?'<b style="color:#c5cad8">비슷</b>':'<b style="color:#3fb950">더 강함</b>'))); }
 function ecoYM(t){ const d=new Date(t); return String(d.getUTCFullYear()).slice(2)+'.'+String(d.getUTCMonth()+1).padStart(2,'0'); }
@@ -12666,7 +12690,7 @@ function ecoCmRender(){
          :(wk.length===1?`한 곳만 약함 — ${wk[0].d.nm} 회사 사정일 가능성`:'<b style="color:#3fb950">특별한 경고 없음</b>')));
        const el=$('#ecoCmPc'); if(el) el.innerHTML=`<div class="tl">사모신용 — BDC · 운용사</div>`
          +`<div style="color:#aab0bf">그래프 - 선의 각 점이 그 주의 "S&amp;P 대비 3개월" 값입니다. 매주 그 시점에서 거꾸로 3개월을 계산해 이은 선입니다.</div>`
-         +lines+`<div><b>판단</b>: ${jd}</div>`;
+         +lines+`<div><b>판단</b>: ${jd}</div>`+(()=>{ try{ return ecoLeadLag(); }catch(e){ console.error(e); return ''; } })();
        /* 해설 안 1년 최고가 대비 (2026-12-17) */
        const e2=$('#ecoPcDD'); if(e2){ const DD=ECO_CRS.filter(d=>d.g==='pc').map(d=>({d, x:ddOf(d.k)})).filter(o=>o.x);
          e2.innerHTML=DD.length?'지금 '+DD.map(o=>`${o.d.nm} −${o.x.dd.toFixed(1)}%`).join(' · '):'불러오는 중'; } } }
@@ -19291,8 +19315,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v10';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 그래프 끝 값 위에 이름';
+const KG_APP_VER = '12.23.-v11';
+const KG_APP_BUILD = KG_APP_VER + ' 사모신용: BIZD 와 스프레드 선행 시차 표';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
