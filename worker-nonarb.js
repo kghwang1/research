@@ -27,12 +27,13 @@
  *         (v26 2026-12-20) ?nonarb= 비차익 — startIdx 가 쪽 번호인지 줄 번호인지 응답으로 가려 넘기고, 최대 750거래일(약 3년)까지 받음.
  *                          예전엔 줄 번호로만 넘겨 1년·3년 기간에 자료가 모자랐다(앱 추세 › 비차익 그래프).
  *                          ?fut= 선물도 최대 330 → 780거래일(26쪽)로 늘림 — 앱 기간 2년·3년용.
+ *         (v28 2026-12-23) VKOSPI — 이름 하나로 다시 묻고 쪽을 넘겨 2020년부터 전부 받음(예전엔 2024년 6월부터만).
  *         (v27 2026-12-20) ?nonarb= 다음 묶음을 쪽 번호 → 줄 번호 → 날짜(bizdate) 순으로 시험해 '앞 묶음 바로 앞에 이어지는' 방식을 고른다.
  *                          v26 배포 뒤에도 100거래일만 왔다(앱 2년 선택 화면 확인). 응답 diag 에 고른 방식·시험 기록을 남긴다.
  *
  * 이전 판(v1)은 폐지된 finance.naver.com 표(HTTP 410)를 읽어 실패했습니다.
  */
-const WORKER_VER = 'v27';
+const WORKER_VER = 'v28';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 /* SEC EDGAR 는 누가 부르는지 밝힌 User-Agent(이름 + 연락처 이메일)를 요구한다. 없으면 403.
    v15 — 이메일은 코드에 쓰지 않고 Cloudflare 워커 설정의 변수 SEC_UA 에서 읽는다
@@ -815,7 +816,20 @@ async function vkospiSeries(dbg) {
     const cand = names.filter(n => /변동성\s*지수/.test(n) && !bad.test(n)).sort((a, c) => (/코스피\s*200|KOSPI\s*200/i.test(c) ? 1 : 0) - (/코스피\s*200|KOSPI\s*200/i.test(a) ? 1 : 0));
     const nm = cand.find(n => { const v = g.items.filter(x => String(x.idxNm) === n).map(x => parseFloat(String(x.clpr).replace(/,/g, ''))).filter(isFinite); const md = v.sort((a, c) => a - c)[v.length >> 1]; return md > 5 && md < 150; }) || '';
     if (!nm) return { pts: [], warn: 'VKOSPI(변동성지수)를 지수 목록에서 찾지 못함 — 이름: ' + names.filter(n => /변동/.test(n)).join(', ').slice(0, 200) };
-    const pts = g.items.filter(x => String(x.idxNm) === nm).map(x => { const d = String(x.basDt || ''), v = parseFloat(String(x.clpr).replace(/,/g, ''));
+    /* v28 (2026-12-23): 첫 요청은 '변동성'이 든 지수 여러 개가 3000줄을 나눠 써서 VKOSPI 는 최근 2년 반(2024년 6월~)만 들어왔다.
+       고른 이름(nm) 하나로 다시 묻고, 줄이 남으면 다음 쪽까지 받아 2020-01-01 부터 전부 모은다. */
+    let all = g.items.filter(x => String(x.idxNm) === nm);
+    try {
+      const per = 1000, q2 = Object.assign({}, q, { likeIdxNm: nm, numOfRows: String(per) }), got = [];
+      for (let pg = 1; pg <= 6; pg++) {
+        const h = await dgoGet(b, o, Object.assign({}, q2, { pageNo: String(pg) }));
+        const it = h.items.filter(x => String(x.idxNm) === nm); got.push(...it);
+        if (dbg) (dbg.vkPages = dbg.vkPages || []).push(pg + ':' + h.items.length);
+        if (h.items.length < per) break;
+      }
+      if (got.length > all.length) all = got;
+    } catch (e) { if (dbg) dbg.vkPageErr = String(e); }
+    const pts = [...new Map(all.map(x => [String(x.basDt || ''), x])).values()].map(x => { const d = String(x.basDt || ''), v = parseFloat(String(x.clpr).replace(/,/g, ''));
       return /^\d{8}$/.test(d) && isFinite(v) ? [d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8), v] : null; }).filter(Boolean).sort((a, c) => a[0] < c[0] ? -1 : 1);
     return { pts, name: nm, src: 'data.go.kr ' + b.split('/').pop() + '/' + o };
   }
@@ -923,7 +937,7 @@ async function fundRoute(u, env, ctx) {
       return json({ ok: !!r, err, head: d.pewHead, rows: d.pewRows, col: r && r.col, months: r && Object.fromEntries(Object.entries(r.series).map(([k, a]) => [k, [a.length, a[0], a[a.length - 1]]])) }); }
     if (u.searchParams.get('vk')) { DGO_KEY = (env && env.DATA_GO_KEY) ? String(env.DATA_GO_KEY).trim() : ''; const d = {}; const v = await vkospiSeries(d);
       return json({ ok: v.pts.length > 0, name: v.name, src: v.src, n: v.pts.length, last: v.pts.slice(-3), warn: v.warn, names: d.vkNames }); }
-    const cache = caches.default, key = new Request('https://kg-nonarb.cache/__fund1');
+    const cache = caches.default, key = new Request('https://kg-nonarb.cache/__fund2')   /* v28: VKOSPI 전체 기간 — 예전 저장본 안 씀 */;
     if (!debug) { const hit = await cache.match(key); if (hit) { const h = new Response(hit.body, hit); Object.keys(CORS).forEach(k => h.headers.set(k, CORS[k])); return h; } }
     const d = await fundData(debug);
     const res = json(d, (d.ok || debug) ? 200 : 502, { 'Cache-Control': 'public, max-age=3600' });

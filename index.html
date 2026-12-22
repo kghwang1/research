@@ -11816,7 +11816,7 @@ function eaEvMarks(){   /* 주가 충격 회색 띠 (2026-12-12) — [시작, �
 let LQ=null, LQ_BUSY=false, LQ_ERR='';
 /* 하루 한 번만 받기 (2026-12-18) — 받은 자료를 기기에 저장해 두고 24시간 안에는 저장본을 보여 준다.
    워커 v25 보다 옛 판이 준 저장본은 쓰지 않는다(v24 의 VKOSPI·각국 PER 오류). '새로 받기' 로 언제든 다시 받음 */
-const LQ_KEY='kg_lq_v1', LQ_TTL=24*3600*1000, LQ_MINVER=25;
+const LQ_KEY='kg_lq_v1', LQ_TTL=24*3600*1000, LQ_MINVER=28;   /* v28 워커 = VKOSPI 2020년부터 (2026-12-23) — 그 전 판 저장본은 다시 받음 */
 function lqSaved(){ try{ const o=JSON.parse(localStorage.getItem(LQ_KEY)||'null'); if(o && o.d && o.d.series && +(String(o.d.ver||'').replace(/\D/g,''))>=LQ_MINVER) return o; }catch(e){} return null; }
 async function lqLoad(force){
   if(LQ_BUSY) return; if(LQ && !force){ lqRender(); return; }
@@ -19274,8 +19274,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v6';
-const KG_APP_BUILD = KG_APP_VER + ' VKOSPI: 30 붉은 선 · 풍선 대신 십자선';
+const KG_APP_VER = '12.23.-v7';
+const KG_APP_BUILD = KG_APP_VER + ' 유동성 저장본 워커 v28 부터';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
