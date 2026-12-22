@@ -413,6 +413,11 @@
   .eco-sp button.on{background:#f2c800;border-color:#f2c800;color:#0d1017}
   /* 번지는 순서 — 그래프 고르기 토글 · 기간 슬라이더 (2026-12-20 v26) */
   .c4sws{display:inline-flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .cmp-bt{display:inline-flex;flex-wrap:wrap;gap:5px;margin-right:auto}   /* 비교 그래프 고르기 단추 (v12) */
+  .cmp-bt button{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid #3a4152;border-radius:14px;color:#8b92a6;font-size:12px;font-weight:700;padding:3px 9px;cursor:pointer}
+  .cmp-bt button i{width:10px;height:3px;border-radius:2px;background:var(--c);opacity:.35}
+  .cmp-bt button.on{color:#e6e9f0;border-color:var(--c);background:rgba(255,255,255,.04)}
+  .cmp-bt button.on i{opacity:1}
   #ecoGgCr .gc[data-c4f] .gl{cursor:pointer;border-radius:4px}
   #ecoGgCr .gc[data-c4f] .gl:hover{background:rgba(242,200,0,.12)}
   #ecoGgCr .gc.c4on{box-shadow:0 0 0 2px #f2c800}
@@ -3423,6 +3428,10 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-gc" id="ecoGgPc" style="--n:3"></div>
    <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="eco-sp rsp" data-rk="pc"><button data-rsp="0">3개월</button><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChPc"></div></div>
    <div class="eco-sum eco-cm" id="ecoCmPc" style="margin-top:10px"></div>
+   <!-- 하락을 먼저 알아챈 지표 — 비교 그래프 (2026-12-23 v12) -->
+   <div class="eco-sec">하락을 먼저 알아챈 지표<small>단위가 달라 '3개월 변화가 평소보다 얼마나 이례적인가'(z) 로 맞춤 · 아래로 갈수록 나쁨 · 스프레드는 뒤집어 그림</small></div>
+   <div class="ixa-card"><div class="eco-hrow rsp-row"><span class="cmp-bt" id="cmpBt"></span><span class="eco-sp rsp" data-rk="cmp"><button data-rsp="1">1년</button><button data-rsp="3">3년</button><button data-rsp="5">5년</button><button data-rsp="10">10년</button></span></div><div id="ecoChCmp"><div class="nb-msg" style="padding:18px 10px">주가를 받는 중…</div></div></div>
+   <div class="eco-sum eco-cm" id="ecoCmCmp" style="margin-top:10px"></div>
    <div class="pmi-box cpi-read eco-rd">
     <h3>[해설]</h3>
     <ul>
@@ -12514,7 +12523,53 @@ function ecoCr4Render(){
   }
   cpiSvg('ecoChC4', S, {hl:HL, hlFront:1, hlStack:C4_FOCUS?1:0, tickY:ECO_SPAN>=30?5:0, lo, hi, step:lst, u:'', leg:true, barOverlap:1, ax2out:1, ax2:{lo:0, hi:AX2HI, col:'#ef8a50'}   /* 오른쪽 눈금 = 선행 지표 MOVE 색 (v3) */, ev:SHOCK_EV(CPI_T0), h:Math.round(CPI_H*1.3)});
 }
+/* ===== 하락을 먼저 알아챈 지표 — 비교 그래프 (2026-12-23 v12) =====
+   주가(BIZD·S&P(SPY)·나스닥·BKLN·HYG)와 스프레드(CCC·CCC−BB)는 단위가 달라, 매주 '3개월(13주) 변화'를 구해
+   그 지표 자기 역사에서 평균 0·표준편차 1 로 맞춘 z 값으로 그린다. 주가는 로그 수익률, 스프레드는 %p 변화에 −1 (오르면 나쁨 → 아래로).
+   −1 아래 = 평소보다 꽤 나쁨, −2 아래 = 이례적. 기준선을 먼저 뚫은 선이 먼저 알아챈 지표 */
+const CMP_DEF=[{k:'BIZD',nm:'BIZD',col:'#ff9f40'},{k:'CCC',nm:'CCC',col:'#3b7ddd'},{k:'CB',nm:'CCC−BB',col:'#ff6b81'},{k:'SPY',nm:'S&P',col:'#e6e9f0'},
+  {k:'NQ',nm:'나스닥',col:'#b48cff'},{k:'BKLN',nm:'BKLN',col:'#f2c800'},{k:'HYG',nm:'HYG',col:'#9aa3b5'}];
+let CMP_ON=['BIZD','CB','SPY']; try{ const v=JSON.parse(localStorage.getItem('kg_cmp_on')||'null'); if(Array.isArray(v)) CMP_ON=v; }catch(e){}
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('#cmpBt [data-cmp]'); if(!b) return; const k=b.dataset.cmp;
+  CMP_ON=CMP_ON.includes(k)?CMP_ON.filter(x=>x!==k):CMP_ON.concat(k); try{ localStorage.setItem('kg_cmp_on', JSON.stringify(CMP_ON)); }catch(e2){} try{ ecoCmpRender(); }catch(e3){ console.error(e3); } });
+function cmpRaw(k){   /* [[t, 값]] 주간 */
+  if(k==='CCC') return ECO_CR.map(r=>[Date.parse(r[0]), r[4]]);
+  if(k==='CB') return ECO_CR.map(r=>[Date.parse(r[0]), r[4]-r[3]]);
+  if(k==='SPY') return ((ECO_CRL.spyAdj&&ECO_CRL.spyAdj.length)?ECO_CRL.spyAdj:(ECO_CRL.spyP||[])).map(p=>[p[0],p[1]]);
+  if(k==='NQ'){ const a=nqSrcPts(Date.now()-11*365*86400000)||[], w=new Map(); a.forEach(p=>{ w.set(Math.floor(p[0]/(7*86400000)), [p[0],p[1]]); }); return [...w.values()].sort((x,y)=>x[0]-y[0]); }
+  const P=(ECO_CRL.adj&&ECO_CRL.adj[k])||(ECO_CRL.pts&&ECO_CRL.pts[k]); return P?P.map(p=>[p[0],p[1]]):[];
+}
+function cmpZ(k){ const A=cmpRaw(k).filter(p=>p[1]>0 || k==='CB'); if(A.length<30) return [];
+  const sp=(k==='CCC'||k==='CB'), C=[]; let j=0;
+  for(let i=0;i<A.length;i++){ const t=A[i][0]-91*86400000; while(j+1<i && A[j+1][0]<=t) j++; if(A[j][0]>t+10*86400000 || j>=i) continue;
+    C.push([A[i][0], sp?-(A[i][1]-A[j][1]):Math.log(A[i][1]/A[j][1])]); }
+  if(C.length<20) return [];
+  const m=C.reduce((a,b)=>a+b[1],0)/C.length, sd=Math.sqrt(C.reduce((a,b)=>a+(b[1]-m)**2,0)/C.length)||1;
+  return C.map(p=>[p[0], +((p[1]-m)/sd).toFixed(2), new Date(p[0]).toISOString().slice(0,10).replace(/-/g,'.')]);
+}
+function ecoCmpRender(){ const el=$('#ecoChCmp'); if(!el) return;
+  $('#cmpBt').innerHTML=CMP_DEF.map(d=>`<button type="button" data-cmp="${d.k}" class="${CMP_ON.includes(d.k)?'on':''}" style="--c:${d.col}"><i></i>${d.nm}</button>`).join('');
+  const Z={}; CMP_DEF.forEach(d=>{ try{ Z[d.k]=cmpZ(d.k); }catch(e){ Z[d.k]=[]; } });
+  if(!CMP_DEF.some(d=>Z[d.k].length)){ el.innerHTML='<div class="nb-msg" style="padding:18px 10px">'+(ECO_CRL.err||'주가를 받는 중…')+'</div>'; return; }
+  rspWith('cmp', ()=>{
+    const S=CMP_DEF.filter(d=>CMP_ON.includes(d.k) && Z[d.k].length).map(d=>cpiClip({k:'cmp'+d.k, nm:d.nm, col:d.col, dec:2, u:'', sh:d.nm, pts:Z[d.k]})).filter(se=>se.pts.length);
+    if(!S.length){ el.innerHTML='<div class="nb-msg" style="padding:18px 10px">위 단추에서 비교할 지표를 고르세요.</div>'; return; }
+    const V=S.flatMap(se=>se.pts.map(p=>p[1])), lo=Math.min(-3, Math.floor(Math.min(...V))), hi=Math.max(3, Math.ceil(Math.max(...V)));
+    cpiSvg('ecoChCmp', S, {lo, hi, step:1, u:'', leg:true, noNq:1, hl:[{v:-1, col:'#f2c800', tcol:'#f2c800', txt:'−1 평소보다 나쁨', left:1},{v:-2, col:'#e5484d', tcol:'#e5484d', txt:'−2 이례적', left:1}], h:Math.round(CPI_H*1.25)});
+  });
+  /* 요약 — 최근 1년 안 가장 최근 하락에서 −1 을 먼저 뚫은 순서 */
+  const cm=$('#ecoCmCmp'); if(cm){ const t1=Date.now()-365*86400000;
+    const F=CMP_DEF.map(d=>{ const P=Z[d.k].filter(p=>p[0]>=t1); let first=null; for(let i=1;i<P.length;i++){ if(P[i][1]<=-1 && P[i-1][1]>-1){ first=P[i]; } }
+      const low=P.length?P.reduce((m,p)=>p[1]<m[1]?p:m, P[0]):null; return {d, first, low, now:P.length?P[P.length-1][1]:null}; }).filter(o=>o.now!=null);
+    const md=t=>{ const x=new Date(t); return (x.getUTCFullYear()%100)+'.'+(x.getUTCMonth()+1)+'.'+x.getUTCDate(); };
+    const hit=F.filter(o=>o.first).sort((a,b)=>a.first[0]-b.first[0]);
+    cm.innerHTML=`<div class="tl">하락을 먼저 알아챈 지표 — 최근 1년</div>`
+      +(hit.length?`<div><b>−1 을 뚫은 순서</b> (각 지표의 가장 최근 하락): ${hit.map((o,i)=>`${i+1}. <b style="color:${o.d.col}">${o.d.nm}</b> ${md(o.first[0])}`).join(' · ')}</div>`:'<div>최근 1년 동안 −1 아래로 내려간 지표가 없습니다.</div>')
+      +`<div>지금 z: ${F.map(o=>`<b style="color:${o.d.col}">${o.d.nm}</b> ${o.now.toFixed(1)}`).join(' · ')}</div>`
+      +`<div style="color:#8b92a6;font-size:11.5px">z = 그 지표의 3개월 변화가 자기 평소(평균)보다 표준편차 몇 배 나쁜가. 지표마다 자료 기간이 다릅니다(CCC·CCC−BB 2023년 12월~, 주가 10년). 기간 슬라이더는 보는 범위만 바꿉니다.</div>`; }
+}
 function ecoCrRender(){
+  try{ ecoCmpRender(); }catch(e){ console.error('[eco cmp]', e); }   /* 비교 그래프 (v12) */
   try{ ecoCr2Render(); }catch(e){ console.error('[eco cr2]', e); }
   try{ rspWith('c4', ecoCr4Render); }catch(e){ console.error('[eco cr4]', e); }   /* 그래프마다 기간 (2026-12-18) */
   if(!$('#ecoGgCr')) return;   /* 등급간 위험 수당 그래프 삭제 (2026-12-17) — 카드·신호등·사각지대는 그대로 */
@@ -19315,8 +19370,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v11';
-const KG_APP_BUILD = KG_APP_VER + ' 사모신용: BIZD 와 스프레드 선행 시차 표';
+const KG_APP_VER = '12.23.-v12';
+const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 하락을 먼저 알아챈 지표 비교 그래프';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
