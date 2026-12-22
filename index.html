@@ -11457,11 +11457,28 @@ function cpiSvg(id, S, o){
   cpiBind(id);
 }
 /* 십자선 — t(시각)에 세로선, 각 선은 t 이전 마지막 점 */
+/* 마우스 올림 표시 (2026-12-23 v9) — 풍선 상자 대신: 각 선의 값을 자기 눈금 쪽(왼쪽·오른쪽)에 선 색 상자로, 점에서 눈금까지 점선,
+   날짜는 x축 날짜 줄 위에 노란 상자(반전). 경제 메뉴 모든 그래프(cpiSvg·i2Svg) 공통 */
+function hvPaint(svg, o){ if(!svg) return; let g=svg.querySelector('.hv2');
+  if(!g){ g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','hv2'); g.style.pointerEvents='none'; svg.appendChild(g); }
+  let h=''; const W=o.W, L=o.L, Rr=o.R;
+  ['L','R'].forEach(sd=>{ const A=o.items.filter(it=>it.side===sd && isFinite(it.y)).sort((a,b)=>a.y-b.y); let prev=-1e9;
+    A.forEach(it=>{ it.ty=Math.max(it.y, prev+22); prev=it.ty; });
+    A.forEach(it=>{ const w=String(it.txt).length*8.6+12, x0=sd==='L'?L:W-Rr, bx=sd==='L'?L-w-2:W-Rr+2;
+      h+=`<line x1="${(sd==='L'?L:o.x).toFixed(1)}" x2="${(sd==='L'?o.x:W-Rr).toFixed(1)}" y1="${it.y.toFixed(1)}" y2="${it.y.toFixed(1)}" stroke="${it.col}" stroke-width="1" stroke-dasharray="3 2" opacity=".85"/>`
+       +(Math.abs(it.ty-it.y)>1?`<line x1="${x0}" x2="${(sd==='L'?bx+w:bx).toFixed(1)}" y1="${it.y.toFixed(1)}" y2="${it.ty.toFixed(1)}" stroke="${it.col}" stroke-width="1"/>`:'')
+       +`<rect x="${bx.toFixed(1)}" y="${(it.ty-11).toFixed(1)}" width="${w.toFixed(1)}" height="22" rx="4" fill="${it.col}"/>`
+       +`<text x="${(bx+w/2).toFixed(1)}" y="${(it.ty+5.5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#0d1017">${it.txt}</text>`; }); });
+  if(o.date){ const dw=String(o.date).length*8.6+14, dx=Math.min(Math.max(o.x, L+dw/2), W-Rr-dw/2);
+    h+=`<rect x="${(dx-dw/2).toFixed(1)}" y="${(o.dy-15.5).toFixed(1)}" width="${dw.toFixed(1)}" height="21" rx="4" fill="#f2c800"/><text x="${dx.toFixed(1)}" y="${o.dy}" text-anchor="middle" font-size="14" font-weight="800" fill="#0d1017">${o.date}</text>`; }
+  g.innerHTML=h; g.style.display=''; }
+function hvHide(svg){ const g=svg && svg.querySelector('.hv2'); if(g) g.style.display='none'; }
+function hvNum(v,dec){ return (+v).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
 function cpiHoverAll(t){
   Object.values(CPI_CH).forEach(C=>{
     const g=C.svg && C.svg.querySelector('.cx'); if(!g) return;
     const T0=C.T0||CPI_T0, T1=C.T1||CPI_T1, cpiX=tt=>CPI_L+(CPI_W-CPI_L-CPI_R)*(tt-T0)/(T1-T0||1);
-    if(t<T0-20*86400000 || t>T1+20*86400000 || (C.o && C.o.fc && t>C.o.fc.t0+20*86400000)){ g.style.display='none'; return; }   /* 전망 구간은 십자선 없음 (2026-12-10) */
+    if(t<T0-20*86400000 || t>T1+20*86400000 || (C.o && C.o.fc && t>C.o.fc.t0+20*86400000)){ g.style.display='none'; hvHide(C.svg); return; }   /* 전망 구간은 십자선 없음 (2026-12-10) */
     const x=cpiX(t); g.querySelector('.vl').setAttribute('x1',x); g.querySelector('.vl').setAttribute('x2',x);
     { const el=C.svg.querySelector('.evl'); if(el){ const e=(C.o&&C.o.ev||[]).find(e2=>t>=e2[0]-3*86400000 && t<=e2[1]+3*86400000);   /* 충격 띠 이름 (2026-12-12) */
         if(e && (e[3] || typeof RATE_SHOCK!=='undefined')){ const txt=typeof e[3]==='function'?e[3]():(e[3]||(r=>r[0].slice(2,4)+'.'+r[0].slice(5,7)+' '+r[3])(RATE_SHOCK[e[2]-1])), hw=Math.min(260, txt.replace(/<[^>]+>/g,'').length*6.6);
@@ -11478,18 +11495,17 @@ function cpiHoverAll(t){
     if(!head && C.S.every(se=>se.mon)) head=mh.replace('.','년 ')+'월';
     if(!any && !head){ g.style.display='none'; const xg=C.svg.querySelector('.xh'); if(xg) xg.style.display='none'; return; }
     const tx=g.querySelector('.tx'), bxr=g.querySelector('.bx');
-    if(C.o && C.o.xh){ const xg=C.svg.querySelector('.xh'), se=C.S.find(q=>!/nq/i.test(String(q.k||''))) || C.S[0];   /* 풍선 상자 없이 십자선 + 큰 날짜·값 (v6) */
-      let p=null; for(let j=se.pts.length-1;j>=0;j--){ if(se.pts[j][0]<=t+3*86400000){ p=se.pts[j]; break; } }
-      tx.style.display='none'; bxr.style.display='none'; g.querySelectorAll('.dt').forEach(c=>{ if(c.dataset.k!==se.k) c.style.display='none'; });
-      if(!p || p[1]==null || !xg){ if(xg) xg.style.display='none'; g.style.display=''; return; }
-      const px=cpiX(p[0]), py=C.Y(p[1]), H2=+(C.svg.getAttribute('viewBox')||'0 0 0 '+CPI_H).split(' ')[3], vtxt=(se.raw?p[3]:p[1]).toFixed(se.dec==null?1:se.dec), dw=String(p[2]).length*8.4+12, vw=vtxt.length*9+12;
-      g.querySelector('.vl').setAttribute('x1',px); g.querySelector('.vl').setAttribute('x2',px);
-      const hl=xg.querySelector('.hl2'); hl.setAttribute('x1',CPI_L); hl.setAttribute('x2',px); hl.setAttribute('y1',py); hl.setAttribute('y2',py);
-      const dx=Math.min(Math.max(px, CPI_L+dw/2), CPI_W-CPI_R-dw/2), xd=xg.querySelector('.xd'), xdb=xg.querySelector('.xdb');
-      xd.textContent=p[2]; xd.setAttribute('x',dx.toFixed(1)); xdb.setAttribute('x',(dx-dw/2).toFixed(1)); xdb.setAttribute('width',dw.toFixed(1)); { const Hc=(C.o&&C.o.h)||CPI_H; xdb.setAttribute('y',(Hc-9-15).toFixed(1)); xd.setAttribute('y',(Hc-9).toFixed(1)); }   /* x축 날짜 줄 위에 겹쳐 (v8, 예전엔 사건 이름 줄) */
-      const yv=xg.querySelector('.yv'), yvb=xg.querySelector('.yvb'); yv.textContent=vtxt; yv.setAttribute('x',(CPI_L-6).toFixed(1)); yv.setAttribute('y',(py+5.5).toFixed(1));
-      yvb.setAttribute('x',(CPI_L-vw).toFixed(1)); yvb.setAttribute('width',vw.toFixed(1)); yvb.setAttribute('y',(py-11).toFixed(1));
-      xg.style.display=''; g.style.display=''; return; }
+    if(C.svg.closest && C.svg.closest('#economy')){   /* 경제 메뉴: 풍선 상자 대신 좌우 값 상자 + 날짜 반전 (v9) */
+      tx.style.display='none'; bxr.style.display='none';
+      const items=[]; let dl='', dt=null;
+      C.S.forEach(se=>{ let p=null; for(let j=se.pts.length-1;j>=0;j--){ if(se.pts[j][0]<=t+3*86400000){ p=se.pts[j]; break; } }
+        if(!p || p[1]==null) return; const v=se.raw?p[3]:p[1]; if(v==null || !isFinite(v)) return;
+        if(!dl || (!se.mon && dt!=null && p[0]>dt)){ dl=p[2]; dt=p[0]; }
+        const nq=/nq/i.test(String(se.k||'')), right=nq || (!!C.o.ax2 && !!se.raw && se.side!=='L');
+        items.push({y:C.Y(p[1]), col:se.col==='#ffffff'||nq?'#e6e9f0':se.col, side:se.side==='L'?'L':(right?'R':'L'), txt:hvNum(v, se.dec==null?2:se.dec)+(nq&&se.dd?'%':'')}); });
+      const Hc=(C.o&&C.o.h)||CPI_H, xg=C.svg.querySelector('.xh'); if(xg) xg.style.display='none';
+      hvPaint(C.svg, {W:CPI_W, L:CPI_L, R:CPI_R, x, items, date:dl?xLastFmt(dl, dt):'', dy:Hc-9});
+      g.style.display=''; return; }
     tx.innerHTML=`<tspan x="0" dy="0" fill="#d6dae3" font-weight="700">${head}</tspan>`+rows;
     const bx=(x+10+wmax>CPI_W-CPI_R)?x-10-wmax:x+10, by=CPI_T+4;
     bxr.setAttribute('x',bx); bxr.setAttribute('y',by); bxr.setAttribute('width',wmax);
@@ -11498,7 +11514,7 @@ function cpiHoverAll(t){
   });
   if(typeof I2_HV!=='undefined') I2_HV.forEach(h=>h.showT(t));   /* 위험지표 두 그래프도 같은 날짜로 (2026-12-05) */
 }
-function cpiHideAll(){ Object.values(CPI_CH).forEach(C=>{ const g=C.svg && C.svg.querySelector('.cx'); if(g) g.style.display='none'; const xg=C.svg && C.svg.querySelector('.xh'); if(xg) xg.style.display='none'; const el=C.svg && C.svg.querySelector('.evl'); if(el) el.style.display='none'; }); if(typeof I2_HV!=='undefined') I2_HV.forEach(h=>h.hide()); }
+function cpiHideAll(){ Object.values(CPI_CH).forEach(C=>{ const g=C.svg && C.svg.querySelector('.cx'); if(g) g.style.display='none'; hvHide(C.svg); const xg=C.svg && C.svg.querySelector('.xh'); if(xg) xg.style.display='none'; const el=C.svg && C.svg.querySelector('.evl'); if(el) el.style.display='none'; }); if(typeof I2_HV!=='undefined') I2_HV.forEach(h=>h.hide()); }
 function cpiBind(id){
   const C=CPI_CH[id], svg=C.svg; if(!svg) return;
   svg.style.touchAction='pan-y';
@@ -13589,10 +13605,10 @@ function i2Svg(S, keys, marks, ov, tight){   /* tight: y축 위를 고정값이 
       tags.push([x,ty]);
       s+=`<text x="${x.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11" fill="${D.col}" fill-opacity=".85">${dy<0?'최고':'최저'} ${i2Fmt(k,v)}</text>`; });
   });
-  let ovP=null;
+  let ovP=null, ovY=null;
   if(ov && ov.pts){ const P=ov.pts.filter(p=>p[0]>=t0-7*86400000 && p[0]<=t1+7*86400000);
     if(P.length>2){ const mn=Math.min(...P.map(p=>p[1]), ov.dd?-5:Infinity), mx=ov.dd?0:Math.max(...P.map(p=>p[1])), Yo=v=>PT+PH*(1-(0.08+0.84*(v-mn)/((mx-mn)||1)));
-      ovP=P; const e=P[P.length-1], xe=Math.min(Xt(e[0]), W-R);
+      ovP=P; ovY=Yo; const e=P[P.length-1], xe=Math.min(Xt(e[0]), W-R);
       s+=`<polyline fill="none" stroke="#ffffff" stroke-width="${ov.dd?1.1:2.1}" stroke-linejoin="round" points="${P.map(p=>Math.min(Math.max(Xt(p[0]),L),W-R).toFixed(1)+','+Yo(p[1]).toFixed(1)).join(' ')}"/>`
        ; } }   /* 선 끝 '나스닥 23,309' 글자는 뺌 (2026-12-15) */
   /* 현재값 — 자기 눈금 쪽(첫 지표 왼쪽, 둘째 지표 오른쪽)에 선 색 바탕 글자로, 끝점에서 그 눈금까지 가는 점선 */
@@ -13609,7 +13625,7 @@ function i2Svg(S, keys, marks, ov, tight){   /* tight: y축 위를 고정값이 
     +`<text class="evl" x="0" y="${H+13}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f2c800" style="display:none;pointer-events:none"></text>`   /* 충격 이름 (2026-12-18) */
     +`<rect class="i2hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" style="cursor:crosshair"/>`;
   const map={}; keys.forEach(k=>{ map[k]={}; S[k].forEach(p=>map[k][p[0]]=p[1]); });
-  I2_META_LAST={W, L, R, T, H, B, keys, dates:[...new Set(all)], ev:EVV, X, Y:Object.fromEntries(keys.map(k=>[k,Ys[k].f])), map, ov:ovP?{nm:ov.nm, col:ov.col, pts:ovP, dd:!!ov.dd}:null};
+  I2_META_LAST={W, L, R, T, H, B, keys, dates:[...new Set(all)], ev:EVV, X, Y:Object.fromEntries(keys.map(k=>[k,Ys[k].f])), map, ov:ovP?{nm:ov.nm, col:ov.col, pts:ovP, dd:!!ov.dd, Y:ovY}:null};
   return s+'</svg>';
 }
 let I2_META_LAST=null;
@@ -13629,24 +13645,20 @@ function i2Hover(box, M){
   const at=i=>{
     const x=xs[i], d=M.dates[i];
     vl.setAttribute('x1',x); vl.setAttribute('x2',x);
-    let rows=`<tspan x="0" dy="0" fill="#d6dae3" font-weight="700">${d.replace(/-/g,'.')}</tspan>`, wmax=78;
-    M.keys.forEach(k=>{ const v=val(k,i), c=g.querySelector('.dt[data-k="'+k+'"]');
+    /* 풍선 상자 대신 좌우 값 상자 + 날짜 반전 (2026-12-23 v9) — 첫 지표 왼쪽 눈금, 둘째 지표·나스닥 오른쪽 */
+    bxr.style.display='none'; tx.style.display='none'; const items=[];
+    M.keys.forEach((k,ki)=>{ const v=val(k,i), c=g.querySelector('.dt[data-k="'+k+'"]');
       if(v==null){ c.style.display='none'; return; } c.style.display=''; c.setAttribute('cx',x); c.setAttribute('cy',M.Y[k](v));
-      const nm={hy:'HYI',move:'MOVE',vix:'VIX',fg:'F&G'}[k], t=nm+' '+i2Fmt(k,v);
-      rows+=`<tspan x="0" dy="16" fill="${I2_DEF[k].col}" font-weight="700">${t}</tspan>`; wmax=Math.max(wmax, t.length*7.6+16); });
-    if(M.ov){ const td=Date.parse(d)+3*86400000; let q=null; for(const p of M.ov.pts){ if(p[0]<=td) q=p; else break; }   /* 나스닥 (2026-12-12) */
-      if(q){ const t=M.ov.nm+' '+(M.ov.dd?(q[1]>-0.05?'0.0':q[1].toFixed(1))+'%':Math.round(q[1]).toLocaleString('en-US')); rows+=`<tspan x="0" dy="16" fill="${M.ov.col}" font-weight="700">${t}</tspan>`; wmax=Math.max(wmax, t.length*7.6+16); } }
-    bxr.setAttribute('height', 18+(M.keys.length+(M.ov?1:0))*16);
-    tx.innerHTML=rows;
-    const bw=wmax, bx=(x+10+bw>M.W-M.R)?x-10-bw:x+10, by=M.T+4;
-    bxr.setAttribute('x',bx); bxr.setAttribute('y',by); bxr.setAttribute('width',bw);
-    tx.setAttribute('transform',`translate(${bx+8},${by+15})`); tx.querySelectorAll('tspan').forEach(t=>t.setAttribute('x',0));
+      items.push({y:M.Y[k](v), col:I2_DEF[k].col, side:ki===0?'L':'R', txt:i2Fmt(k,v)}); });
+    if(M.ov && M.ov.Y){ const td=Date.parse(d)+3*86400000; let q=null; for(const p of M.ov.pts){ if(p[0]<=td) q=p; else break; }
+      if(q) items.push({y:M.ov.Y(q[1]), col:'#e6e9f0', side:'R', txt:M.ov.dd?(q[1]>-0.05?'0.0':q[1].toFixed(1))+'%':Math.round(q[1]).toLocaleString('en-US')}); }
+    hvPaint(svg, {W:M.W, L:M.L, R:M.R, x, items, date:xLastFmt(d), dy:M.H-9});
     g.style.display=''; evAt(ts[i]);
   };
   /* 위험지표 두 그래프 + 아래 주가지수 그래프가 같은 날짜로 함께 움직인다 (2026-12-05) */
-  const showT=t=>{ if(!ts.length || t<ts[0]-20*86400000 || t>ts[ts.length-1]+20*86400000){ g.style.display='none'; if(evl) evl.style.display='none'; return; }
+  const showT=t=>{ if(!ts.length || t<ts[0]-20*86400000 || t>ts[ts.length-1]+20*86400000){ g.style.display='none'; hvHide(svg); if(evl) evl.style.display='none'; return; }
     let i=0, best=1e18; ts.forEach((v,j)=>{ const dd=Math.abs(v-t); if(dd<best){ best=dd; i=j; } }); at(i); };
-  const hide=()=>{ g.style.display='none'; if(evl) evl.style.display='none'; };
+  const hide=()=>{ g.style.display='none'; hvHide(svg); if(evl) evl.style.display='none'; };
   I2_HV=I2_HV.filter(h=>h.svg.isConnected && h.svg!==svg); I2_HV.push({svg, showT, hide});
   const show=e=>{
     const ctm=svg.getScreenCTM(); if(!ctm) return;
@@ -19274,8 +19286,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v8';
-const KG_APP_BUILD = KG_APP_VER + ' VKOSPI 십자선 날짜를 x축 날짜 줄에';
+const KG_APP_VER = '12.23.-v9';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 그래프 마우스 올림: 좌우 값 상자 + 날짜 반전';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
