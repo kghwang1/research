@@ -14308,24 +14308,26 @@ function ftrendClean(rows){
   for(let k=u.length-1;k>0;k--){ if((Date.parse(u[k].date)-Date.parse(u[k-1].date))/86400000>15) return u.slice(k); }
   return u;
 }
-async function loadFtrend(){
+/* 2026-12-22: 예전엔 '하루 1회'(세계 표준시 날짜) 저장이라 아침에 한 번 받으면 그날 장 마감 자료가 다음 날 오전 9시까지 안 보였다.
+   이제 저장본은 바로 그려 두고, 받은 지 30분이 지났으면 새로 받는다 (외국인 선물·비차익과 같은 방식). 새로 받기에 실패하면 저장본을 그대로 둔다. */
+const FT_TTL = 30*60*1000;
+let FTREND_AT = 0, FTREND_BUSY = false;
+async function loadFtrend(force){
   const note = document.getElementById('ftrendNote');
-  if(FTREND_DATA){ drawFtrendAll(); updateValuationTabColor(); return; }
-
-  // 하루 1회 캐싱
-  const today = new Date().toISOString().slice(0,10);
-  try{
-    const cached = JSON.parse(localStorage.getItem('ftrend_cache_v6') || 'null');
-    if(cached && cached.date === today && cached.rows && cached.rows.length>40){   /* 40일 이하로 짧게 받은 것은 다시 받는다 (2026-12-21) */
-      FTREND_DATA = cached.rows;
-      drawFtrendAll();
-      updateFtrendNote();
-      updateValuationTabColor();
-      return;
-    }
-  }catch(e){}
-
-  if(note) note.textContent = '📡 매매 데이터 불러오는 중…';
+  if(!FTREND_DATA){
+    try{
+      const cached = JSON.parse(localStorage.getItem('ftrend_cache_v6') || 'null');
+      if(cached && cached.rows && cached.rows.length>40){   /* 40일 이하로 짧게 받은 것은 쓰지 않는다 (2026-12-21) */
+        FTREND_DATA = cached.rows; FTREND_AT = cached.at || 0;   /* 예전 저장본(at 없음)은 오래된 것으로 보고 새로 받는다 */
+      }
+    }catch(e){}
+  }
+  if(FTREND_DATA){ drawFtrendAll(); updateFtrendNote(); updateValuationTabColor(); }
+  if(FTREND_BUSY) return;
+  if(!force && FTREND_DATA && Date.now()-FTREND_AT < FT_TTL) return;
+  FTREND_BUSY = true;
+  const prev = FTREND_DATA;
+  if(note && !prev) note.textContent = '📡 매매 데이터 불러오는 중…';
   try{
     // 최대 기간(365일) 으로 한 번에 받아 두고 기간은 클라이언트에서 slice
     /* 2026-12-05: quote 워커 ?ftrend= 는 네이버 쪽 번호를 줄 번호로 써서 1개월 넘는 자료가 2005·2008·2012…년 것으로 섞여 왔다.
@@ -14336,21 +14338,27 @@ async function loadFtrend(){
     if(!j){ const r = await fetch(SRV_URL + '/?ftrend=1&days=800&_t=' + Date.now(), { cache:'no-store' }); j = await r.json(); }
     if(j && j.rows) j.rows = ftrendClean(j.rows);
     if(j.ok && j.rows && j.rows.length){
-      FTREND_DATA = j.rows;
-      if(j.rows.length>40) try{ localStorage.setItem('ftrend_cache_v6', JSON.stringify({ date: today, rows: j.rows })); }catch(e){}
+      FTREND_DATA = j.rows; FTREND_AT = Date.now();
+      if(j.rows.length>40) try{ localStorage.setItem('ftrend_cache_v6', JSON.stringify({ at: FTREND_AT, rows: j.rows })); }catch(e){}
       drawFtrendAll();
       updateFtrendNote();
       updateValuationTabColor();
+    } else if(prev){   /* 새로 받기 실패 — 저장본은 그대로 두고 알리기만 한다 */
+      if(note) note.textContent += ' · ⚠️ 새 자료를 받지 못해 저장본 표시';
     } else {
       FTREND_DATA = null;
       drawFtrendAll();
       if(note) note.textContent = '⚠️ 자료 없음 — 그래프를 누르면 다시 불러옵니다';
     }
   }catch(e){
-    FTREND_DATA = null;
-    drawFtrendAll();
-    if(note) note.textContent = '⚠️ 불러오기 실패(' + e.message + ') — 그래프를 누르면 다시 시도합니다';
+    if(prev){ if(note) note.textContent += ' · ⚠️ 새 자료를 받지 못해 저장본 표시'; }
+    else {
+      FTREND_DATA = null;
+      drawFtrendAll();
+      if(note) note.textContent = '⚠️ 불러오기 실패(' + e.message + ') — 그래프를 누르면 다시 시도합니다';
+    }
   }
+  FTREND_BUSY = false;
 }
 
 // 최신일 외국인 순매수(코스피 또는 코스닥) 여부에 따라 '추세' 메뉴 글자색 변경
@@ -19226,7 +19234,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.21.-v14';
+const KG_APP_VER = '12.22.-v1';
 const KG_APP_BUILD = KG_APP_VER + ' 주간Top20 선별(ROE 양수·목표가 +15%)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
