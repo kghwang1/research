@@ -12536,7 +12536,8 @@ function cmpRaw(k){   /* [[t, 값]] 주간 */
   if(k==='CCC') return ECO_CR.map(r=>[Date.parse(r[0]), r[4]]);
   if(k==='CB') return ECO_CR.map(r=>[Date.parse(r[0]), r[4]-r[3]]);
   if(k==='SPY') return ((ECO_CRL.spyAdj&&ECO_CRL.spyAdj.length)?ECO_CRL.spyAdj:(ECO_CRL.spyP||[])).map(p=>[p[0],p[1]]);
-  if(k==='NQ'){ const a=nqSrcPts(Date.now()-11*365*86400000)||[], w=new Map(); a.forEach(p=>{ w.set(Math.floor(p[0]/(7*86400000)), [p[0],p[1]]); }); return [...w.values()].sort((x,y)=>x[0]-y[0]); }
+  /* 나스닥 = 주간 10년(CPI_ST) — v13: 예전엔 1971년부터의 월별 긴 자료를 써서 닷컴 붕괴 같은 큰 흔들림이 '평소'에 들어가 z 가 작게 나왔다 */
+  if(k==='NQ'){ const a=(CPI_ST.idx&&CPI_ST.idx.nq)?CPI_ST.idx.nq.filter(p=>p[3]>0).map(p=>[p[0],p[3]]):[], w=new Map(); a.forEach(p=>{ w.set(Math.floor(p[0]/(7*86400000)), p); }); return [...w.values()].sort((x,y)=>x[0]-y[0]); }
   const P=(ECO_CRL.adj&&ECO_CRL.adj[k])||(ECO_CRL.pts&&ECO_CRL.pts[k]); return P?P.map(p=>[p[0],p[1]]):[];
 }
 function cmpZ(k){ const A=cmpRaw(k).filter(p=>p[1]>0 || k==='CB'); if(A.length<30) return [];
@@ -12544,7 +12545,8 @@ function cmpZ(k){ const A=cmpRaw(k).filter(p=>p[1]>0 || k==='CB'); if(A.length<3
   for(let i=0;i<A.length;i++){ const t=A[i][0]-91*86400000; while(j+1<i && A[j+1][0]<=t) j++; if(A[j][0]>t+10*86400000 || j>=i) continue;
     C.push([A[i][0], sp?-(A[i][1]-A[j][1]):Math.log(A[i][1]/A[j][1])]); }
   if(C.length<20) return [];
-  const m=C.reduce((a,b)=>a+b[1],0)/C.length, sd=Math.sqrt(C.reduce((a,b)=>a+(b[1]-m)**2,0)/C.length)||1;
+  /* '평소' = 최근 10년만 (v13) — 모든 주가 지표가 같은 기간을 기준으로 */
+  const Bz=C.filter(p=>p[0]>=Date.now()-10*365.25*86400000), m=Bz.reduce((a,b)=>a+b[1],0)/Bz.length, sd=Math.sqrt(Bz.reduce((a,b)=>a+(b[1]-m)**2,0)/Bz.length)||1;
   return C.map(p=>[p[0], +((p[1]-m)/sd).toFixed(2), new Date(p[0]).toISOString().slice(0,10).replace(/-/g,'.')]);
 }
 function ecoCmpRender(){ const el=$('#ecoChCmp'); if(!el) return;
@@ -12566,7 +12568,7 @@ function ecoCmpRender(){ const el=$('#ecoChCmp'); if(!el) return;
     cm.innerHTML=`<div class="tl">하락을 먼저 알아챈 지표 — 최근 1년</div>`
       +(hit.length?`<div><b>−1 을 뚫은 순서</b> (각 지표의 가장 최근 하락): ${hit.map((o,i)=>`${i+1}. <b style="color:${o.d.col}">${o.d.nm}</b> ${md(o.first[0])}`).join(' · ')}</div>`:'<div>최근 1년 동안 −1 아래로 내려간 지표가 없습니다.</div>')
       +`<div>지금 z: ${F.map(o=>`<b style="color:${o.d.col}">${o.d.nm}</b> ${o.now.toFixed(1)}`).join(' · ')}</div>`
-      +`<div style="color:#8b92a6;font-size:11.5px">z = 그 지표의 3개월 변화가 자기 평소(평균)보다 표준편차 몇 배 나쁜가. 지표마다 자료 기간이 다릅니다(CCC·CCC−BB 2023년 12월~, 주가 10년). 기간 슬라이더는 보는 범위만 바꿉니다.</div>`; }
+      +`<div style="color:#8b92a6;font-size:11.5px">z = 그 지표의 3개월 변화가 자기 평소(평균)보다 표준편차 몇 배 나쁜가. '평소' = 최근 10년 (CCC·CCC−BB 는 자료가 2023년 12월부터라 약 3년). 기간 슬라이더는 보는 범위만 바꿉니다.</div>`; }
 }
 function ecoCrRender(){
   try{ ecoCmpRender(); }catch(e){ console.error('[eco cmp]', e); }   /* 비교 그래프 (v12) */
@@ -19370,8 +19372,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v12';
-const KG_APP_BUILD = KG_APP_VER + ' 위험지표: 하락을 먼저 알아챈 지표 비교 그래프';
+const KG_APP_VER = '12.23.-v13';
+const KG_APP_BUILD = KG_APP_VER + ' 비교 그래프: 나스닥 주간 10년 · 평소 = 최근 10년';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
