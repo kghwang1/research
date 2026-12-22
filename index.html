@@ -11419,17 +11419,22 @@ function cpiSvg(id, S, o){
   { let lt=-Infinity, lb='';   /* 마지막 날짜 (v7) — 기간 안 자료 중 가장 늦은 점 */
     S.forEach(se=>{ const e=[...(se.pts||[])].reverse().find(p=>p && p[1]!=null && p[0]>=T0 && p[0]<=T1); if(e && e[0]>lt){ lt=e[0]; lb=e[2]; } });
     if(isFinite(lt) && !o.noLastX) s=xLastTag(s, cpiX(lt), xLastFmt(lb, lt), H-9, L, W-R); }
+  /* 경제 메뉴: 끝 값 상자 위에 이름 (2026-12-23 v10, 선행 지표처럼 'HYI ▼') — 이름 자리만큼 간격을 넓힌다 */
+  const ecoNm=(()=>{ const el=document.getElementById(id); return !!(el && el.closest && el.closest('#economy')) && !o.noEndNm; })(), gapE=ecoNm?32:19;
+  const enm=se=>(se.sh||String(se.nm||'').replace(/ 격차$/,''))+' ▼';
   ends.sort((a,b)=>a.y-b.y); let prev=-1e9, prevL=-1e9;
-  ends.forEach(o2=>{ if(o2.se.side==='L'){ o2.ty=Math.max(o2.y, prevL+19); prevL=o2.ty; } else { o2.ty=Math.max(o2.y, prev+19); prev=o2.ty; } });
+  ends.forEach(o2=>{ if(o2.se.side==='L'){ o2.ty=Math.max(o2.y, prevL+gapE); prevL=o2.ty; } else { o2.ty=Math.max(o2.y, prev+gapE); prev=o2.ty; } });
   /* side:'L' — 왼쪽 눈금에 속한 선은 끝 값을 왼쪽 눈금 자리에 표시 (2026-12-07) */
   ends.filter(o2=>o2.se.side==='L').forEach(o2=>{ const tx=o2.v.toFixed(o2.se.dec), w=tx.length*7.4+8, bx=L-w-3;
     s+=`<rect x="${bx.toFixed(1)}" y="${(o2.ty-9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="3" fill="${o2.se.col}"/>`
      +`<path d="M${L-3},${(o2.ty-5).toFixed(1)} L${L+3},${o2.ty.toFixed(1)} L${L-3},${(o2.ty+5).toFixed(1)}Z" fill="${o2.se.col}"/>`
-     +`<text x="${(bx+w/2).toFixed(1)}" y="${(o2.ty+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0d1017">${tx}</text>`; });
+     +`<text x="${(bx+w/2).toFixed(1)}" y="${(o2.ty+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0d1017">${tx}</text>`
+     +(ecoNm?`<text x="${bx.toFixed(1)}" y="${(o2.ty-12).toFixed(1)}" text-anchor="start" font-size="11.5" font-weight="800" fill="${o2.se.col}" paint-order="stroke" stroke="#13161f" stroke-width="3">${enm(o2.se)}</text>`:''); });
   ends.filter(o2=>o2.se.side!=='L').forEach(o2=>{ const tx=o2.se.raw?o2.v.toLocaleString('en-US',{minimumFractionDigits:o2.se.dec,maximumFractionDigits:o2.se.dec}):o2.v.toFixed(o2.se.dec), w=tx.length*7.4+8, bx=W-R+6; 
     s+=`<line x1="${o2.x.toFixed(1)}" x2="${bx}" y1="${o2.y.toFixed(1)}" y2="${o2.ty.toFixed(1)}" stroke="${o2.se.col}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>`
      +`<rect x="${bx}" y="${(o2.ty-9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="3" fill="${o2.se.col}"/>`
-     +`<text x="${(bx+w/2).toFixed(1)}" y="${(o2.ty+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0d1017">${tx}</text>`; });
+     +`<text x="${(bx+w/2).toFixed(1)}" y="${(o2.ty+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0d1017">${tx}</text>`
+     +(ecoNm?`<text x="${(bx+w).toFixed(1)}" y="${(o2.ty-12).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="800" fill="${o2.se.col}" paint-order="stroke" stroke="#13161f" stroke-width="3">${enm(o2.se)}</text>`:''); });   /* 이름은 상자 오른쪽 끝에 맞춰 왼쪽(그래프 안)으로 (v10) */
   /* 범례 — 선과 이름만, 그래프 안 왼쪽 위 (2026-12-04) */
   if(o.leg && S.length && !legOut){ let x=L+8; const y=T+16, items=S.map(se=>{ const w=[...se.nm].reduce((a,c)=>a+(/[가-힣]/.test(c)?13.5:7.6),0); return {se,w}; }),
       tot=items.reduce((a,i)=>a+34+i.w+14,0)-14+16;
@@ -19286,8 +19291,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v9';
-const KG_APP_BUILD = KG_APP_VER + ' 경제 그래프 마우스 올림: 좌우 값 상자 + 날짜 반전';
+const KG_APP_VER = '12.23.-v10';
+const KG_APP_BUILD = KG_APP_VER + ' 경제 그래프 끝 값 위에 이름';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
