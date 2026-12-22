@@ -11486,7 +11486,7 @@ function cpiHoverAll(t){
       g.querySelector('.vl').setAttribute('x1',px); g.querySelector('.vl').setAttribute('x2',px);
       const hl=xg.querySelector('.hl2'); hl.setAttribute('x1',CPI_L); hl.setAttribute('x2',px); hl.setAttribute('y1',py); hl.setAttribute('y2',py);
       const dx=Math.min(Math.max(px, CPI_L+dw/2), CPI_W-CPI_R-dw/2), xd=xg.querySelector('.xd'), xdb=xg.querySelector('.xdb');
-      xd.textContent=p[2]; xd.setAttribute('x',dx.toFixed(1)); xdb.setAttribute('x',(dx-dw/2).toFixed(1)); xdb.setAttribute('width',dw.toFixed(1)); xdb.setAttribute('y',(H2-CPI_B+6).toFixed(1)); xd.setAttribute('y',(H2-CPI_B+21).toFixed(1));
+      xd.textContent=p[2]; xd.setAttribute('x',dx.toFixed(1)); xdb.setAttribute('x',(dx-dw/2).toFixed(1)); xdb.setAttribute('width',dw.toFixed(1)); { const Hc=(C.o&&C.o.h)||CPI_H; xdb.setAttribute('y',(Hc-9-15).toFixed(1)); xd.setAttribute('y',(Hc-9).toFixed(1)); }   /* x축 날짜 줄 위에 겹쳐 (v8, 예전엔 사건 이름 줄) */
       const yv=xg.querySelector('.yv'), yvb=xg.querySelector('.yvb'); yv.textContent=vtxt; yv.setAttribute('x',(CPI_L-6).toFixed(1)); yv.setAttribute('y',(py+5.5).toFixed(1));
       yvb.setAttribute('x',(CPI_L-vw).toFixed(1)); yvb.setAttribute('width',vw.toFixed(1)); yvb.setAttribute('y',(py-11).toFixed(1));
       xg.style.display=''; g.style.display=''; return; }
@@ -19274,8 +19274,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v7';
-const KG_APP_BUILD = KG_APP_VER + ' 유동성 저장본 워커 v28 부터';
+const KG_APP_VER = '12.23.-v8';
+const KG_APP_BUILD = KG_APP_VER + ' VKOSPI 십자선 날짜를 x축 날짜 줄에';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
