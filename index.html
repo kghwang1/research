@@ -12535,7 +12535,8 @@ function ecoCr4Render(){
    그 지표 자기 역사에서 평균 0·표준편차 1 로 맞춘 z 값으로 그린다. 주가는 로그 수익률, 스프레드는 %p 변화에 −1 (오르면 나쁨 → 아래로).
    −1 아래 = 평소보다 꽤 나쁨, −2 아래 = 이례적. 기준선을 먼저 뚫은 선이 먼저 알아챈 지표 */
 /* v14: SRLN · BB · HYI · MOVE 더함, CCC · HYG 뺌. 스프레드·MOVE 는 오르면 나쁨 → 뒤집어 그림 */
-const CMP_DEF=[{k:'BIZD',nm:'BIZD',col:'#ff9f40'},{k:'CB',nm:'CCC−BB',col:'#ff6b81'},{k:'BB',nm:'BB',col:'#3fb950',sp:1},{k:'HYI',nm:'HYI',col:'#4fc3f7',sp:1},
+/* v16: 사모신용 운용사 OWL·ARES 더함 (색은 사모신용 그래프와 같게) — BB·HYI 색은 겹치지 않게 바꿈 */
+const CMP_DEF=[{k:'BIZD',nm:'BIZD',col:'#ff9f40'},{k:'OWL',nm:'OWL',col:'#5aa9ff'},{k:'ARES',nm:'ARES',col:'#3fb950'},{k:'CB',nm:'CCC−BB',col:'#ff6b81'},{k:'BB',nm:'BB',col:'#9ccc65',sp:1},{k:'HYI',nm:'HYI',col:'#26c6da',sp:1},
   {k:'MOVE',nm:'MOVE',col:'#7c8cff',sp:1},{k:'SPY',nm:'S&P',col:'#e6e9f0'},{k:'NQ',nm:'나스닥',col:'#b48cff'},{k:'BKLN',nm:'BKLN',col:'#f2c800'},{k:'SRLN',nm:'SRLN',col:'#c98b2b'}];
 let CMP_ON=['BIZD','CB','SPY']; try{ const v=JSON.parse(localStorage.getItem('kg_cmp_on')||'null'); if(Array.isArray(v)) CMP_ON=v.filter(k=>CMP_DEF.some(d=>d.k===k)); }catch(e){}
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('#cmpBt [data-cmp]'); if(!b) return; const k=b.dataset.cmp;
@@ -19383,8 +19384,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v15';
-const KG_APP_BUILD = KG_APP_VER + ' 비교 그래프: SRLN·BB·HYI·MOVE(10년) 추가, CCC·HYG 제거';
+const KG_APP_VER = '12.23.-v16';
+const KG_APP_BUILD = KG_APP_VER + ' 비교 그래프: OWL·ARES 추가';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
