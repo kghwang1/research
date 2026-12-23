@@ -12990,7 +12990,16 @@ function semiIdxRender(){ const el=$('#ecoChSemi'); if(!el) return;
   const ln=K.map(k=>{ const a=sr[k].pts, e=a[a.length-1], m=new Map(a), y=m.get((+e[0].slice(0,4)-1)+e[0].slice(4)), m3=a[a.length-4];
     const lo=a.reduce((x,r)=>r[1]<x[1]?r:x, a[Math.max(0,a.length-36)]);
     return `<div><b style="color:${SEMI_NM[k][1]}">${SEMI_NM[k][0]}</b> ${e[1].toFixed(1)} <span style="color:#8b92a6">(${e[0].slice(2,4)}.${+e[0].slice(5,7)})</span> · 1년 전보다 ${y?((e[1]/y-1)*100>0?'+':'')+((e[1]/y-1)*100).toFixed(1)+'%':'—'} · 3개월 전보다 ${m3?((e[1]/m3[1]-1)*100>0?'+':'')+((e[1]/m3[1]-1)*100).toFixed(1)+'%':'—'}</div>`; }).join('');
-  cm.innerHTML=`<div class="tl">한국 반도체 수출 가격 — 최근</div>${ln}<div style="color:#8b92a6;font-size:11.5px">'상승률 변화'는 1년 전 같은 달보다 몇 % 올랐는지입니다 — 이 선이 내려가도 지수가 오르고 있으면 '오르는 속도가 느려진 것'입니다. 한국 전체 수출 증가율(회색 점선, OECD 달러 기준)도 함께 보입니다. 반도체 값이 먼저 움직이고 수출액이 따라가는지 비교해 보세요.</div>`+(SEMI&&SEMI.warnings&&SEMI.warnings.length?`<div style="color:#8b92a6;font-size:11.5px">워커 알림: ${SEMI.warnings.join(' · ')}</div>`:'');
+  /* 한눈에 (v26) — 가격 상승률 · 상승률이 늘었나 줄었나 · 한국 전체 수출액 증가율 */
+  const yo=(a,i)=>{ const m=new Map(a), r=a[i], y=r&&m.get((+r[0].slice(0,4)-1)+r[0].slice(4)); return y?(r[1]/y-1)*100:null; }, sg=v=>(v>0?'+':'')+v.toFixed(1)+'%';
+  const k0=K.includes('semi')?'semi':K[0], A=sr[k0].pts, n=A.length, y1=yo(A,n-1), y3=yo(A,n-4), lv3=A[n-4];
+  const KX=NAT_TRD.KOR, kx=KX.length-1, kxy=(KX[kx][1]/KX[kx-12][1]-1)*100;
+  const top=`<div class="tl">한눈에 — ${A[n-1][0].slice(0,4)}년 ${+A[n-1][0].slice(5,7)}월</div>`
+    +(y1!=null?`<div><b style="color:${SEMI_NM[k0][1]}">${SEMI_NM[k0][0]} 가격</b>은 1년 전보다 <b>${sg(y1)}</b> 올랐습니다${lv3?` (3개월 전보다 ${sg((A[n-1][1]/lv3[1]-1)*100)})`:''}.</div>`:'')
+    +(y1!=null&&y3!=null?`<div>가격 상승률은 3개월 전 ${sg(y3)} → 지금 ${sg(y1)} 로 <b>${y1<y3?'줄었습니다':'커졌습니다'}</b> — ${y1<y3?(lv3&&A[n-1][1]>lv3[1]?'가격은 계속 오르지만 오르는 속도가 느려졌다는 뜻입니다':'가격 자체도 내려가고 있습니다'):'오르는 속도가 빨라졌습니다'}.</div>`:'')
+    +`<div>한국 <b>전체 수출액</b>은 1년 전보다 <b>${sg(kxy)}</b> ${kxy>=0?'늘었습니다':'줄었습니다'} <span style="color:#8b92a6">(${KX[kx][0].slice(2,4)}.${+KX[kx][0].slice(5,7)}, OECD 달러 기준)</span>.</div>`
+    +`<div style="color:#8b92a6;font-size:11.5px">가격 지수 = 수출 가격 수준(단위 없음, 2020년 평균 = 100 — 175 면 2020년보다 75% 비쌈). 반도체 전체 = D램·플래시 같은 메모리에 시스템반도체 등을 더한 것, D램·플래시 = 메모리 가격.</div>`;
+  cm.innerHTML=top+`<div class="tl" style="margin-top:8px">항목별</div>${ln}<div style="color:#8b92a6;font-size:11.5px">'상승률 변화'는 1년 전 같은 달보다 몇 % 올랐는지입니다 — 이 선이 내려가도 지수가 오르고 있으면 '오르는 속도가 느려진 것'입니다. 한국 전체 수출 증가율(회색 점선, OECD 달러 기준)도 함께 보입니다. 반도체 값이 먼저 움직이고 수출액이 따라가는지 비교해 보세요.</div>`+(SEMI&&SEMI.warnings&&SEMI.warnings.length?`<div style="color:#8b92a6;font-size:11.5px">워커 알림: ${SEMI.warnings.join(' · ')}</div>`:'');
 }
 async function semiStFetch(){
   if(SEMI_ST_BUSY || !SRV_URL) return; SEMI_ST_BUSY=true;
@@ -19593,8 +19602,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v25';
-const KG_APP_BUILD = KG_APP_VER + ' 반도체: 토글 이름 상승률 변화';
+const KG_APP_VER = '12.23.-v26';
+const KG_APP_BUILD = KG_APP_VER + ' 반도체: 수출가격 요약(한눈에) 추가';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
