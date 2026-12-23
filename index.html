@@ -3669,7 +3669,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </div>
   </div><!-- /ecoFx -->
   <div id="ecoSemi" class="trd-pane" style="display:none">
-   <!-- 반도체 (2026-12-23 v23) — ① 한국 반도체 수출물가(ECOS, nonarb 워커 ?semi=1) ② 반도체 주가 ③ 메모리·HBM 가격 표 ④ 미국 반도체 생산자물가 -->
+   <!-- 반도체 (2026-12-23 v23) — ① 한국 반도체 수출물가(ECOS, nonarb 워커 ?semi=1) ② 반도체 주가 ③ 메모리·HBM 가격 표 (v24: 미국 반도체 생산자물가 뺌) -->
    <div class="eco-sec" style="margin-top:4px;border-top:0;padding-top:2px">한국 반도체 수출 가격<small>수출물가지수 · 2020년 = 100 · 월간 · 한국은행</small></div>
    <div class="ixa-card"><div class="eco-hrow"><span class="cmp-bt" id="semiBt"><button type="button" data-semi="lv" class="on" style="--c:#4dd0e1">가격 지수</button><button type="button" data-semi="yoy" style="--c:#4dd0e1">1년 전보다 (%)</button></span><span class="cmp-bt" id="semiSp" style="margin-right:0"></span></div><div id="ecoChSemi"><div class="nb-msg" style="padding:18px 10px">자료를 받는 중…</div></div></div>
    <div class="eco-sum eco-cm" id="ecoCmSemi" style="margin-top:10px"></div>
@@ -3678,9 +3678,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sum eco-cm" id="ecoCmSemiSt" style="margin-top:10px"></div>
    <div class="eco-sec">메모리 · HBM 가격<small>공개 가격 · 조사기관 추정 · 날짜별</small></div>
    <div class="ixa-card" style="padding:10px 12px"><div id="semiTbl"></div></div>
-   <div class="eco-sec">미국 반도체 생산자물가<small>미국 노동통계국 PPI · 1984년 12월 = 100 · 월간</small></div>
-   <div class="ixa-card"><div id="ecoChSemiPpi"></div></div>
-   <div class="eco-sum eco-cm" id="ecoCmSemiPpi" style="margin-top:10px"></div>
    <div class="pmi-src" id="ecoSrcSemi"></div>
    <div class="pmi-box cpi-read">
     <h3 style="font-size:15px">[해설]</h3>
@@ -3688,7 +3685,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
      <li><b>수출물가지수</b> - 한국 기업이 반도체를 실제로 얼마에 파는지 보여 주는 지수입니다. D램·플래시 값이 오르면 삼성전자·SK하이닉스 이익과 한국 수출이 함께 늘어납니다. 통화 기준은 아래 출처 줄에 적힙니다.</li>
      <li><b>현물가 · 고정거래가</b> - 현물가는 전체의 10% 안팎인 작은 시장 값이라 먼저, 크게 움직입니다. 고정거래가는 큰 고객과 분기·반기로 정하는 값이라 늦게 따라옵니다. 현물가가 꺾이면 몇 달 뒤 고정거래가 오름폭이 줄어드는 경우가 많습니다.</li>
      <li><b>HBM</b> - 엔비디아 같은 고객과 비공개로 장기 계약해 공개 가격이 없습니다. 표의 값은 조사기관 추정이고, 단위(Gb·GB)와 기준(계약가·GPU 원가)이 서로 달라 같이 비교할 때 주의해야 합니다.</li>
-     <li><b>미국 반도체 생산자물가</b> - 성능이 좋아진 만큼 값이 내려간 것으로 계산해(품질 조정) 오랫동안 내려가는 지수입니다. 메모리 값 흐름과는 다르게 움직일 수 있습니다.</li>
     </ul>
    </div>
   </div><!-- /ecoSemi -->
@@ -12943,12 +12939,11 @@ function ecoEpRender(){
    ① 한국 반도체 수출물가지수 — nonarb 워커 v30 ?semi=1 (ECOS 402Y014), 이 기기에 12시간 기억
    ② 반도체 주가 — 시황 중계서버 ?yahooChart= 주봉 5년 (^SOX · MU · 005930.KS · 000660.KS)
    ③ 메모리·HBM 가격 표 — 기사·조사기관 발표값을 날짜와 함께 직접 적음(2026-12-23 찾음)
-   ④ 미국 반도체 생산자물가 — FRED PCU334413334413, 직접 적어 둔 값(2026-12-23 받음) */
+   (v24: ④ 미국 반도체 생산자물가는 메모리 흐름과 맞지 않아 뺌) */
 const SEMI_KEY='kg_semi_v1', SEMI_TTL=12*3600*1000;
 let SEMI=null, SEMI_ERR='', SEMI_BUSY=false, SEMI_MODE='lv', SEMI_SP=5, SEMI_ST=null, SEMI_ST_ERR='', SEMI_ST_SP=3;
 const SEMI_NM={semi:['반도체 전체','#4dd0e1'], mem:['메모리','#b48cff'], dram:['D램','#ff6b81'], flash:['플래시(낸드)','#f2c800']};
 const SEMI_STK=[{k:'sox', sym:'^SOX', nm:'반도체지수(SOX)', col:'#e6e9f0'},{k:'mu', sym:'MU', nm:'마이크론', col:'#5aa9ff'},{k:'sec', sym:'005930.KS', nm:'삼성전자', col:'#3b7ddd'},{k:'skh', sym:'000660.KS', nm:'SK하이닉스', col:'#ff6b81'}];
-const SEMI_PPI=[['2012-01',40.3],['2012-02',40.4],['2012-03',40.3],['2012-04',40.4],['2012-05',40.7],['2012-06',40.1],['2012-07',40.0],['2012-08',39.7],['2012-09',39.7],['2012-10',39.7],['2012-11',39.4],['2012-12',39.1],['2013-01',39.2],['2013-02',39.1],['2013-03',38.8],['2013-04',39.4],['2013-05',39.8],['2013-06',39.8],['2013-07',39.8],['2013-08',39.6],['2013-09',39.3],['2013-10',39.4],['2013-11',39.4],['2013-12',39.4],['2014-01',38.7],['2014-02',38.5],['2014-03',38.3],['2014-04',38.3],['2014-05',38.3],['2014-06',38.3],['2014-07',38.3],['2014-08',38.3],['2014-09',38.4],['2014-10',38.3],['2014-11',38.2],['2014-12',38.2],['2015-01',38.1],['2015-02',38.1],['2015-03',38.0],['2015-04',37.9],['2015-05',38.0],['2015-06',37.6],['2015-07',37.7],['2015-08',37.4],['2015-09',37.3],['2015-10',37.3],['2015-11',37.3],['2015-12',37.2],['2016-01',36.7],['2016-02',36.5],['2016-03',36.4],['2016-04',36.4],['2016-05',36.4],['2016-06',36.3],['2016-07',36.3],['2016-08',36.2],['2016-09',36.2],['2016-10',36.0],['2016-11',35.9],['2016-12',35.9],['2017-01',36.4],['2017-02',36.4],['2017-03',36.3],['2017-04',36.7],['2017-05',36.6],['2017-06',36.6],['2017-07',35.5],['2017-08',35.4],['2017-09',34.8],['2017-10',34.8],['2017-11',34.7],['2017-12',34.7],['2018-01',34.8],['2018-02',35.0],['2018-03',34.9],['2018-04',34.9],['2018-05',34.7],['2018-06',34.7],['2018-07',34.1],['2018-08',33.6],['2018-09',33.5],['2018-10',33.3],['2018-11',33.3],['2018-12',33.2],['2019-01',32.6],['2019-02',32.5],['2019-03',32.5],['2019-04',32.6],['2019-05',32.4],['2019-06',32.5],['2019-07',32.5],['2019-08',32.6],['2019-09',32.7],['2019-10',32.5],['2019-11',32.5],['2019-12',32.6],['2020-01',32.3],['2020-02',32.4],['2020-03',32.5],['2020-04',31.6],['2020-05',31.5],['2020-06',31.5],['2020-07',31.3],['2020-08',31.2],['2020-09',31.2],['2020-10',30.1],['2020-11',30.1],['2020-12',30.2],['2021-01',30.1],['2021-02',30.0],['2021-03',30.1],['2021-04',30.0],['2021-05',30.1],['2021-06',30.2],['2021-07',29.8],['2021-08',30.0],['2021-09',30.0],['2021-10',29.8],['2021-11',30.0],['2021-12',30.1],['2022-01',30.4],['2022-02',30.4],['2022-03',30.5],['2022-04',30.7],['2022-05',30.9],['2022-06',31.0],['2022-07',31.0],['2022-08',30.9],['2022-09',31.1],['2022-10',31.7],['2022-11',31.9],['2022-12',31.9],['2023-01',31.8],['2023-02',32.0],['2023-03',31.9],['2023-04',31.6],['2023-05',31.5],['2023-06',31.6],['2023-07',31.5],['2023-08',31.6],['2023-09',31.8],['2023-10',31.7],['2023-11',31.7],['2023-12',31.6],['2024-01',31.7],['2024-02',31.7],['2024-03',31.6],['2024-04',31.8],['2024-05',31.7],['2024-06',31.5],['2024-07',30.6],['2024-08',30.5],['2024-09',30.5],['2024-10',30.7],['2024-11',30.7],['2024-12',30.6],['2025-01',30.1],['2025-02',30.1],['2025-03',30.3],['2025-04',30.2],['2025-05',30.0],['2025-06',29.9],['2025-07',29.8],['2025-08',29.4],['2025-09',29.5],['2025-10',29.6],['2025-11',29.6],['2025-12',29.7],['2026-01',29.6],['2026-02',30.1],['2026-03',30.1],['2026-04',30.6],['2026-05',30.2],['2026-06',29.9],['2026-07',29.1],['2026-08',28.6],['2026-09',28.8],['2026-10',28.8],['2026-11',29.9]];
 const SEMI_TBL=[   /* [분류, 무엇, 값, 날짜, 출처] — 공개 가격과 추정치를 구분해 적음 */
   ['D램','PC용 DDR4 8Gb 고정거래가(월평균)','27.5달러 · 9월 26달러보다 +5.8%','2026년 10월','D램익스체인지(연합뉴스 11.1)'],
   ['D램','D램 고정거래가 4분기 전망','전분기보다 약 +20% (2분기 약 +80%, 3분기 약 +40%)','2026년 4분기','트렌드포스'],
@@ -12976,9 +12971,8 @@ function semiStLoad(){ semiStRender(); if(!SEMI_ST) semiStFetch(); }
 function semiRender(){
   try{ semiIdxRender(); }catch(e){ console.error('[semi idx]', e); }
   try{ semiTblRender(); }catch(e){ console.error('[semi tbl]', e); }
-  try{ semiPpiRender(); }catch(e){ console.error('[semi ppi]', e); }
   const sr=$('#ecoSrcSemi'); if(sr) sr.innerHTML='출처: 수출물가 — 한국은행 ECOS 402Y014 수출물가지수(기본분류)'+(SEMI&&SEMI.cur?' · '+SEMI.cur:'')+(SEMI&&SEMI.savedAt?' · '+new Date(SEMI.savedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 받음':'')
-    +' · 주가 — 야후 주봉 · 메모리·HBM 표 — 트렌드포스·D램익스체인지·옴디아·푸본리서치 발표(기사) · 미국 생산자물가 — FRED PCU334413334413(2026년 11월까지, 2026-12-23 받음)';
+    +' · 주가 — 야후 주봉 · 메모리·HBM 표 — 트렌드포스·D램익스체인지·옴디아·푸본리서치 발표(기사)';
 }
 function semiIdxRender(){ const el=$('#ecoChSemi'); if(!el) return;
   document.querySelectorAll('#semiBt button').forEach(b=>b.classList.toggle('on', b.dataset.semi===SEMI_MODE)); semiSpBtns('semiSp', SEMI_SP, 'semi');
@@ -13022,12 +13016,6 @@ function semiTblRender(){ const el=$('#semiTbl'); if(!el || el.dataset.done) ret
   el.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45"><thead><tr style="color:#8b92a6;text-align:left"><th style="padding:4px 6px">종류</th><th style="padding:4px 6px">무엇</th><th style="padding:4px 6px">값</th><th style="padding:4px 6px;white-space:nowrap">날짜</th><th style="padding:4px 6px">출처</th></tr></thead><tbody>`
     +SEMI_TBL.map(r=>`<tr style="border-top:1px solid #2a3040"><td style="padding:5px 6px;color:${C[r[0]]||'#e6e9f0'};font-weight:700;white-space:nowrap">${r[0]}</td><td style="padding:5px 6px">${r[1]}</td><td style="padding:5px 6px;color:#e6e9f0;font-weight:600">${r[2]}</td><td style="padding:5px 6px;white-space:nowrap;color:#c5cad8">${r[3]}</td><td style="padding:5px 6px;color:#8b92a6">${r[4]}</td></tr>`).join('')
     +`</tbody></table></div><div style="color:#8b92a6;font-size:11.5px;margin-top:6px">자동으로 갱신되지 않는 표입니다(2026-12-23 기준). HBM 은 공개 가격이 없어 추정치만 적었습니다.</div>`; }
-function semiPpiRender(){ if(!$('#ecoChSemiPpi')) return;
-  const S=[{k:'sppi', nm:'미국 반도체 생산자물가', sh:'미국 PPI', col:'#26c6da', sw:2, dec:1, u:'', mon:1, pts:SEMI_PPI.map(r=>[cpiMid(r[0]), r[1], r[0]])}];
-  cpiSvg('ecoChSemiPpi', S, {lo:25, hi:45, step:5, u:'', leg:true, noNq:1, t0:Date.UTC(2012,0,1), t1:Date.now(), h:Math.round(CPI_H*1.1)});
-  const e=SEMI_PPI[SEMI_PPI.length-1], m=new Map(SEMI_PPI), y=m.get((+e[0].slice(0,4)-1)+e[0].slice(4));
-  const cm=$('#ecoCmSemiPpi'); if(cm) cm.innerHTML=`<div><b style="color:#26c6da">미국 반도체 생산자물가</b> ${e[1].toFixed(1)} <span style="color:#8b92a6">(${e[0].slice(2,4)}.${+e[0].slice(5,7)})</span> · 1년 전보다 ${((e[1]/y-1)*100>0?'+':'')+((e[1]/y-1)*100).toFixed(1)}% · 2012년 1월(40.3)보다 ${((e[1]/40.3-1)*100).toFixed(0)}%</div><div style="color:#8b92a6;font-size:11.5px">성능 향상을 값 하락으로 계산하는 품질 조정 때문에 오랫동안 내려가는 지수입니다. 메모리 호황과 다르게 움직일 수 있습니다.</div>`;
-}
 document.addEventListener('click', e=>{ let b=e.target.closest('#semiBt button[data-semi]'); if(b){ SEMI_MODE=b.dataset.semi; semiIdxRender(); return; }
   b=e.target.closest('button[data-semisp]'); if(b){ SEMI_SP=+b.dataset.semisp; semiIdxRender(); return; }
   b=e.target.closest('button[data-semistsp]'); if(b){ SEMI_ST_SP=+b.dataset.semistsp; semiStRender(); return; } });
@@ -19605,8 +19593,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v23';
-const KG_APP_BUILD = KG_APP_VER + ' 경제: 반도체 부메뉴(수출물가 · 주가 · 메모리/HBM 표 · 미국 PPI)';
+const KG_APP_VER = '12.23.-v24';
+const KG_APP_BUILD = KG_APP_VER + ' 반도체: 미국 생산자물가 그래프 뺌';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
