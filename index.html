@@ -3671,7 +3671,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="ecoSemi" class="trd-pane" style="display:none">
    <!-- 반도체 (2026-12-23 v23) — ① 한국 반도체 수출물가(ECOS, nonarb 워커 ?semi=1) ② 반도체 주가 ③ 메모리·HBM 가격 표 (v24: 미국 반도체 생산자물가 뺌) -->
    <div class="eco-sec" style="margin-top:4px;border-top:0;padding-top:2px">한국 반도체 수출 가격<small>수출물가지수 · 2020년 = 100 · 월간 · 한국은행</small></div>
-   <div class="ixa-card"><div class="eco-hrow"><span class="cmp-bt" id="semiBt"><button type="button" data-semi="lv" class="on" style="--c:#4dd0e1">가격 지수</button><button type="button" data-semi="yoy" style="--c:#4dd0e1">1년 전보다 (%)</button></span><span class="cmp-bt" id="semiSp" style="margin-right:0"></span></div><div id="ecoChSemi"><div class="nb-msg" style="padding:18px 10px">자료를 받는 중…</div></div></div>
+   <div class="ixa-card"><div class="eco-hrow"><span class="cmp-bt" id="semiBt"><button type="button" data-semi="lv" class="on" style="--c:#4dd0e1">가격 지수</button><button type="button" data-semi="yoy" style="--c:#4dd0e1">상승률 변화</button></span><span class="cmp-bt" id="semiSp" style="margin-right:0"></span></div><div id="ecoChSemi"><div class="nb-msg" style="padding:18px 10px">자료를 받는 중…</div></div></div>
    <div class="eco-sum eco-cm" id="ecoCmSemi" style="margin-top:10px"></div>
    <div class="eco-sec">반도체 주가<small>필라델피아 반도체지수 · 마이크론 · 삼성전자 · SK하이닉스 · 주별 · 기간 처음 = 100</small></div>
    <div class="ixa-card"><div class="eco-hrow"><span class="cmp-bt" id="semiStSp"></span></div><div id="ecoChSemiSt"><div class="nb-msg" style="padding:18px 10px">주가를 받는 중…</div></div></div>
@@ -12990,7 +12990,7 @@ function semiIdxRender(){ const el=$('#ecoChSemi'); if(!el) return;
   const ln=K.map(k=>{ const a=sr[k].pts, e=a[a.length-1], m=new Map(a), y=m.get((+e[0].slice(0,4)-1)+e[0].slice(4)), m3=a[a.length-4];
     const lo=a.reduce((x,r)=>r[1]<x[1]?r:x, a[Math.max(0,a.length-36)]);
     return `<div><b style="color:${SEMI_NM[k][1]}">${SEMI_NM[k][0]}</b> ${e[1].toFixed(1)} <span style="color:#8b92a6">(${e[0].slice(2,4)}.${+e[0].slice(5,7)})</span> · 1년 전보다 ${y?((e[1]/y-1)*100>0?'+':'')+((e[1]/y-1)*100).toFixed(1)+'%':'—'} · 3개월 전보다 ${m3?((e[1]/m3[1]-1)*100>0?'+':'')+((e[1]/m3[1]-1)*100).toFixed(1)+'%':'—'}</div>`; }).join('');
-  cm.innerHTML=`<div class="tl">한국 반도체 수출 가격 — 최근</div>${ln}<div style="color:#8b92a6;font-size:11.5px">'1년 전보다'를 누르면 한국 전체 수출 증가율(회색 점선, OECD 달러 기준)도 함께 보입니다. 반도체 값이 먼저 움직이고 수출액이 따라가는지 비교해 보세요.</div>`+(SEMI&&SEMI.warnings&&SEMI.warnings.length?`<div style="color:#8b92a6;font-size:11.5px">워커 알림: ${SEMI.warnings.join(' · ')}</div>`:'');
+  cm.innerHTML=`<div class="tl">한국 반도체 수출 가격 — 최근</div>${ln}<div style="color:#8b92a6;font-size:11.5px">'상승률 변화'는 1년 전 같은 달보다 몇 % 올랐는지입니다 — 이 선이 내려가도 지수가 오르고 있으면 '오르는 속도가 느려진 것'입니다. 한국 전체 수출 증가율(회색 점선, OECD 달러 기준)도 함께 보입니다. 반도체 값이 먼저 움직이고 수출액이 따라가는지 비교해 보세요.</div>`+(SEMI&&SEMI.warnings&&SEMI.warnings.length?`<div style="color:#8b92a6;font-size:11.5px">워커 알림: ${SEMI.warnings.join(' · ')}</div>`:'');
 }
 async function semiStFetch(){
   if(SEMI_ST_BUSY || !SRV_URL) return; SEMI_ST_BUSY=true;
@@ -19593,8 +19593,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v24';
-const KG_APP_BUILD = KG_APP_VER + ' 반도체: 미국 생산자물가 그래프 뺌';
+const KG_APP_VER = '12.23.-v25';
+const KG_APP_BUILD = KG_APP_VER + ' 반도체: 토글 이름 상승률 변화';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
