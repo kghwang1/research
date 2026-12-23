@@ -710,6 +710,12 @@
   #srchPf{flex:none;align-self:center;max-width:46%;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13.5px;font-weight:700}
   #srchPf a{color:#f2c800;cursor:pointer;text-decoration:none;white-space:nowrap}
   #srchPf a:active{opacity:.6}
+  #srchRecent{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:2px 2px 8px;scrollbar-width:none}
+  #srchRecent::-webkit-scrollbar{display:none}
+  #srchRecent:empty{display:none}
+  #srchRecent a{flex:none;padding:3px 10px;border:1px solid #30363d;border-radius:14px;background:#161b22;color:#c9d1d9;font-size:12.5px;cursor:pointer;text-decoration:none}
+  #srchRecent a.on{border-color:#f2c800;color:#f2c800}
+  #srchRecent a:active{opacity:.6}
   /* 검색 화면에서 포트로 넘어왔을 때 그 종목 칸 — 노란색 반전 */
   #valScroll td.srch-hl, #valMulti td.srch-hl{background:#f2c800 !important;color:#0d1117 !important;box-shadow:inset 0 0 0 2px #fff2a8}
   #valScroll td.srch-hl *, #valMulti td.srch-hl *{background:transparent !important;color:#0d1117 !important}
@@ -1828,6 +1834,7 @@ function krDigits(x){
    <span id="srchPf"></span>
    <div id="srchSuggest"></div>
   </div>
+  <div id="srchRecent"></div>
   <div id="srchEmpty" class="srch-msg">종목명이나 티커를 입력해 검색하세요.</div>
   <div id="srchBody" style="display:none">
    <div class="srch-sec">
@@ -19376,7 +19383,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v14';
+const KG_APP_VER = '12.23.-v15';
 const KG_APP_BUILD = KG_APP_VER + ' 비교 그래프: SRLN·BB·HYI·MOVE(10년) 추가, CCC·HYG 제거';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
@@ -20909,11 +20916,39 @@ function srchIntroTitle(el){
   if(!el) return;
   const h5=el.querySelector('h5'); if(h5) h5.textContent=(SRCH.name||SRCH.code)+' 소개';
 }
+/* 최근 검색 종목 6개 — 검색 칸 아래 한 줄 (눌러서 바로 검색) */
+const SRCH_RECENT_KEY='kg_srch_recent', SRCH_RECENT_MAX=6;
+function srchRecentLoad(){ try{ const a=JSON.parse(localStorage.getItem(SRCH_RECENT_KEY)||'[]'); return Array.isArray(a)?a.filter(x=>x&&x.code):[]; }catch(e){ return []; } }
+function srchRecentAdd(code,name){
+  let a=srchRecentLoad();
+  if(!a.some(x=>x.code===code)){
+    a.unshift({code, name:name||code});
+    a=a.slice(0,SRCH_RECENT_MAX);
+    try{ localStorage.setItem(SRCH_RECENT_KEY, JSON.stringify(a)); }catch(e){}
+  }
+  srchRecentPaint();
+}
+function srchRecentPaint(){
+  const box=$('#srchRecent'); if(!box) return;
+  const a=srchRecentLoad();
+  box.innerHTML=a.map(x=>{
+    const lab=(typeof usTk==='function' && usTk(x.code)) ? usTk(x.code) : (x.name||x.code);
+    return `<a data-code="${escHtml(x.code)}" data-name="${escHtml(x.name||x.code)}" class="${SRCH.code===x.code?'on':''}" title="${escHtml((x.name||'')+' '+x.code)}">${escHtml(lab)}</a>`;
+  }).join('');
+}
+document.addEventListener('click', e=>{
+  const a=e.target.closest('#srchRecent a'); if(!a) return;
+  e.preventDefault();
+  const inp=$('#srchInput'); if(inp) inp.value=a.dataset.name;
+  srchRun(a.dataset.code, a.dataset.name);
+});
+setTimeout(()=>{ try{ srchRecentPaint(); }catch(e){} }, 0);
 async function srchRun(code, name){
   code=String(code||'').trim().toUpperCase();
   if(!code) return;
   const seq=++SRCH.seq;
   SRCH.code=code; SRCH.name=name||code; SRCH.us=srchIsUs(code); SRCH.done=false;
+  try{ srchRecentAdd(code, SRCH.name); }catch(e){}
   srchPfPaint(code);                                                      // ① 이 종목이 든 포트폴리오 이름
   SRCH_NOTE_OPEN=false; try{ srchNoteDraw(code); }catch(e){ console.warn('[검색] 분석 노트 오류:', e); }   // 분석 노트 (2026-12-14)
   try{ if(typeof stkSet==='function') stkSet(code, SRCH.name); }catch(e){}   // 종목분석 메뉴로 가도 같은 종목을 이어 본다
