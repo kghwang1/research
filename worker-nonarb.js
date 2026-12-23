@@ -27,6 +27,8 @@
  *         (v26 2026-12-20) ?nonarb= 비차익 — startIdx 가 쪽 번호인지 줄 번호인지 응답으로 가려 넘기고, 최대 750거래일(약 3년)까지 받음.
  *                          예전엔 줄 번호로만 넘겨 1년·3년 기간에 자료가 모자랐다(앱 추세 › 비차익 그래프).
  *                          ?fut= 선물도 최대 330 → 780거래일(26쪽)로 늘림 — 앱 기간 2년·3년용.
+ *         (v30 2026-12-23) ?semi=1 반도체 수출물가지수 — ECOS 402Y014 수출물가지수(기본분류)에서 반도체·메모리·D램·플래시 항목을 이름으로 찾아 월별로 돌려줌
+ *                          (통화 기준 항목이 있으면 계약통화 → 달러 → 원화 순으로 고름) · &debug=1 로 찾은 항목·후보 이름 확인 (앱 경제 › 반도체)
  *         (v29 2026-12-23) 한국 소비자심리지수(CCSI) — ECOS 511Y002 소비자동향조사 FME(소비자심리지수)·99988(전체), series.ccsi (앱 경제 › 경기)
  *         (v28 2026-12-23) VKOSPI — 이름 하나로 다시 묻고 쪽을 넘겨 2020년부터 전부 받음(예전엔 2024년 6월부터만).
  *         (v27 2026-12-20) ?nonarb= 다음 묶음을 쪽 번호 → 줄 번호 → 날짜(bizdate) 순으로 시험해 '앞 묶음 바로 앞에 이어지는' 방식을 고른다.
@@ -34,7 +36,7 @@
  *
  * 이전 판(v1)은 폐지된 finance.naver.com 표(HTTP 410)를 읽어 실패했습니다.
  */
-const WORKER_VER = 'v29';
+const WORKER_VER = 'v30';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 /* SEC EDGAR 는 누가 부르는지 밝힌 User-Agent(이름 + 연락처 이메일)를 요구한다. 없으면 403.
    v15 — 이메일은 코드에 쓰지 않고 Cloudflare 워커 설정의 변수 SEC_UA 에서 읽는다
@@ -930,6 +932,51 @@ async function fundData(debug) {
   const ok = Object.values(series).some(s => (s.m && s.m.length) || (s.d && s.d.length));
   return { ok, ver: WORKER_VER, ecosKey: !!ECOS_KEY, dataGoKey: !!DGO_KEY, fetchedAt: new Date().toISOString(), series, warnings: W, debug: dbg || undefined };
 }
+/* ===== 반도체 수출물가 (v30) ===== ECOS 402Y014 수출물가지수(기본분류, 2020=100, 월) */
+const SEMI_STAT = '402Y014';
+const SEMI_T = [
+  ['semi',  '반도체',       [/^반도체$/, /^반도체\b/, /집적회로/]],
+  ['mem',   '메모리반도체', [/^메모리/, /메모리반도체/]],
+  ['dram',  'D램',          [/D램|DRAM|디램/i]],
+  ['flash', '플래시메모리', [/플래시|NAND|낸드/i]],
+];
+async function semiData(debug) {
+  const W = [], series = {}, dbg = debug ? {} : null;
+  if (!ECOS_KEY) return { ok: false, ver: WORKER_VER, error: '워커 변수 ECOS_KEY 가 없습니다', series, warnings: W };
+  const items = await ecosItems(SEMI_STAT);
+  const M = items.filter(i => i.cyc === 'M' && (!i.en || +String(i.en).slice(0, 4) >= new Date().getUTCFullYear() - 1));
+  const grps = [...new Set(M.map(i => i.grp))];
+  const g1 = grps.find(g => /계정|품목/.test(g)) || grps[0];
+  const G1 = M.filter(i => i.grp === g1), G2 = M.filter(i => i.grp !== g1);
+  const cur = G2.find(i => /계약/.test(i.nm)) || G2.find(i => /달러/.test(i.nm)) || G2.find(i => /원화/.test(i.nm)) || G2[0] || null;
+  if (dbg) dbg.pick = { total: items.length, groups: grps, g1, cur: cur && (cur.code + ' ' + cur.nm), g2: G2.slice(0, 20).map(i => i.code + ' ' + i.nm),
+    cand: G1.filter(i => /반도체|메모리|D램|DRAM|플래시|낸드|집적|시스템/i.test(i.nm)).map(i => i.code + ' ' + i.nm + ' (상위 ' + i.p + ')') };
+  const used = new Set();
+  for (const [k, nm, res] of SEMI_T) {
+    let it = null; for (const re of res) { it = G1.find(i => re.test(String(i.nm).trim()) && !used.has(i.code)); if (it) break; }
+    if (!it) { W.push(nm + ': 항목을 찾지 못함'); continue; }
+    used.add(it.code);
+    try {
+      const r = await ecosSeries({ stat: SEMI_STAT, item: it.code, item2: cur ? cur.code : '', cyc: 'M', name: it.nm, unit: it.unit });
+      if (r.err) { W.push(nm + ': ' + r.err); continue; }
+      series[k] = { name: it.nm, code: it.code, unit: String(r.unit || '').trim(), pts: r.pts };
+    } catch (e) { W.push(nm + ' 오류: ' + e); }
+  }
+  const ok = Object.keys(series).length > 0;
+  return { ok, ver: WORKER_VER, src: 'ECOS ' + SEMI_STAT + ' 수출물가지수(기본분류)', cur: cur ? cur.nm : '', fetchedAt: new Date().toISOString(), series, warnings: W, debug: dbg || undefined };
+}
+async function semiRoute(u, env, ctx) {
+  ECOS_KEY = (env && env.ECOS_KEY) ? String(env.ECOS_KEY).trim() : '';
+  const debug = !!u.searchParams.get('debug');
+  try {
+    const cache = caches.default, key = new Request('https://kg-nonarb.cache/__semi1');
+    if (!debug) { const hit = await cache.match(key); if (hit) { const h = new Response(hit.body, hit); Object.keys(CORS).forEach(k => h.headers.set(k, CORS[k])); return h; } }
+    const d = await semiData(debug);
+    const res = json(d, (d.ok || debug) ? 200 : 502, { 'Cache-Control': 'public, max-age=21600' });
+    if (d.ok && !debug) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  } catch (e) { return json({ ok: false, error: String(e && e.message || e), ver: WORKER_VER }, 502); }
+}
 async function fundRoute(u, env, ctx) {
   ECOS_KEY = (env && env.ECOS_KEY) ? String(env.ECOS_KEY).trim() : '';
   DGO_KEY = (env && env.DATA_GO_KEY) ? String(env.DATA_GO_KEY).trim() : '';
@@ -956,6 +1003,7 @@ export default {
     if (env && env.SEC_UA) SEC_UA_NOW = String(env.SEC_UA);
     const u = new URL(req.url);
 
+    if (u.searchParams.get('semi')) return semiRoute(u, env, ctx);   /* 반도체 수출물가 (v30) */
     if (u.searchParams.get('fund')) return fundRoute(u, env, ctx);   /* 유동성 (v18) */
 
     if (u.searchParams.get('krq')) {
