@@ -3487,9 +3487,8 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card" style="margin-top:14px"><div class="ixa-h i2-h"><b>미국 소매판매<span style="font-size:12px;font-weight:600;color:#c5cad8"> (U.S. Retail Sales)</span></b><span class="pmi-sub" style="font-weight:600"> : 소매·음식점 매출 합계 · 전년 대비 막대 중 물가선 위 <b style="color:#e05555">진한 붉은 부분</b> = 물가를 뺀 실제 소비 증가</span></div><div id="ecoLegR" class="cpi-leg"></div><div id="ecoChR"></div></div>
    <!-- 소비자 심리 — 미시간대 심리·1년 기대 물가 · 한국 CCSI (2026-12-23 v17) -->
    <div class="eco-ttl eco-hrow" style="margin-top:16px"><span>소비자 심리<span class="pmi-sub" style="font-weight:600"> : 소비자에게 지금·앞으로의 형편과 경기를 묻는 설문</span></span></div>
-   <div class="ixa-card" style="margin-top:8px"><div class="ixa-h i2-h"><b>미국 미시간대 소비자심리지수<span style="font-size:12px;font-weight:600;color:#c5cad8"> (1966년 = 100)</span></b></div><div id="ecoChCs1"></div></div>
+   <div class="ixa-card" style="margin-top:8px"><div class="ixa-h i2-h"><b>소비자심리지수 — 미국·한국<span style="font-size:12px;font-weight:600;color:#c5cad8"> (미국 미시간대 1966년 = 100 · 왼쪽 눈금 / 한국 CCSI 100 = 장기 평균 · 오른쪽 눈금)</span></b></div><div id="ecoChCs1"></div><div class="pmi-src" id="ecoCsNote" style="margin-top:2px"></div></div>
    <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>미국 미시간대 1년 기대 물가<span style="font-size:12px;font-weight:600;color:#c5cad8"> (소비자가 보는 앞으로 1년 물가 상승률, %)</span></b></div><div id="ecoChCs2"></div></div>
-   <div class="ixa-card" style="margin-top:10px"><div class="ixa-h i2-h"><b>한국 소비자심리지수 CCSI<span style="font-size:12px;font-weight:600;color:#c5cad8"> (100 = 장기 평균)</span></b></div><div id="ecoChCs3"><div class="nb-msg" style="padding:18px 10px">자료를 받는 중…</div></div></div>
    <div class="pmi-src" id="ecoSrcCs"></div>
    <div class="pmi-src" id="pmiSrc"></div>
    <div class="pmi-src" id="ecoSrcR"></div>
@@ -12026,16 +12025,22 @@ function ecoCsRender(){   /* 소비자 심리 그래프 3개 (2026-12-23 v17) */
   const inW=p=>p[0]>=CPI_T0-20*86400000 && p[0]<=CPI_T1+20*86400000;
   const rng=(P,st,pad)=>{ const v=P.filter(inW).map(p=>p[1]); if(!v.length) return {lo:0,hi:st}; return {lo:Math.floor((Math.min(...v)-pad)/st)*st, hi:Math.ceil((Math.max(...v)+pad)/st)*st}; };
   const md=r=>[cpiMid(r[0]), null, r[0].replace('-','.')];
-  if($('#ecoChCs1')){ const P=ECO_UMC.map(r=>{ const a=md(r); a[1]=r[1]; return a; }), r=rng(P,10,4), lo=Math.min(r.lo,40);
-    cpiSvg('ecoChCs1', [{k:'umc', nm:'미시간 소비자심리', sh:'미시간 심리', col:'#4fc3f7', dec:1, u:'', pts:P}],
-      {lo, hi:Math.max(r.hi,80), step:10, u:'', hl:[{v:71.8, col:'#ffe066', tcol:'#ffe066', txt:'71.8 — 코로나 충격 저점 (2020.4)', left:1},{v:50.0, col:'#ff8fd8', tcol:'#ff8fd8', txt:'50.0 — 물가 급등기 저점 (2022.6)', left:1}]}); }
+  /* 미국·한국 소비자심리 한 그래프 (2026-12-23 v18) — 미시간대 왼쪽 눈금, 한국 CCSI 오른쪽 눈금(같은 칸 수로 맞춤) */
+  if($('#ecoChCs1')){ const P=ECO_UMC.map(r=>{ const a=md(r); a[1]=r[1]; return a; }), r=rng(P,10,4), lo=Math.min(r.lo,40), hi=Math.max(r.hi,80), n=Math.round((hi-lo)/10);
+    const se=(typeof LQ!=='undefined' && LQ && LQ.series && LQ.series.ccsi)||null, m=(se&&se.m)||[];
+    const S=[{k:'umc', nm:'미국 미시간대', sh:'미국', col:'#4fc3f7', dec:1, u:'', side:'L', pts:P}];
+    const hl=[{v:71.8, col:'#ffe066', tcol:'#ffe066', txt:'미국 71.8 — 코로나 충격 저점 (2020.4)', left:1},{v:50.0, col:'#ff8fd8', tcol:'#ff8fd8', txt:'미국 50.0 — 물가 급등기 저점 (2022.6)', left:1}];
+    let ax2=null;
+    if(m.length>=6){ const K=m.map(x=>[cpiMid(x[0]), +x[1], x[0].replace('-','.')]), kv=K.filter(inW).map(p=>p[1]).concat([100]);
+      const mn=Math.min(...kv)-2, mx=Math.max(...kv)+2, st=[1,2,2.5,5,10,20].find(x=>x*n>=mx-Math.floor(mn/x)*x)||20, lo2=Math.floor(mn/st)*st, hi2=lo2+n*st;
+      const mp=v=>lo+(v-lo2)/(hi2-lo2)*(hi-lo);
+      S.push({k:'ccsi', nm:'한국 CCSI', sh:'한국', col:'#9ccc65', dec:1, u:'', raw:1, pts:K.map(p=>[p[0], mp(p[1]), p[2], p[1]])});
+      hl.push({v:mp(100), col:'#9ccc65', tcol:'#9ccc65', txt:'한국 100 — 장기 평균 (넘으면 낙관)'}); ax2={lo:lo2, hi:hi2, col:'#9ccc65'}; }
+    cpiSvg('ecoChCs1', S, Object.assign({lo, hi, step:10, u:'', leg:true, hl, h:Math.round(CPI_H*1.2)}, ax2?{ax2, ax2out:1}:{}));
+    const nt=$('#ecoCsNote'); if(nt) nt.innerHTML=ax2?'':(typeof LQ!=='undefined' && LQ?'한국 소비자심리지수는 nonarb 워커 v29 를 배포하면 함께 그려집니다 (한국은행 ECOS).':'한국 소비자심리지수 받는 중…'); }
   if($('#ecoChCs2')){ const P=ECO_UMC.map(r=>{ const a=md(r); a[1]=r[2]; return a; }), r=rng(P,1,0.3), pre=ECO_UMC.filter(x=>x[0]<'2020').map(x=>x[2]), pv=+(pre.reduce((a,b)=>a+b,0)/pre.length).toFixed(1);
     cpiSvg('ecoChCs2', [{k:'mich', nm:'1년 기대 물가', sh:'기대 물가', col:'#c98b2b', dec:1, u:'%', pts:P}],
       {lo:Math.min(r.lo,1), hi:Math.max(r.hi,7), step:1, u:'%', hl:[{v:pv, col:'#4dd0e1', tcol:'#4dd0e1', txt:pv+'% — 코로나 전 2019년 평균', left:1}]}); }
-  if($('#ecoChCs3')){ const se=(typeof LQ!=='undefined' && LQ && LQ.series && LQ.series.ccsi)||null, m=se&&se.m||[];
-    if(m.length<6){ $('#ecoChCs3').innerHTML='<div class="nb-msg" style="padding:18px 10px">'+(typeof LQ!=='undefined' && LQ?'한국 소비자심리지수는 nonarb 워커 v29 를 배포하면 나옵니다 (한국은행 ECOS).':'자료를 받는 중…')+'</div>'; }
-    else { const P=m.map(r=>[cpiMid(r[0]), +r[1], r[0].replace('-','.')]), r=rng(P,5,2);
-      cpiSvg('ecoChCs3', [{k:'ccsi', nm:'한국 소비자심리지수', sh:'CCSI', col:'#9ccc65', dec:1, u:'', pts:P}], {lo:Math.min(r.lo,85), hi:Math.max(r.hi,110), step:5, u:'', hl:[{v:100, col:'#c5cad8', tcol:'#c5cad8', txt:'100 — 장기 평균 (넘으면 낙관)', left:1}]}); } }
   const L=ECO_UMC[ECO_UMC.length-1]; const el=$('#ecoSrcCs'); if(el) el.innerHTML='출처: 미국 — 미시간대 소비자조사(FRED UMCSENT · MICH), 직접 적어 둔 값으로 마지막 '+L[0].slice(0,4)+'년 '+cpiMon(L[0])+' · 한국 — 한국은행 소비자동향조사(ECOS 511Y002), nonarb 워커가 하루 한 번 받음';
 }
 function ecoRender(){
@@ -19409,8 +19414,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.23.-v17';
-const KG_APP_BUILD = KG_APP_VER + ' 경기: 소비자 심리 그래프 3개(미시간 심리·1년 기대 물가·한국 CCSI)';
+const KG_APP_VER = '12.23.-v18';
+const KG_APP_BUILD = KG_APP_VER + ' 경기: 미국·한국 소비자심리 한 그래프(좌우 눈금)';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
