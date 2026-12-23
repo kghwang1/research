@@ -27,13 +27,14 @@
  *         (v26 2026-12-20) ?nonarb= 비차익 — startIdx 가 쪽 번호인지 줄 번호인지 응답으로 가려 넘기고, 최대 750거래일(약 3년)까지 받음.
  *                          예전엔 줄 번호로만 넘겨 1년·3년 기간에 자료가 모자랐다(앱 추세 › 비차익 그래프).
  *                          ?fut= 선물도 최대 330 → 780거래일(26쪽)로 늘림 — 앱 기간 2년·3년용.
+ *         (v29 2026-12-23) 한국 소비자심리지수(CCSI) — ECOS 511Y002 소비자동향조사 FME(소비자심리지수)·99988(전체), series.ccsi (앱 경제 › 경기)
  *         (v28 2026-12-23) VKOSPI — 이름 하나로 다시 묻고 쪽을 넘겨 2020년부터 전부 받음(예전엔 2024년 6월부터만).
  *         (v27 2026-12-20) ?nonarb= 다음 묶음을 쪽 번호 → 줄 번호 → 날짜(bizdate) 순으로 시험해 '앞 묶음 바로 앞에 이어지는' 방식을 고른다.
  *                          v26 배포 뒤에도 100거래일만 왔다(앱 2년 선택 화면 확인). 응답 diag 에 고른 방식·시험 기록을 남긴다.
  *
  * 이전 판(v1)은 폐지된 finance.naver.com 표(HTTP 410)를 읽어 실패했습니다.
  */
-const WORKER_VER = 'v28';
+const WORKER_VER = 'v29';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 /* SEC EDGAR 는 누가 부르는지 밝힌 User-Agent(이름 + 연락처 이메일)를 요구한다. 없으면 403.
    v15 — 이메일은 코드에 쓰지 않고 Cloudflare 워커 설정의 변수 SEC_UA 에서 읽는다
@@ -646,6 +647,7 @@ const FUND_T = {
   credit: { nm: '신용융자 잔고',       tbl: [/증시/, /증권/, /주식/, /신용/], pref: [/자금/], item: [/신용(융자|공여|거래|잔고)/] },
   cma:    { nm: 'CMA 잔고',            tbl: [/CMA/, /증권/, /수신/], pref: [/CMA/], item: [/CMA/] },
   per:    { nm: '코스피 PER',          tbl: [/주식시장\(월/], pref: [], item: [/KOSPI_주가이익비율/] },
+  ccsi:   { nm: '소비자심리지수(CCSI)', tbl: [/소비자동향/], pref: [/전국/], item: [/소비자심리지수/] },   /* v29 */
 };
 /* 직접 정한 코드 (v20 2026-12-18 — ECOS 목록에서 확인) · 이름 찾기보다 먼저 쓴다. 하위 요청 수도 줄어든다
  *   161Y008 M2 상품별 구성내역(말잔, 원계열): BBGA00 M2 · BBGA08 CMA (십억원, 2003.10~)
@@ -660,6 +662,8 @@ const FUND_FIX = {
   dep:    [{ stat: '901Y056', item: 'S23A', cyc: 'M', tblNm: '증시주변자금동향' }],
   credit: [{ stat: '901Y056', item: 'S23E', cyc: 'M', tblNm: '증시주변자금동향' }],
   per:    [{ stat: '901Y014', item: '1110000', cyc: 'M', tblNm: '주식시장(월,년)' }],
+  /* v29: 511Y002 소비자동향조사(전국, 월) — 항목1 FME 소비자심리지수 · 항목2 99988 전체. 코드가 다르면 ?fund=1&items=511Y002 로 확인 */
+  ccsi:   [{ stat: '511Y002', item: 'FME', item2: '99988', cyc: 'M', tblNm: '소비자동향조사(전국, 월)' }],
 };
 async function ecosGet(path) {
   const r = await fetch(ECOS + path, { headers: { 'User-Agent': UA, 'Accept': 'application/json' }, cf: { cacheTtl: 3600 } });
@@ -715,7 +719,7 @@ const ymd = d => d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0
 async function ecosSeries(sel) {
   const now = new Date(Date.now() + 9 * 3600 * 1000);
   const [st, en] = sel.cyc === 'D' ? [ymd(new Date(now.getTime() - 3 * 365 * 86400000)), ymd(now)] : ['200001', ymd(now).slice(0, 6)];
-  const g = await ecosGet('StatisticSearch/' + encodeURIComponent(ECOS_KEY) + '/json/kr/1/100000/' + sel.stat + '/' + sel.cyc + '/' + st + '/' + en + '/' + sel.item);
+  const g = await ecosGet('StatisticSearch/' + encodeURIComponent(ECOS_KEY) + '/json/kr/1/100000/' + sel.stat + '/' + sel.cyc + '/' + st + '/' + en + '/' + sel.item + (sel.item2 ? '/' + sel.item2 : ''));   /* v29: 항목2 (CCSI 전체 99988) */
   const rows = ecosRows(g.json, 'StatisticSearch');
   if (!rows.length) return { err: ecosMsg(g.json) || ('HTTP ' + g.status) };
   const pts = rows.map(r => {
@@ -896,7 +900,7 @@ async function fundData(debug) {
         for (const k of Object.keys(FUND_T)) { try { o[k] = await fundResolve(k, tables, d); } catch (e) { o[k] = []; } }
         return Object.values(o).some(a => a.length) ? { o, d } : null;   /* 하나도 못 찾았으면 기억하지 않음 */
       };
-      const sel = (debug ? await pick() : await memo('__fundSel3', 604800, pick)) || { o: {}, d: {} };
+      const sel = (debug ? await pick() : await memo('__fundSel4', 604800, pick)) || { o: {}, d: {} };
       if (dbg) dbg.select = sel;
       for (const k of Object.keys(FUND_T)) {
         const L = (sel.o && sel.o[k]) || [];
@@ -937,7 +941,7 @@ async function fundRoute(u, env, ctx) {
       return json({ ok: !!r, err, head: d.pewHead, rows: d.pewRows, col: r && r.col, months: r && Object.fromEntries(Object.entries(r.series).map(([k, a]) => [k, [a.length, a[0], a[a.length - 1]]])) }); }
     if (u.searchParams.get('vk')) { DGO_KEY = (env && env.DATA_GO_KEY) ? String(env.DATA_GO_KEY).trim() : ''; const d = {}; const v = await vkospiSeries(d);
       return json({ ok: v.pts.length > 0, name: v.name, src: v.src, n: v.pts.length, last: v.pts.slice(-3), warn: v.warn, names: d.vkNames }); }
-    const cache = caches.default, key = new Request('https://kg-nonarb.cache/__fund2')   /* v28: VKOSPI 전체 기간 — 예전 저장본 안 씀 */;
+    const cache = caches.default, key = new Request('https://kg-nonarb.cache/__fund3')   /* v28: VKOSPI 전체 기간 — 예전 저장본 안 씀 */;
     if (!debug) { const hit = await cache.match(key); if (hit) { const h = new Response(hit.body, hit); Object.keys(CORS).forEach(k => h.headers.set(k, CORS[k])); return h; } }
     const d = await fundData(debug);
     const res = json(d, (d.ok || debug) ? 200 : 502, { 'Cache-Control': 'public, max-age=3600' });
