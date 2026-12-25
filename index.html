@@ -3673,7 +3673,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="eco-sec" style="margin-top:4px;border-top:0;padding-top:2px">한국 반도체 수출 가격<small>수출물가지수 · 2020년 = 100 · 월간 · 한국은행</small></div>
    <div class="ixa-card"><div class="eco-hrow"><span class="cmp-bt" id="semiBt"><button type="button" data-semi="lv" class="on" style="--c:#4dd0e1">가격 지수</button><button type="button" data-semi="yoy" style="--c:#4dd0e1">상승률 변화</button></span><span class="cmp-bt" id="semiSp" style="margin-right:0"></span></div><div id="ecoChSemi"><div class="nb-msg" style="padding:18px 10px">자료를 받는 중…</div></div></div>
    <div class="eco-sum eco-cm" id="ecoCmSemi" style="margin-top:10px"></div>
-   <div class="eco-sec">반도체 주가<small>필라델피아 반도체지수 · 마이크론 · 삼성전자 · SK하이닉스 · 주별 · 기간 처음 = 100</small></div>
+   <div class="eco-sec">반도체 주가<small>필라델피아 반도체지수(필반) · 마이크론 · 삼성전자 · SK하이닉스 · 주별 · 기간 처음 = 100</small></div>
    <div class="ixa-card"><div class="eco-hrow"><span class="cmp-bt" id="semiStSp"></span></div><div id="ecoChSemiSt"><div class="nb-msg" style="padding:18px 10px">주가를 받는 중…</div></div></div>
    <div class="eco-sum eco-cm" id="ecoCmSemiSt" style="margin-top:10px"></div>
    <div class="eco-sec">메모리 · HBM 가격<small>공개 가격 · 조사기관 추정 · 날짜별</small></div>
@@ -12943,7 +12943,7 @@ function ecoEpRender(){
 const SEMI_KEY='kg_semi_v1', SEMI_TTL=12*3600*1000;
 let SEMI=null, SEMI_ERR='', SEMI_BUSY=false, SEMI_MODE='lv', SEMI_SP=5, SEMI_ST=null, SEMI_ST_ERR='', SEMI_ST_SP=3;
 const SEMI_NM={semi:['반도체 전체','#4dd0e1'], mem:['메모리','#b48cff'], dram:['D램','#ff6b81'], flash:['플래시(낸드)','#f2c800']};
-const SEMI_STK=[{k:'sox', sym:'^SOX', nm:'반도체지수(SOX)', col:'#e6e9f0'},{k:'mu', sym:'MU', nm:'마이크론', col:'#5aa9ff'},{k:'sec', sym:'005930.KS', nm:'삼성전자', col:'#3b7ddd'},{k:'skh', sym:'000660.KS', nm:'SK하이닉스', col:'#ff6b81'}];
+const SEMI_STK=[{k:'sox', sym:'^SOX', nm:'필반 지수', col:'#3fb950', bar:1},{k:'mu', sym:'MU', nm:'마이크론', col:'#e6e9f0'},{k:'sec', sym:'005930.KS', nm:'삼성전자', col:'#f2c800'},{k:'skh', sym:'000660.KS', nm:'SK하이닉스', col:'#ff6b81'}];
 const SEMI_TBL=[   /* [분류, 무엇, 값, 날짜, 출처] — 공개 가격과 추정치를 구분해 적음 */
   ['D램','PC용 DDR4 8Gb 고정거래가(월평균)','27.5달러 · 9월 26달러보다 +5.8%','2026년 10월','D램익스체인지(연합뉴스 11.1)'],
   ['D램','D램 고정거래가 4분기 전망','전분기보다 약 +20% (2분기 약 +80%, 3분기 약 +40%)','2026년 4분기','트렌드포스'],
@@ -13013,12 +13013,14 @@ function semiStRender(){ const el=$('#ecoChSemiSt'); if(!el) return; semiSpBtns(
   if(!SEMI_ST){ el.innerHTML='<div class="nb-msg" style="padding:18px 10px">'+(SEMI_ST_ERR||'주가를 받는 중…')+'</div>'; return; }
   const t0=Date.now()-SEMI_ST_SP*365.25*86400000;
   const S=SEMI_STK.filter(d=>SEMI_ST[d.k]).map(d=>{ const a=SEMI_ST[d.k].filter(p=>p[0]>=t0); if(!a.length) return null; const b=a[0][1];
-    return {k:'sst'+d.k, nm:d.nm, sh:d.nm, col:d.col, sw:d.k==='skh'?3:1.8, dec:0, u:'', pts:a.map(p=>[p[0], +(p[1]/b*100).toFixed(1), p[2], p[1]])}; }).filter(Boolean);
+    return {k:'sst'+d.k, nm:d.nm, sh:d.nm, col:d.col, sw:d.k==='skh'?3:1.8, dec:0, u:'', isBar:!!d.bar, wk:1, pts:a.map(p=>[p[0], +(p[1]/b*100).toFixed(1), p[2], p[1]])}; }).filter(Boolean);
   if(!S.length){ el.innerHTML='<div class="nb-msg" style="padding:18px 10px">이 기간 주가가 없습니다</div>'; return; }
   const V=S.flatMap(se=>se.pts.map(p=>p[1])), ax=semiAx(Math.min(...V,100), Math.max(...V), 7);
+  S.forEach(se=>{ if(se.isBar){ se.bar=ax.lo; se.barOp=.55; } });   /* 필반 지수 = 녹색 막대 (아래 끝에서) */
+  S.sort((a,b)=>(b.isBar?1:0)-(a.isBar?1:0));   /* 막대를 먼저 그려 선이 위로 */
   cpiSvg('ecoChSemiSt', S, {lo:ax.lo, hi:ax.hi, step:ax.step, u:'', leg:true, noNq:1, t0, t1:Date.now(), hl:[{v:100, col:'#c5cad8', tcol:'#c5cad8', txt:'', left:1}], h:Math.round(CPI_H*1.3)});
   const cm=$('#ecoCmSemiSt'); if(cm){ const L=S.map(se=>({se, v:se.pts[se.pts.length-1][1]})).sort((a,b)=>b.v-a.v);
-    cm.innerHTML=`<div class="tl">최근 ${SEMI_ST_SP}년 주가 변화</div><div>${L.map(o=>`<b style="color:${o.se.col}">${o.se.nm}</b> ${o.v>=100?'+':''}${(o.v-100).toFixed(0)}%`).join(' · ')}</div><div style="color:#8b92a6;font-size:11.5px">주가는 메모리 값보다 몇 달 먼저 움직이는 경우가 많습니다. 삼성전자·SK하이닉스는 원화, 마이크론·SOX 는 달러 기준입니다.</div>`; }
+    cm.innerHTML=`<div class="tl">최근 ${SEMI_ST_SP}년 주가 변화</div><div>${L.map(o=>`<b style="color:${o.se.col}">${o.se.nm}</b> ${o.v>=100?'+':''}${(o.v-100).toFixed(0)}%`).join(' · ')}</div><div style="color:#8b92a6;font-size:11.5px">주가는 메모리 값보다 몇 달 먼저 움직이는 경우가 많습니다. 삼성전자·SK하이닉스는 원화, 마이크론·필반 지수는 달러 기준입니다.</div>`; }
 }
 function semiTblRender(){ const el=$('#semiTbl'); if(!el || el.dataset.done) return; el.dataset.done=1;
   const C={'D램':'#ff6b81','낸드':'#f2c800','HBM':'#b48cff'};
@@ -19602,8 +19604,8 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.25.-v2';
-const KG_APP_BUILD = KG_APP_VER + ' 물가 PPI·근원PCE 11월 + 주간 자료(실업수당 12/19주·하이일드 12/23·금리 12/22·신용 12/18주)';
+const KG_APP_VER = '12.26.-v1';
+const KG_APP_BUILD = KG_APP_VER + ' 반도체 주가: 필반 지수 녹색 막대 · 마이크론 흰 선 · 삼성전자 노란 선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
 
