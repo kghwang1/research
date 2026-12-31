@@ -10859,7 +10859,7 @@ function lgRebRender(){
    가격 효과(%p) = Δ보유비중 − 매매 효과 (외국인이 든 종목이 시장보다 더 오르거나 내린 몫 + 상장·증자 등)
    시가총액: 한국은행 ECOS 코스피 시가총액(월) — nonarb 워커 ?fund=1 (유동성 화면과 같은 자료), 해마다 12월 값(올해는 최근 달) */
 const LG_DEC_COL={tr:'#b388ff', pr:'#f2c800', ds:'#ffffff'};
-const LG_DEC_DN='#ef5350', LG_DEC_UP='#42a5f5';   /* 실제 변화 선: 내려감 붉은색 · 올라감 푸른색 (사용자 지정 2026-12-31) */
+const LG_DEC_DN='#ef5350', LG_DEC_UP='#42a5f5';   /* 실제 변화 선: 음(비중 감소) 붉은색 · 양(비중 증가) 푸른색 (사용자 지정 2026-12-31 v9) */
 function lgMcapFrom(j){ const se=j&&j.series&&j.series.mcapK; if(!se) return null;
   const P=lqMon(se); if(!P.length) return null; const m={}; let last='';
   P.forEach(([ym,v])=>{ const y=+ym.slice(0,4); if(v>0){ m[y]=v; last=ym; } });   /* 해마다 마지막 달 값 */
@@ -10899,9 +10899,10 @@ function lgDecSvg(D){
     [[d.tr,LG_DEC_COL.tr],[d.pr,LG_DEC_COL.pr]].forEach(([v,c])=>{ if(!v) return; const a0=v>0?up:dn, a1=a0+v; if(v>0) up=a1; else dn=a1;
       const ya=Y(a0), yb=Y(a1); s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(ya,yb).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.8,Math.abs(yb-ya)).toFixed(1)}" fill="${c}" opacity=".8"><title>${tip}</title></rect>`; }); });
   s+=lgXAxis(H);
-  /* 실제 변화 선 (2026-12-31) — 다음 해로 가며 내려가면 붉은색, 올라가면 푸른색 */
-  for(let i=1;i<n;i++){ const c=D[i].ds<D[i-1].ds?LG_DEC_DN:LG_DEC_UP; s+=`<line x1="${X(i-1).toFixed(1)}" y1="${Y(D[i-1].ds).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(D[i].ds).toFixed(1)}" stroke="${c}" stroke-width="2.2"/>`; }
-  D.forEach((d,i)=>{ const c=i===0?'#d6dae3':(d.ds<D[i-1].ds?LG_DEC_DN:LG_DEC_UP); s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(d.ds).toFixed(1)}" r="2.8" fill="${c}"><title>${d.y}년 보유비중 변화 ${d.ds>0?'+':''}${d.ds}%p</title></circle>`; });
+  /* 실제 변화 선 (2026-12-31 v9) — 값이 양(비중 늘어난 해)이면 푸른색, 음(줄어든 해)이면 붉은색.
+     0을 건너는 선은 도착한 쪽 색: 음→양 푸른색, 양→음 붉은색 */
+  for(let i=1;i<n;i++){ const c=D[i].ds<0?LG_DEC_DN:LG_DEC_UP; s+=`<line x1="${X(i-1).toFixed(1)}" y1="${Y(D[i-1].ds).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(D[i].ds).toFixed(1)}" stroke="${c}" stroke-width="2.2"/>`; }
+  D.forEach((d,i)=>{ const c=d.ds<0?LG_DEC_DN:LG_DEC_UP; s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(d.ds).toFixed(1)}" r="2.8" fill="${c}"><title>${d.y}년 보유비중 변화 ${d.ds>0?'+':''}${d.ds}%p</title></circle>`; });
   return s+lgCursor(T,H,B)+'</svg>'; }
 function lgDecRender(){
   const box=$('#lgDec'), rd=$('#lgDecRead'); if(!box) return;
@@ -10910,7 +10911,7 @@ function lgDecRender(){
   const f=v=>`<b style="color:${v>0?'#ef5350':v<0?'#42a5f5':'#d6dae3'}">${v>0?'+':''}${v.toFixed(2)}%p</b>`;
   const cur=D[D.length-1], sum=(k,y0)=>D.filter(d=>d.y>=y0).reduce((a,d)=>a+d[k],0);
   const lastM=LG_ST.mcap.last;
-  box.innerHTML=`<div class="nb-leg"><span><i style="background:${LG_DEC_COL.tr}"></i>매매 효과(순매수 ÷ 시가총액)</span><span><i style="background:${LG_DEC_COL.pr}"></i>가격 효과(외국인 보유주가 시장보다 더 오르고 내린 몫)</span><span><i style="background:${LG_DEC_DN}"></i><i style="background:${LG_DEC_UP};margin-left:-2px"></i>실제 보유비중 변화(선: 내려가면 붉은색, 올라가면 푸른색)</span></div>`
+  box.innerHTML=`<div class="nb-leg"><span><i style="background:${LG_DEC_COL.tr}"></i>매매 효과(순매수 ÷ 시가총액)</span><span><i style="background:${LG_DEC_COL.pr}"></i>가격 효과(외국인 보유주가 시장보다 더 오르고 내린 몫)</span><span><i style="background:${LG_DEC_DN}"></i><i style="background:${LG_DEC_UP};margin-left:-2px"></i>실제 보유비중 변화(선: 0 위 = 비중 늘어남 푸른색, 0 아래 = 줄어듦 붉은색)</span></div>`
     +lgDecSvg(D);
   lgBindCur();
   if(!rd) return;
@@ -19918,7 +19919,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.31.-v8';
+const KG_APP_VER = '12.31.-v9';
 const KG_APP_BUILD = KG_APP_VER + ' 반도체 주가: 필반 지수 녹색 막대 · 마이크론 흰 선 · 삼성전자 노란 선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
