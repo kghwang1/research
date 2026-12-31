@@ -3327,19 +3327,11 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card" id="lgShare"></div>
    <div class="ftrend-title">신흥국지수 안에서 한국 비중</div>
    <div class="ixa-card" id="lgReb"></div>
-   <div class="ftrend-title">보유비중과 비교 지표</div>
-   <div class="nb-ctl" id="lgSel">
-    <button type="button" class="nb-b on" data-lg="fx">원·달러 환율</button>
-    <button type="button" class="nb-b" data-lg="kospi">코스피</button>
-    <button type="button" class="nb-b" data-lg="semi">반도체 상대강도</button>
-   </div>
-   <div class="ixa-card" id="lgCmp"></div>
    <div class="ftrend-title">보유비중 변화(매매 효과 vs 가격 효과)</div>
    <div class="ixa-card" id="lgDec"></div>
    <div class="ftrend-title">해설</div>
    <div class="pmi-box" id="lgLoop"></div>
    <div class="pmi-box" id="lgRebRead"></div>
-   <div class="pmi-box" id="lgRead"></div>
    <div class="pmi-box" id="lgDecRead"></div>
    <div class="pmi-src" id="lgSrc"></div>
   </div><!-- /trdLong -->
@@ -10970,7 +10962,8 @@ function lgRender(){
   if(OV.kospi) EX.push({nm:'코스피', col:LG_IND.kospi.col, v:S.kospi, fmt:v=>nf(v), lab:'last', w:1.6, op:.85});
   const LI=(c,t,ex)=>`<span><i style="background:${c};${ex||''}"></i>${t}</span>`;
   $('#lgShare').innerHTML=`<div class="nb-ctl" id="lgOv" style="margin:0 0 6px">`
-     +`<button type="button" class="nb-b${OV.fx?' on':''}" data-ov="fx">원·달러 환율</button><button type="button" class="nb-b${OV.kospi?' on':''}" data-ov="kospi">코스피</button><button type="button" class="nb-b${OV.usd?' on':''}" data-ov="usd">보유 총액(달러)</button></div>`
+     +[['kospi','코스피',LG_IND.kospi.col],['fx','원·달러 환율',LG_IND.fx.col],['usd','보유 총액(달러)',LG_USD_COL]].map(([k2,nm,c])=>`<button type="button" class="nb-b" data-ov="${k2}" style="border:1.5px solid ${c};${OV[k2]?`background:${c};color:#14171f;font-weight:700`:`background:transparent;color:${c}`}">${nm}</button>`).join('')
+     +`<span class="dim" style="font-size:12px;align-self:center;margin-left:4px">보유비중(초록)은 늘 표시 · 버튼은 여러 개 함께 켤 수 있음</span></div>`
    +`<div class="nb-leg">`+LI(LG_SHARE_COL,'보유비중(왼쪽 축)')+LI('none','집계 출처 변경(2000→2001)',`border-top:2px dashed ${LG_SHARE_COL};height:0;margin-top:5px`)+(OV.usd?LI(LG_USD_COL,'보유 총액(달러)'):'')
      +(OV.fx?LI(LG_IND.fx.col,'원·달러 환율(위 = 원화 강세)'):'')+(OV.kospi?LI(LG_IND.kospi.col,'코스피'):'')+`</div>`
    +`<div class="nb-leg">`+`<span><i style="background:#ef5350;opacity:.6;margin-right:2px"></i><i style="background:#42a5f5;opacity:.6"></i>연간 순매수(오른쪽 축)</span>`
@@ -10980,26 +10973,11 @@ function lgRender(){
    +lgLineSvg({v:fs, col:LG_SHARE_COL, t:'보유비중 (%)', rt:'연간 순매수 (조 원)'}, null, lgNb(), EX)
    +`<div class="dim" style="font-size:11.5px;padding:2px 8px">환율·코스피·총액 선은 눈금 없이 끝 값만 표시(마우스를 올리면 그해 값) · 보유 총액(달러)은 코스피와 거의 같은 모양이라 기본으로 꺼 둠 — 두 선의 틈(2008년 더 깊은 하락 등)이 환율 몫 · ${LG_BRK.map(b=>b.nm+': '+b.sub).join(' · ')}</div>`;
   LG_TIPS.lgShare={ind:lgNb(), I:{nm:'연간 순매수(조 원)', col:'#ef5350'}, ex:EX};
-  const k=LG_ST.sel, I=LG_IND[k];
-  $$('#lgSel .nb-b').forEach(b=>b.classList.toggle('on', b.dataset.lg===k));
-  $('#lgCmp').innerHTML=`<div class="nb-leg"><span><i style="background:${LG_SHARE_COL}"></i>보유비중(왼쪽 축)</span><span><i style="background:${I.col}"></i>${I.nm}(오른쪽 축)</span></div>`
-   +lgLineSvg({v:fs, col:LG_SHARE_COL, t:'보유비중 (%)'}, {v:S[k], col:I.col, inv:I.inv, t:I.ax})
-   +`<div class="dim" style="font-size:12px;padding:2px 8px">${I.dsc} · 수준 상관 ${lgR(C[k].lv)} · 연간 변화 상관 ${lgR(C[k].ch)}</div>`;
-  LG_TIPS.lgCmp={ind:S[k], I};
   lgLoopRender(S);
   lgRebRender();
   lgDecRender(); lgMcapLoad(); lgBindCur();
-  const top=rank[0];
-  $('#lgRead').innerHTML=`<h3 style="font-size:15px">[해설] 보유비중과 비교 지표</h3><ul>`
-   +(top?(Math.abs(C[top].ch)>=0.4?`<li><b>가장 함께 움직이는 지표</b> - ${LG_IND[top].nm} (연간 변화 상관 ${lgR(C[top].ch)}, ${lgWord(C[top].ch)}). 나머지: ${rank.slice(1).map(x=>LG_IND[x].nm+' '+lgR(C[x].ch)).join(' · ')}</li>`:`<li><b>뚜렷한 지표 없음</b> - 연간 변화 상관이 0.4 를 넘는 지표가 없습니다. 가장 높은 것은 ${LG_IND[top].nm} ${lgR(C[top].ch)} 입니다 — 보유비중은 한두 지표보다 그해 사건·업종 쏠림의 영향이 큽니다.</li>`):'<li><b>상관계수</b> - 비교 지표를 받으면 계산합니다.</li>')
-   +`<li><b>보유비중의 뜻</b> - 외국인 보유 주식 시가총액 ÷ 코스피 전체 시가총액. 외국인이 팔아도 들고 있는 종목이 시장보다 더 오르면 비중이 올라갑니다(2025년 순매도 −9조에 +4.1%p, 2026년 −263조에 약 +1.0%p).</li>`
-   +`<li><b>반도체 상대강도</b> - 외국인이 많이 가진 삼성전자·SK하이닉스가 코스피보다 강하면 비중이 따라 오르는지 봅니다. 두 종목 시가총액 비중을 대신하는 값입니다.</li>`
-   +`<li><b>원·달러 환율</b> - 원화 약세(위기)에는 외국인이 팔고 주가도 빠져 비중이 줄어듭니다. 2008년 28.7%, 2022년 30.8% 바닥이 그 예입니다. 상관이 음수면 이 설명과 맞습니다.</li>`
-   +`<li><b>코스피 지수</b> - 2007년(2,000 돌파)·2021년(3,000대)처럼 지수가 오를 때 외국인이 팔아 비중이 줄기도 해 지수 수준과는 엇갈릴 수 있습니다.</li>`
-   +`<li><b>1997~2003년</b> - 1998년 5월 투자한도 폐지로 14.8% → 43.9% 로 계단처럼 오른 제도 변화 구간이라 상관계수 계산에서 뺐습니다.</li>`
-   +`<li><b>주의</b> - 상관은 원인을 뜻하지 않습니다. 연말 값 20여 개로 계산한 것이라 한두 해가 결과를 크게 바꿀 수 있습니다.</li></ul>`;
   const at=D&&D.at?new Date(D.at):null;
-  $('#lgSrc').textContent='출처: 보유비중·연간 순매수 — 사용자 제공 표(한국거래소 집계, 2026년은 12/23 기준) · 코스피·원달러·삼성전자·SK하이닉스·EWY(iShares MSCI 한국)·EEM(iShares MSCI 신흥국) — 야후 파이낸스 월봉(해마다 마지막 달 종가) · 코스피 시가총액 — 한국은행 ECOS 주식시장(월)'+(at?' · 받은 시각 '+at.toLocaleString('ko-KR'):'');
+  $('#lgSrc').textContent='출처: 보유비중·연간 순매수 — 사용자 제공 표(한국거래소 집계, 2026년은 12/23 기준) · 코스피·원달러·EWY(iShares MSCI 한국)·EEM(iShares MSCI 신흥국) — 야후 파이낸스 월봉(해마다 마지막 달 종가) · 코스피 시가총액 — 한국은행 ECOS 주식시장(월)'+(at?' · 받은 시각 '+at.toLocaleString('ko-KR'):'');
 }
 async function lgBuild(force){
   if(!LG_ST.data){ try{ const o=JSON.parse(localStorage.getItem(LG_KEY)||'null'); if(o&&o.k) LG_ST.data=o; }catch(e){} }
@@ -11007,7 +10985,7 @@ async function lgBuild(force){
   if(LG_ST.busy) return;
   if(!force && LG_ST.data && Date.now()-(LG_ST.data.at||0) < 12*3600*1000) return;   /* 연말 값이라 12시간에 한 번 */
   LG_ST.busy=true; LG_ST.err=''; if(!LG_ST.data) lgRender();
-  const syms={k:'^KS11', fx:'KRW=X', s:'005930.KS', h:'000660.KS', ewy:'EWY', eem:'EEM'}, D={at:Date.now()}, bad=[];
+  const syms={k:'^KS11', fx:'KRW=X', ewy:'EWY', eem:'EEM'}, D={at:Date.now()}, bad=[];
   const res=await Promise.allSettled(Object.keys(syms).map(async key=>{ D[key]=await lgYear(syms[key]); }));
   res.forEach((r,i)=>{ if(r.status!=='fulfilled') bad.push(Object.values(syms)[i]); });
   if(bad.length<Object.keys(syms).length){ LG_ST.data=D; try{ localStorage.setItem(LG_KEY, JSON.stringify(D)); }catch(e){} }
@@ -19961,7 +19939,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.31.-v14';
+const KG_APP_VER = '12.31.-v15';
 const KG_APP_BUILD = KG_APP_VER + ' 반도체 주가: 필반 지수 녹색 막대 · 마이크론 흰 선 · 삼성전자 노란 선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
