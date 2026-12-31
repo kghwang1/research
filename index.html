@@ -3327,6 +3327,9 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <div class="ixa-card" id="lgSum"><div class="dim" style="padding:8px">불러오는 중…</div></div>
    <div class="ftrend-title">외국인 보유비중과 연간 순매수</div>
    <div class="ixa-card" id="lgShare"></div>
+   <div class="ftrend-title">왜 일정하게 유지되나 — 신흥국 안 한국 비중</div>
+   <div class="ixa-card" id="lgReb"></div>
+   <div class="pmi-box" id="lgRebRead"></div>
    <div class="ftrend-title">보유비중과 비교 지표</div>
    <div class="nb-ctl" id="lgSel">
     <button type="button" class="nb-b on" data-lg="semi">반도체 상대강도</button>
@@ -10689,7 +10692,12 @@ function setTrendView(v){
    반도체 상대강도 = (삼성전자/2004년 값 + SK하이닉스/2004년 값)/2 ÷ (코스피/2004년 값) × 100 — 두 종목 시가총액 비중의 대용치 */
 const LG_FS=[[1997,14.8,0.56],[1998,19.1,5.92],[1999,21.0,1.74],[2000,29.2,13.00],[2001,39.4,8.73],[2002,38.7,-2.71],[2003,43.9,14.59],[2004,42.3,12.01],[2005,39.8,-3.62],[2006,37.2,-12.00],[2007,34.2,-27.08],[2008,28.7,-33.60],[2009,32.7,32.39],[2010,33.0,21.57],[2011,32.3,-8.00],[2012,34.8,17.46],[2013,35.3,3.41],[2014,34.1,4.83],[2015,32.2,-3.58],[2016,35.2,11.34],[2017,37.2,6.58],[2018,35.8,-5.72],[2019,38.2,0.95],[2020,36.5,-24.57],[2021,33.5,-25.60],[2022,30.8,-6.81],[2023,32.9,11.42],[2024,32.2,1.28],[2025,36.3,-9.05],[2026,37.27,-263.27]];
 const LG_Y0=2004;   /* 상관계수 구간 시작 — 1998~2003년은 투자한도 폐지·집계 출처 변경으로 구조가 바뀐 시기라 뺀다 */
-const LG_KEY='kg_long_v1';
+const LG_KEY='kg_long_v2';   /* v2: EWY·EEM 추가 (2026-12-31) */
+const LG_BAND={y0:2009, lo:30.8, hi:38.2};   /* 2009년 이후 보유비중이 머문 띠 (표의 최저·최고) */
+const LG_BRK=[   /* 띠가 깨진 구간 — 그래프에 색 구간으로 */
+  {y0:1998, y1:2003, nm:'제도 변화', sub:'1998.05 투자한도 폐지', col:'#7e57c2'},
+  {y0:2005, y1:2008, nm:'위기 이탈', sub:'2008 금융위기까지 4년 감소', col:'#ef5350'},
+];
 const LG_ST={data:null, busy:false, err:'', sel:'semi'};
 const LG_IND={
   semi:{nm:'반도체 상대강도', col:'#f2c800', inv:false, dsc:'삼성전자·SK하이닉스 주가(같은 비중) ÷ 코스피, 2004년 = 100'},
@@ -10730,7 +10738,16 @@ function lgLineSvg(left, right, bars){   /* bars: 연간 순매수(조 원) 막�
   let s=`<svg class="pmi-svg" viewBox="0 0 ${W} ${H}" role="img">`;
   for(let g=ax.lo; g<=ax.hi+1e-9; g+=ax.step){ const y=Y(g).toFixed(1); s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#262b3a"/><text x="${L-6}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="${left.col}">${g}</text>`; }
   yrs.forEach((y,i)=>{ if(y%3===1||i===n-1) s+=`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#aeb4c4">${y}</text>`; });
-  const xs=X(yrs.indexOf(LG_Y0)); s+=`<rect x="${L}" y="${T}" width="${(xs-L).toFixed(1)}" height="${H-T-B}" fill="#ffffff" opacity=".035"/>`;   /* 상관계수에서 뺀 구간 */
+  /* 띠가 깨진 구간 (2026-12-31) — 다른 그래프의 구간 표시처럼 반투명 색 + 위쪽 이름 */
+  const hx=(W-L-Rr)/(n-1)/2;
+  LG_BRK.forEach(b=>{ const i0=yrs.indexOf(b.y0), i1=yrs.indexOf(b.y1); if(i0<0||i1<0) return;
+    const x0=Math.max(L,X(i0)-hx), x1=Math.min(W-Rr,X(i1)+hx);
+    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1-x0).toFixed(1)}" height="${H-T-B}" fill="${b.col}" opacity=".13"/><text x="${((x0+x1)/2).toFixed(1)}" y="${T+11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${b.col}">${b.nm}</text>`; });
+  /* 2009년 이후 띠 */
+  { const ib=yrs.indexOf(LG_BAND.y0); if(ib>=0){ const xb=X(ib)-hx, yh=Y(LG_BAND.hi), yl=Y(LG_BAND.lo);
+    s+=`<rect x="${xb.toFixed(1)}" y="${yh.toFixed(1)}" width="${(W-Rr-xb).toFixed(1)}" height="${(yl-yh).toFixed(1)}" fill="${left.col}" opacity=".10"/>`
+     +`<line x1="${xb.toFixed(1)}" x2="${W-Rr}" y1="${yh.toFixed(1)}" y2="${yh.toFixed(1)}" stroke="${left.col}" stroke-dasharray="4 3" opacity=".7"/><line x1="${xb.toFixed(1)}" x2="${W-Rr}" y1="${yl.toFixed(1)}" y2="${yl.toFixed(1)}" stroke="${left.col}" stroke-dasharray="4 3" opacity=".7"/>`
+     +`<text x="${(xb+4).toFixed(1)}" y="${(yh-4).toFixed(1)}" font-size="10.5" fill="${left.col}">2009년 이후 띠 ${LG_BAND.lo}~${LG_BAND.hi}%</text>`; } }
   if(bars){
     const bv=yrs.map(y=>bars[y]).filter(v=>v!=null), ab=narbAxis(Math.min(0,...bv), Math.max(0,...bv)), bw=(W-L-Rr)/(n-1)*.62;
     const Yb=v=>T+(H-T-B)*(ab.hi-v)/(ab.hi-ab.lo);
@@ -10757,6 +10774,47 @@ function lgLineSvg(left, right, bars){   /* bars: 연간 순매수(조 원) 막�
   return s+`<line class="lgx" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#aeb4c4" stroke-dasharray="3 3" style="display:none"/><rect class="lghit" x="${L}" y="${T}" width="${W-L-Rr}" height="${H-T-B}" fill="transparent"/></svg>`;
 }
 const LG_META={};
+/* 왜 그런가 — EWY(MSCI 한국) ÷ EEM(MSCI 신흥국) 연간 등락률(선, 왼쪽 축) vs 외국인 연간 순매수(막대, 오른쪽 축) */
+function lgRebSeries(D){ const e=D&&D.ewy||{}, m=D&&D.eem||{}, rel={}, ch={};
+  Object.keys(e).forEach(y=>{ if(m[y]) rel[y]=e[y]/m[y]; });
+  Object.keys(rel).forEach(y=>{ if(rel[y-1]) ch[y]=Math.round((rel[y]/rel[y-1]-1)*1000)/10; });
+  return ch; }
+function lgRebSvg(ch){
+  const W=640,H=240,L=44,Rr=54,T=14,B=26, yrs=LG_FS.map(r=>r[0]).filter(y=>y>=LG_Y0), n=yrs.length, nb=lgNb();
+  const X=i=>L+(W-L-Rr)*i/(n-1), hx=(W-L-Rr)/(n-1)/2;
+  const cv=yrs.map(y=>ch[y]).filter(v=>v!=null);
+  if(cv.length<3) return '<div class="dim" style="padding:10px">EWY·EEM 자료를 받으면 그립니다.</div>';
+  const a=narbAxis(Math.min(0,...cv), Math.max(0,...cv)), Y=v=>T+(H-T-B)*(a.hi-v)/(a.hi-a.lo);
+  const bv=yrs.map(y=>nb[y]), ab=narbAxis(Math.min(0,...bv), Math.max(0,...bv)), Yb=v=>T+(H-T-B)*(ab.hi-v)/(ab.hi-ab.lo), bw=(W-L-Rr)/(n-1)*.62;
+  let s=`<svg class="pmi-svg" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let g=a.lo; g<=a.hi+1e-9; g+=a.step){ const y=Y(g).toFixed(1), z=Math.abs(g)<1e-9; s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${z?'#8b92a6':'#262b3a'}"${z?' stroke-dasharray="4 3"':''}/><text x="${L-6}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#f2c800">${g}%</text>`; }
+  for(let g=ab.lo; g<=ab.hi+1e-9; g+=ab.step) s+=`<text x="${W-Rr+6}" y="${(Yb(g)+4).toFixed(1)}" font-size="11" fill="#aeb4c4">${narbFmt(g)}</text>`;
+  LG_BRK.forEach(b=>{ const i0=yrs.indexOf(Math.max(b.y0,LG_Y0)), i1=yrs.indexOf(b.y1); if(i0<0||i1<0) return; const x0=Math.max(L,X(i0)-hx), x1=X(i1)+hx;
+    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1-x0).toFixed(1)}" height="${H-T-B}" fill="${b.col}" opacity=".13"/><text x="${((x0+x1)/2).toFixed(1)}" y="${T+11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${b.col}">${b.nm}</text>`; });
+  yrs.forEach((y,i)=>{ const v=nb[y]; const y0=Yb(0), y1=Yb(v); s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y0,y1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.8,Math.abs(y1-y0)).toFixed(1)}" fill="${v>=0?'#ef5350':'#42a5f5'}" opacity=".5"><title>${y}년 순매수 ${v>0?'+':''}${v}조 원 · 한국 상대강도 ${ch[y]!=null?(ch[y]>0?'+':'')+ch[y]+'%':'-'}</title></rect>`;
+    if(y%3===1||i===n-1) s+=`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#aeb4c4">${y}</text>`; });
+  let pts=''; yrs.forEach((y,i)=>{ const v=ch[y]; if(v!=null) pts+=`${X(i).toFixed(1)},${Y(v).toFixed(1)} `; });
+  s+=`<polyline fill="none" stroke="#f2c800" stroke-width="2.2" stroke-linejoin="round" points="${pts.trim()}"/>`;
+  yrs.forEach((y,i)=>{ const v=ch[y]; if(v!=null) s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="#f2c800"><title>${y}년 한국 상대강도 ${v>0?'+':''}${v}%</title></circle>`; });
+  return s+'</svg>';
+}
+function lgRebRender(){
+  const box=$('#lgReb'); if(!box) return;
+  const ch=lgRebSeries(LG_ST.data), nb=lgNb(), A=[],B=[];
+  LG_FS.forEach(([y])=>{ if(y>=LG_Y0 && ch[y]!=null){ A.push(ch[y]); B.push(nb[y]); } });
+  const r=lgPear(A,B), A2=[],B2=[]; LG_FS.forEach(([y])=>{ if(y>=LG_Y0 && y<2026 && ch[y]!=null){ A2.push(ch[y]); B2.push(nb[y]); } });
+  const r2=lgPear(A2,B2);
+  box.innerHTML=`<div class="nb-leg"><span><i style="background:#f2c800"></i>한국 상대강도 연간 등락(EWY÷EEM, %, 왼쪽 축)</span><span><i style="background:#ef5350;opacity:.6;margin-right:2px"></i><i style="background:#42a5f5;opacity:.6"></i>외국인 연간 순매수(조 원, 오른쪽 축)</span></div>`
+    +lgRebSvg(ch)
+    +`<div class="dim" style="font-size:12px;padding:2px 8px">두 값의 상관(${LG_Y0}~2026) ${lgR(r)} · 2026년을 뺀 상관 ${lgR(r2)} — 음수면 '한국이 신흥국보다 오른 해에 외국인이 팔았다'는 뜻입니다.</div>`;
+  $('#lgRebRead').innerHTML=`<h3 style="font-size:15px">[해설]</h3><ul>`
+   +`<li><b>벤치마크</b> - 외국인 자금 상당수는 MSCI 신흥국지수 같은 기준 지수에 맞춰 나라별 비중을 정합니다. 한국 비중은 기준 지수 안 한국 비중을 크게 벗어나지 않게 관리됩니다.</li>`
+   +`<li><b>EWY÷EEM</b> - MSCI 한국 ETF 를 MSCI 신흥국 ETF 로 나눈 값. 오르면 신흥국지수 안에서 한국 비중이 커진 해입니다(지수 안 한국 비중 자료 대신 씀).</li>`
+   +`<li><b>비중 맞추기 매도</b> - 한국이 신흥국보다 많이 오르면 펀드 안 한국 비중도 커집니다. 목표 비중을 넘거나 신흥국 전체 배분이 정해진 자금(액티브 펀드·자산배분 자금)은 넘친 몫을 팝니다. 반대로 한국이 덜 오르면 모자란 몫을 삽니다.</li>`
+   +`<li><b>지수를 그대로 따르는 펀드</b> - 지수 안 한국 비중이 함께 커지므로 팔 필요가 없습니다. 그래서 이 효과는 액티브·배분 자금에서 주로 나옵니다.</li>`
+   +`<li><b>읽는 법</b> - 노란 선이 0 위인 해에 막대가 파랑(순매도)이면 비중 맞추기 매도, 선이 0 아래인 해에 막대가 빨강이면 비중 채우기 매수입니다. 상관이 음수일수록 이 습관이 강했다는 뜻입니다.</li>`
+   +`<li><b>예외</b> - 위기 이탈 구간(2005~2008)에는 한국이 덜 올라도 팔았습니다. 비중 맞추기보다 환매·위험 줄이기가 앞선 시기입니다.</li></ul>`;
+}
 function lgRender(){
   const sum=$('#lgSum'); if(!sum) return;
   const D=LG_ST.data, fs=lgFs(), S=D?lgSeries(D):{semi:{},fx:{},kospi:{}}, C={};
@@ -10766,8 +10824,10 @@ function lgRender(){
    +(LG_ST.err?`<div style="color:#ef5350;padding:6px 8px;font-size:12.5px">⚠️ ${LG_ST.err}</div>`:'')
    +`<table class="lg-t"><tr><th>지표 (${LG_Y0}~2026)</th><th>수준 상관</th><th>연간 변화 상관</th><th>판단(변화 기준)</th></tr>`
    +Object.keys(LG_IND).map(k=>`<tr><td><span style="color:${LG_IND[k].col}">■</span> ${LG_IND[k].nm}</td><td>${lgR(C[k].lv)}</td><td>${lgR(C[k].ch)}</td><td>${lgWord(C[k].ch)}</td></tr>`).join('')
-   +`</table><div class="dim" style="font-size:11.5px;padding:4px 2px 0">상관계수 −1 ~ +1 · 수준 = 연말 값끼리 · 연간 변화 = 보유비중 증감(%p)과 지표 등락률(%)끼리. 둘 다 높아야 '함께 움직인다'고 봅니다.</div>`;
-  $('#lgShare').innerHTML=`<div class="nb-leg"><span><i style="background:${LG_SHARE_COL}"></i>외국인 보유비중(연말, %)</span><span><i style="background:none;border-top:2px dashed ${LG_SHARE_COL};height:0;margin-top:5px"></i>2000→2001 집계 출처 변경</span><span><i style="background:#ffffff;opacity:.25"></i>상관계수에서 뺀 구간</span></div>`
+   +`</table><div class="dim" style="font-size:11.5px;padding:4px 2px 0">상관계수 −1 ~ +1 · 수준 = 연말 값끼리 · 연간 변화 = 보유비중 증감(%p)과 지표 등락률(%)끼리. 둘 다 높아야 '함께 움직인다'고 봅니다.</div>`
+   +(()=>{ const cur=LG_FS[LG_FS.length-1], pos=Math.round((cur[1]-LG_BAND.lo)/(LG_BAND.hi-LG_BAND.lo)*100);
+      return `<div style="padding:8px 4px 2px;font-size:13px">지금 보유비중 <b style="color:${LG_SHARE_COL}">${cur[1]}%</b> — 2009년 이후 띠(${LG_BAND.lo}~${LG_BAND.hi}%)의 <b style="color:${pos>=80?'#ef5350':pos<=20?'#3fb950':'#d6dae3'}">${pos}% 지점</b>${pos>=80?' · 띠 위쪽: 비중 조정 매도가 나오기 쉬운 자리':pos<=20?' · 띠 아래쪽: 비중을 채우는 매수가 기대되는 자리':''}</div>`; })();
+  $('#lgShare').innerHTML=`<div class="nb-leg"><span><i style="background:${LG_SHARE_COL}"></i>외국인 보유비중(연말, %)</span><span><i style="background:none;border-top:2px dashed ${LG_SHARE_COL};height:0;margin-top:5px"></i>2000→2001 집계 출처 변경</span><span><i style="background:${LG_SHARE_COL};opacity:.3"></i>2009년 이후 띠</span>${LG_BRK.map(b=>`<span><i style="background:${b.col};opacity:.45"></i>${b.nm}(${b.y0}~${b.y1}, ${b.sub})</span>`).join('')}</div>`
    .replace('</div>',`<span><i style="background:#ef5350;opacity:.6;margin-right:2px"></i><i style="background:#42a5f5;opacity:.6"></i>연간 순매수(조 원, 오른쪽 축)</span></div>`)
    +lgLineSvg({v:fs, col:LG_SHARE_COL}, null, lgNb());   /* 보유비중 선 + 순매수 막대 한 그래프 (2026-12-31) */
   lgHover($('#lgShare'), lgNb(), {nm:'연간 순매수(조 원)', col:'#ef5350'});
@@ -10777,6 +10837,7 @@ function lgRender(){
    +lgLineSvg({v:fs, col:LG_SHARE_COL}, {v:S[k], col:I.col, inv:I.inv})
    +`<div class="dim" style="font-size:12px;padding:2px 8px">${I.dsc} · 수준 상관 ${lgR(C[k].lv)} · 연간 변화 상관 ${lgR(C[k].ch)}</div>`;
   lgHover($('#lgCmp'), S[k], I);
+  lgRebRender();
   const top=rank[0];
   $('#lgRead').innerHTML=`<h3 style="font-size:15px">[해설]</h3><ul>`
    +(top?(Math.abs(C[top].ch)>=0.4?`<li><b>가장 함께 움직이는 지표</b> - ${LG_IND[top].nm} (연간 변화 상관 ${lgR(C[top].ch)}, ${lgWord(C[top].ch)}). 나머지: ${rank.slice(1).map(x=>LG_IND[x].nm+' '+lgR(C[x].ch)).join(' · ')}</li>`:`<li><b>뚜렷한 지표 없음</b> - 연간 변화 상관이 0.4 를 넘는 지표가 없습니다. 가장 높은 것은 ${LG_IND[top].nm} ${lgR(C[top].ch)} 입니다 — 보유비중은 한두 지표보다 그해 사건·업종 쏠림의 영향이 큽니다.</li>`):'<li><b>상관계수</b> - 비교 지표를 받으면 계산합니다.</li>')
@@ -10787,7 +10848,7 @@ function lgRender(){
    +`<li><b>1997~2003년</b> - 1998년 5월 투자한도 폐지로 14.8% → 43.9% 로 계단처럼 오른 제도 변화 구간이라 상관계수 계산에서 뺐습니다.</li>`
    +`<li><b>주의</b> - 상관은 원인을 뜻하지 않습니다. 연말 값 20여 개로 계산한 것이라 한두 해가 결과를 크게 바꿀 수 있습니다.</li></ul>`;
   const at=D&&D.at?new Date(D.at):null;
-  $('#lgSrc').textContent='출처: 보유비중·연간 순매수 — 사용자 제공 표(한국거래소 집계, 2026년은 12/23 기준) · 코스피·원달러·삼성전자·SK하이닉스 — 야후 파이낸스 월봉(해마다 마지막 달 종가)'+(at?' · 받은 시각 '+at.toLocaleString('ko-KR'):'');
+  $('#lgSrc').textContent='출처: 보유비중·연간 순매수 — 사용자 제공 표(한국거래소 집계, 2026년은 12/23 기준) · 코스피·원달러·삼성전자·SK하이닉스·EWY(iShares MSCI 한국)·EEM(iShares MSCI 신흥국) — 야후 파이낸스 월봉(해마다 마지막 달 종가)'+(at?' · 받은 시각 '+at.toLocaleString('ko-KR'):'');
 }
 function lgHover(card, ind, I){
   const svg=card&&card.querySelector('svg'), M=LG_META.line; if(!svg||!M) return;
@@ -10807,10 +10868,10 @@ async function lgBuild(force){
   if(LG_ST.busy) return;
   if(!force && LG_ST.data && Date.now()-(LG_ST.data.at||0) < 12*3600*1000) return;   /* 연말 값이라 12시간에 한 번 */
   LG_ST.busy=true; LG_ST.err=''; if(!LG_ST.data) lgRender();
-  const syms={k:'^KS11', fx:'KRW=X', s:'005930.KS', h:'000660.KS'}, D={at:Date.now()}, bad=[];
+  const syms={k:'^KS11', fx:'KRW=X', s:'005930.KS', h:'000660.KS', ewy:'EWY', eem:'EEM'}, D={at:Date.now()}, bad=[];
   const res=await Promise.allSettled(Object.keys(syms).map(async key=>{ D[key]=await lgYear(syms[key]); }));
   res.forEach((r,i)=>{ if(r.status!=='fulfilled') bad.push(Object.values(syms)[i]); });
-  if(bad.length<4){ LG_ST.data=D; try{ localStorage.setItem(LG_KEY, JSON.stringify(D)); }catch(e){} }
+  if(bad.length<Object.keys(syms).length){ LG_ST.data=D; try{ localStorage.setItem(LG_KEY, JSON.stringify(D)); }catch(e){} }
   if(bad.length) LG_ST.err='받지 못한 자료: '+bad.join(', ')+' — 화면을 다시 열면 다시 받습니다';
   LG_ST.busy=false; lgRender();
 }
@@ -19760,7 +19821,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.31.-v2';
+const KG_APP_VER = '12.31.-v3';
 const KG_APP_BUILD = KG_APP_VER + ' 반도체 주가: 필반 지수 녹색 막대 · 마이크론 흰 선 · 삼성전자 노란 선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
