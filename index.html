@@ -3204,7 +3204,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
    <button class="tf on" data-tv="psy">외국인 투자심리</button>
    <button class="tf" data-tv="flow">외국인 매매동향</button>
    <button class="tf" data-tv="hmap">히트맵</button>
-   <button class="tf" data-tv="long">장기분석</button>
+   <button class="tf" data-tv="long">보유비중</button>
   </div>
   <div class="pnl-wrap">
   <div id="trdPsy" class="trd-pane">
@@ -3321,9 +3321,9 @@ DPS ÷ 배당수익률 = ?</code></pre>
    </div>
   </div><!-- /trdHmap -->
 
-  <!-- 추세 › 장기분석 (2026-12-31) — 코스피 외국인 보유비중과 함께 움직이는 지표 -->
+  <!-- 추세 › 보유비중 (2026-12-31 장기분석에서 이름 바꿈) — 코스피 외국인 보유비중과 함께 움직이는 지표 -->
   <div id="trdLong" class="trd-pane" style="display:none">
-   <div class="ftrend-title">외국인 보유비중 장기분석 (1997~2026)</div>
+   <div class="ftrend-title">코스피 외국인 보유비중 (1997~2026)</div>
    <div class="ixa-card" id="lgSum"><div class="dim" style="padding:8px">불러오는 중…</div></div>
    <div class="ftrend-title">외국인 보유비중과 연간 순매수</div>
    <div class="ixa-card" id="lgShare"></div>
@@ -19894,7 +19894,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.31.-v4';
+const KG_APP_VER = '12.31.-v5';
 const KG_APP_BUILD = KG_APP_VER + ' 반도체 주가: 필반 지수 녹색 막대 · 마이크론 흰 선 · 삼성전자 노란 선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
