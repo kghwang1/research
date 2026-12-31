@@ -3325,7 +3325,7 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdLong" class="trd-pane" style="display:none">
    <div class="ftrend-title">코스피 외국인 보유비중과 순매수/연간</div>
    <div class="ixa-card" id="lgShare"></div>
-   <div class="ftrend-title">왜 일정하게 유지되나 — 신흥국 안 한국 비중</div>
+   <div class="ftrend-title">신흥국지수 안에서 한국 비중</div>
    <div class="ixa-card" id="lgReb"></div>
    <div class="ftrend-title">보유비중과 비교 지표</div>
    <div class="nb-ctl" id="lgSel">
@@ -10848,7 +10848,7 @@ function lgRebRender(){
   box.innerHTML=`<div class="nb-leg"><span><i style="background:#f2c800"></i>한국 상대강도 연간 등락(EWY÷EEM, %, 왼쪽 축)</span><span><i style="background:#ef5350;opacity:.6;margin-right:2px"></i><i style="background:#42a5f5;opacity:.6"></i>외국인 연간 순매수(조 원, 오른쪽 축)</span></div>`
     +lgRebSvg(ch)
     +`<div class="dim" style="font-size:12px;padding:2px 8px">두 값의 상관(${LG_Y0}~2026) ${lgR(r)} · 2026년을 뺀 상관 ${lgR(r2)} — 음수면 '한국이 신흥국보다 오른 해에 외국인이 팔았다'는 뜻입니다.</div>`;
-  $('#lgRebRead').innerHTML=`<h3 style="font-size:15px">[해설] 왜 일정하게 유지되나</h3><ul>`
+  $('#lgRebRead').innerHTML=`<h3 style="font-size:15px">[해설] 신흥국지수 안에서 한국 비중</h3><ul>`
    +`<li><b>벤치마크</b> - 외국인 자금 상당수는 MSCI 신흥국지수 같은 기준 지수에 맞춰 나라별 비중을 정합니다. 한국 비중은 기준 지수 안 한국 비중을 크게 벗어나지 않게 관리됩니다.</li>`
    +`<li><b>EWY÷EEM</b> - MSCI 한국 ETF 를 MSCI 신흥국 ETF 로 나눈 값. 오르면 신흥국지수 안에서 한국 비중이 커진 해입니다(지수 안 한국 비중 자료 대신 씀).</li>`
    +`<li><b>비중 맞추기 매도</b> - 한국이 신흥국보다 많이 오르면 펀드 안 한국 비중도 커집니다. 목표 비중을 넘거나 신흥국 전체 배분이 정해진 자금(액티브 펀드·자산배분 자금)은 넘친 몫을 팝니다. 반대로 한국이 덜 오르면 모자란 몫을 삽니다.</li>`
@@ -10860,7 +10860,7 @@ function lgRebRender(){
    매매 효과(%p) = 그해 순매수 ÷ 그해 평균 시가총액(전년 말·올해 말 평균) × 100
    가격 효과(%p) = Δ보유비중 − 매매 효과 (외국인이 든 종목이 시장보다 더 오르거나 내린 몫 + 상장·증자 등)
    시가총액: 한국은행 ECOS 코스피 시가총액(월) — nonarb 워커 ?fund=1 (유동성 화면과 같은 자료), 해마다 12월 값(올해는 최근 달) */
-const LG_DEC_COL={tr:'#1e63d6', pr:'#f2c800', ds:'#ffffff'};
+const LG_DEC_COL={tr:'#cfd3dc', pr:'#c8963e', ds:'#ffffff'};
 const LG_DEC_DN='#ef5350', LG_DEC_UP='#3fb950';   /* v11: 양(증가) 초록색 */   /* 실제 변화 선: 음(비중 감소) 붉은색 · 양(비중 증가) 푸른색 (사용자 지정 2026-12-31 v9) */
 function lgMcapFrom(j){ const se=j&&j.series&&j.series.mcapK; if(!se) return null;
   const P=lqMon(se); if(!P.length) return null; const m={}; let last='';
@@ -10925,10 +10925,10 @@ function lgDecRender(){
   else sig=`${cur.y}년에는 외국인이 팔고(${f(cur.tr)}) 보유주도 시장보다 약해(${f(cur.pr)}) 비중이 줄었습니다. 외국인이 한국 비중을 줄이는 쪽입니다.`;
   rd.innerHTML=`<h3 style="font-size:15px">[해설] 보유비중 변화(매매 효과 vs 가격 효과)</h3><ul>`
    +`<li><b>지금</b> - ${sig}</li>`
-   +`<li><b>막대 한 줄</b> - 해마다 파랑(매매)와 노랑(가격)을 한 막대에 쌓았습니다. 둘이 같은 쪽이면 한쪽으로 길게, 반대쪽이면 0 위아래로 갈라집니다. 위아래 합이 실제 변화(선)입니다.</li>`
-   +`<li><b>매매 효과</b> - 외국인이 실제로 사고판 몫. 파란 막대가 위면 사서 비중을 늘린 것, 아래면 팔아서 줄인 것입니다.</li>`
+   +`<li><b>막대 한 줄</b> - 해마다 회색(매매)와 황토색(가격)을 한 막대에 쌓았습니다. 둘이 같은 쪽이면 한쪽으로 길게, 반대쪽이면 0 위아래로 갈라집니다. 위아래 합이 실제 변화(선)입니다.</li>`
+   +`<li><b>매매 효과</b> - 외국인이 실제로 사고판 몫. 회색 막대가 위면 사서 비중을 늘린 것, 아래면 팔아서 줄인 것입니다.</li>`
    +`<li><b>가격 효과</b> - 사고팔지 않아도 생기는 몫. 외국인이 많이 든 대형주(반도체 등)가 시장보다 더 오르면 위, 덜 오르면 아래입니다. 신규 상장·유상증자로 시가총액이 늘어난 몫도 여기에 섞입니다.</li>`
-   +`<li><b>읽는 법</b> - 두 막대가 반대 방향인 해가 많으면 '오르면 팔고 내리면 산다', 곧 비중을 맞추는 습관이 강하다는 뜻입니다. 노란 막대(가격)가 위로 크게 쌓인 뒤에는 파란 막대(매도)가 따라 나오기 쉽습니다.</li>`
+   +`<li><b>읽는 법</b> - 두 막대가 반대 방향인 해가 많으면 '오르면 팔고 내리면 산다', 곧 비중을 맞추는 습관이 강하다는 뜻입니다. 황토색 막대(가격)가 위로 크게 쌓인 뒤에는 회색 막대(매도)가 따라 나오기 쉽습니다.</li>`
    +`<li><b>한계</b> - 연간 값이라 한 해 안의 움직임은 보이지 않고, 매매 효과는 그해 평균 시가총액으로 나눈 근삿값입니다. 시가총액은 ${lastM.slice(0,4)}년 ${+lastM.slice(5,7)}월 값까지 반영했습니다.</li></ul>`;
 }
 function lgRender(){
@@ -19921,7 +19921,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.31.-v11';
+const KG_APP_VER = '12.31.-v12';
 const KG_APP_BUILD = KG_APP_VER + ' 반도체 주가: 필반 지수 녹색 막대 · 마이크론 흰 선 · 삼성전자 노란 선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
