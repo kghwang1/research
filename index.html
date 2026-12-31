@@ -3325,8 +3325,6 @@ DPS ÷ 배당수익률 = ?</code></pre>
   <div id="trdLong" class="trd-pane" style="display:none">
    <div class="ftrend-title">코스피 외국인 보유비중과 순매수/연간</div>
    <div class="ixa-card" id="lgShare"></div>
-   <div class="ftrend-title">보유비중 변화(매매 효과 vs 가격 효과)</div>
-   <div class="ixa-card" id="lgDec"></div>
    <div class="ftrend-title">왜 일정하게 유지되나 — 신흥국 안 한국 비중</div>
    <div class="ixa-card" id="lgReb"></div>
    <div class="ftrend-title">보유비중과 비교 지표</div>
@@ -3336,10 +3334,12 @@ DPS ÷ 배당수익률 = ?</code></pre>
     <button type="button" class="nb-b" data-lg="semi">반도체 상대강도</button>
    </div>
    <div class="ixa-card" id="lgCmp"></div>
+   <div class="ftrend-title">보유비중 변화(매매 효과 vs 가격 효과)</div>
+   <div class="ixa-card" id="lgDec"></div>
    <div class="ftrend-title">해설</div>
-   <div class="pmi-box" id="lgDecRead"></div>
    <div class="pmi-box" id="lgRebRead"></div>
    <div class="pmi-box" id="lgRead"></div>
+   <div class="pmi-box" id="lgDecRead"></div>
    <div class="pmi-src" id="lgSrc"></div>
   </div><!-- /trdLong -->
 
@@ -10703,8 +10703,8 @@ const LG_BRK=[   /* 띠가 깨진 구간 — 그래프에 색 구간으로 */
 const LG_ST={data:null, busy:false, err:'', sel:'fx', mcap:null, mcapBusy:false, mcapErr:''};
 const LG_IND={
   semi:{nm:'반도체 상대강도', ax:'반도체 상대강도 (2004년 = 100)', col:'#f2c800', inv:false, dsc:'삼성전자·SK하이닉스 주가(같은 비중) ÷ 코스피, 2004년 = 100'},
-  fx:{nm:'원·달러 환율', ax:'원·달러 환율 (원, 위 = 원화 강세)', col:'#64b5f6', inv:true, dsc:'연말 원·달러 환율 — 오른쪽 축을 거꾸로(위 = 원화 강세) 그렸습니다'},
-  kospi:{nm:'코스피', ax:'코스피 (포인트)', col:'#ef5350', inv:false, dsc:'연말 코스피 지수'},
+  fx:{nm:'원·달러 환율', ax:'원·달러 환율 (원, 위 = 원화 강세)', col:'#ef5350', inv:true, dsc:'연말 원·달러 환율 — 오른쪽 축을 거꾸로(위 = 원화 강세) 그렸습니다'},
+  kospi:{nm:'코스피', ax:'코스피 (포인트)', col:'#ffffff', inv:false, dsc:'연말 코스피 지수'},
 };
 const LG_SHARE_COL='#3fb950';
 /* 외국인 보유 총액(달러) = 보유비중 × 코스피 시가총액(ECOS, 해마다 마지막 달) ÷ 연말 원·달러 환율 — 단위 억 달러 (2026-12-31) */
@@ -10860,8 +10860,8 @@ function lgRebRender(){
    매매 효과(%p) = 그해 순매수 ÷ 그해 평균 시가총액(전년 말·올해 말 평균) × 100
    가격 효과(%p) = Δ보유비중 − 매매 효과 (외국인이 든 종목이 시장보다 더 오르거나 내린 몫 + 상장·증자 등)
    시가총액: 한국은행 ECOS 코스피 시가총액(월) — nonarb 워커 ?fund=1 (유동성 화면과 같은 자료), 해마다 12월 값(올해는 최근 달) */
-const LG_DEC_COL={tr:'#b388ff', pr:'#f2c800', ds:'#ffffff'};
-const LG_DEC_DN='#ef5350', LG_DEC_UP='#42a5f5';   /* 실제 변화 선: 음(비중 감소) 붉은색 · 양(비중 증가) 푸른색 (사용자 지정 2026-12-31 v9) */
+const LG_DEC_COL={tr:'#1e63d6', pr:'#f2c800', ds:'#ffffff'};
+const LG_DEC_DN='#ef5350', LG_DEC_UP='#3fb950';   /* v11: 양(증가) 초록색 */   /* 실제 변화 선: 음(비중 감소) 붉은색 · 양(비중 증가) 푸른색 (사용자 지정 2026-12-31 v9) */
 function lgMcapFrom(j){ const se=j&&j.series&&j.series.mcapK; if(!se) return null;
   const P=lqMon(se); if(!P.length) return null; const m={}; let last='';
   P.forEach(([ym,v])=>{ const y=+ym.slice(0,4); if(v>0){ m[y]=v; last=ym; } });   /* 해마다 마지막 달 값 */
@@ -10913,7 +10913,7 @@ function lgDecRender(){
   const f=v=>`<b style="color:${v>0?'#ef5350':v<0?'#42a5f5':'#d6dae3'}">${v>0?'+':''}${v.toFixed(2)}%p</b>`;
   const cur=D[D.length-1], sum=(k,y0)=>D.filter(d=>d.y>=y0).reduce((a,d)=>a+d[k],0);
   const lastM=LG_ST.mcap.last;
-  box.innerHTML=`<div class="nb-leg"><span><i style="background:${LG_DEC_COL.tr}"></i>매매 효과(순매수 ÷ 시가총액)</span><span><i style="background:${LG_DEC_COL.pr}"></i>가격 효과(외국인 보유주가 시장보다 더 오르고 내린 몫)</span><span><i style="background:${LG_DEC_DN}"></i><i style="background:${LG_DEC_UP};margin-left:-2px"></i>실제 보유비중 변화(선: 0 위 = 비중 늘어남 푸른색, 0 아래 = 줄어듦 붉은색)</span></div>`
+  box.innerHTML=`<div class="nb-leg"><span><i style="background:${LG_DEC_COL.tr}"></i>매매 효과(순매수 ÷ 시가총액)</span><span><i style="background:${LG_DEC_COL.pr}"></i>가격 효과(외국인 보유주가 시장보다 더 오르고 내린 몫)</span><span><i style="background:${LG_DEC_DN}"></i><i style="background:${LG_DEC_UP};margin-left:-2px"></i>실제 보유비중 변화(선: 0 위 = 비중 늘어남 초록색, 0 아래 = 줄어듦 붉은색)</span></div>`
     +lgDecSvg(D);
   lgBindCur();
   if(!rd) return;
@@ -10925,10 +10925,10 @@ function lgDecRender(){
   else sig=`${cur.y}년에는 외국인이 팔고(${f(cur.tr)}) 보유주도 시장보다 약해(${f(cur.pr)}) 비중이 줄었습니다. 외국인이 한국 비중을 줄이는 쪽입니다.`;
   rd.innerHTML=`<h3 style="font-size:15px">[해설] 보유비중 변화(매매 효과 vs 가격 효과)</h3><ul>`
    +`<li><b>지금</b> - ${sig}</li>`
-   +`<li><b>막대 한 줄</b> - 해마다 보라(매매)와 노랑(가격)을 한 막대에 쌓았습니다. 둘이 같은 쪽이면 한쪽으로 길게, 반대쪽이면 0 위아래로 갈라집니다. 위아래 합이 실제 변화(선)입니다.</li>`
-   +`<li><b>매매 효과</b> - 외국인이 실제로 사고판 몫. 보라 막대가 위면 사서 비중을 늘린 것, 아래면 팔아서 줄인 것입니다.</li>`
+   +`<li><b>막대 한 줄</b> - 해마다 파랑(매매)와 노랑(가격)을 한 막대에 쌓았습니다. 둘이 같은 쪽이면 한쪽으로 길게, 반대쪽이면 0 위아래로 갈라집니다. 위아래 합이 실제 변화(선)입니다.</li>`
+   +`<li><b>매매 효과</b> - 외국인이 실제로 사고판 몫. 파란 막대가 위면 사서 비중을 늘린 것, 아래면 팔아서 줄인 것입니다.</li>`
    +`<li><b>가격 효과</b> - 사고팔지 않아도 생기는 몫. 외국인이 많이 든 대형주(반도체 등)가 시장보다 더 오르면 위, 덜 오르면 아래입니다. 신규 상장·유상증자로 시가총액이 늘어난 몫도 여기에 섞입니다.</li>`
-   +`<li><b>읽는 법</b> - 두 막대가 반대 방향인 해가 많으면 '오르면 팔고 내리면 산다', 곧 비중을 맞추는 습관이 강하다는 뜻입니다. 노란 막대(가격)가 위로 크게 쌓인 뒤에는 보라 막대(매도)가 따라 나오기 쉽습니다.</li>`
+   +`<li><b>읽는 법</b> - 두 막대가 반대 방향인 해가 많으면 '오르면 팔고 내리면 산다', 곧 비중을 맞추는 습관이 강하다는 뜻입니다. 노란 막대(가격)가 위로 크게 쌓인 뒤에는 파란 막대(매도)가 따라 나오기 쉽습니다.</li>`
    +`<li><b>한계</b> - 연간 값이라 한 해 안의 움직임은 보이지 않고, 매매 효과는 그해 평균 시가총액으로 나눈 근삿값입니다. 시가총액은 ${lastM.slice(0,4)}년 ${+lastM.slice(5,7)}월 값까지 반영했습니다.</li></ul>`;
 }
 function lgRender(){
@@ -19921,7 +19921,7 @@ const FCST_SEED_VER = '20261220a';
    자료를 새로 담을 때마다 이 날짜를 올린다. */
 /* 앱 버전 — '월.일.-v그날 몇 번째 교체'. 파일을 바꿔 올릴 때마다 번호를 올리고, 날이 바뀌면 v1 부터.
    맨 위 머리글 오른쪽(예전 날짜 자리)에 보인다. kg-chart.html 의 KG_CHART_BUILD 도 같은 번호를 쓴다 */
-const KG_APP_VER = '12.31.-v10';
+const KG_APP_VER = '12.31.-v11';
 const KG_APP_BUILD = KG_APP_VER + ' 반도체 주가: 필반 지수 녹색 막대 · 마이크론 흰 선 · 삼성전자 노란 선';
 try{ console.log('[KG] app build', KG_APP_BUILD); }catch(e){}
 try{ const el=document.getElementById('today'); if(el) el.textContent='버전 '+KG_APP_VER; }catch(e){}   // 맨 위 오른쪽
